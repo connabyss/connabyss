@@ -7,11 +7,11 @@ Fixes and tests I've sent to other projects, most found with [Bite](https://gith
 This list updates itself every day.
 
 <!-- auto:newest-merged -->
+- **PraisonAI**: Log tool files that fail to load instead of dropping them ([#6901](https://github.com/MervinPraison/PraisonAI/pull/6901))
+- **PraisonAI**: Record usage and skip empty chunks in the verbose stream ([#6900](https://github.com/MervinPraison/PraisonAI/pull/6900))
+- **PraisonAI**: Pin that a drive-relative id is never read as a legacy artifact dir ([#6772](https://github.com/MervinPraison/PraisonAI/pull/6772))
 - **pr-agent**: Cover undecodable diffs on --stdin and --diff-file ([#5174](https://github.com/The-PR-Agent/pr-agent/pull/5174))
 - **LightRAG**: Pin the UNKNOWN placeholder kept as the only type vote ([#4664](https://github.com/HKUDS/LightRAG/pull/4664))
-- **spantruth**: Print the note for a fixed-upstream finding ([#71](https://github.com/Plexito-de/spantruth/pull/71))
-- **django-modeltranslation**: Clear every column of a translated SET_NULL relation on delete (#823) ([#832](https://github.com/deschler/django-modeltranslation/pull/832))
-- **django-modeltranslation**: Restore the outer mode when auto_populate or fallbacks exits ([#831](https://github.com/deschler/django-modeltranslation/pull/831))
 <!-- /auto:newest-merged -->
 
 [Every merged one](https://github.com/search?q=author%3Aconnabyss+is%3Apr+is%3Amerged+-user%3Aconnabyss&type=pullrequests&s=updated&o=desc)

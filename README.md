@@ -31,7 +31,12 @@ I build programming languages and developer tools, mostly in Python, JavaScript 
 - [prosemirror-py #336](https://github.com/fellowapp/prosemirror-py/pull/336): a memory leak a commit said was fixed, and wasn't
 - [h2 #1343](https://github.com/python-hyper/h2/pull/1343), [LightRAG #4664](https://github.com/HKUDS/LightRAG/pull/4664), [PraisonAI #6900](https://github.com/MervinPraison/PraisonAI/pull/6900), [#6901](https://github.com/MervinPraison/PraisonAI/pull/6901)
 
-[Full list](CONTRIBUTIONS.md) · [OEIS A402223](https://oeis.org/A402223), my own integer sequence
+[Full list](CONTRIBUTIONS.md)
+
+### Other
+
+- [OEIS A402223](https://oeis.org/A402223), my own integer sequence
+- [Unknown Process](https://connabyss.itch.io/unknown-process), a browser game: ranked #1 for Creative use of AI in the Official AI Game Jam ([results](https://itch.io/jam/official-ai-game-jam/results))
 
 <!-- auto:sponsors -->
 

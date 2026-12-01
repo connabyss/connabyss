@@ -40,34 +40,83 @@ def sponsors(text):
     return f"Bite is kept going by {names.rstrip('.')}. Thank you. [Sponsor it]({link})."
 
 
-def newest_merged(data, count=5):
-    """The newest pull requests merged into other people's projects (not awesome-lists)."""
-    lines = []
-    items = sorted(json.loads(data)["items"], key=lambda i: i["closed_at"], reverse=True)
+# A friendlier name where the bare repo name says too little.
+NAMES = {"west": "Zephyr west", "teamai-cli": "Tencent teamai-cli", "h2": "h2 (HTTP/2)"}
+
+
+def merged_prs(pages):
+    """Every pull request merged into someone else's project, newest first (awesome-lists left out)."""
+    items = [i for page in pages for i in json.loads(page)["items"]]
+    prs = []
     for item in items:
         repo = item["repository_url"].split("/repos/", 1)[1]
         if "awesome" in repo.lower():
             continue
         title = re.sub(r"^\w+(\([^)]*\))?!?: ", "", item["title"])  # drop "fix(x): "
-        title = title[:1].upper() + title[1:]
-        lines.append(f"- **{repo.split('/')[1]}**: {title} ([#{item['number']}]({item['html_url']}))")
-        if len(lines) == count:
-            break
-    if not lines:
+        prs.append({"repo": repo, "name": NAMES.get(repo.split("/")[1], repo.split("/")[1]),
+                    "number": item["number"], "url": item["html_url"], "closed": item["closed_at"],
+                    "title": title[:1].upper() + title[1:]})
+    if not prs:
         raise ValueError("no merged pull requests found")
+    return sorted(prs, key=lambda pr: pr["closed"], reverse=True)
+
+
+def by_project(prs):
+    """Group pull requests by project, the project with the newest merge first."""
+    groups = {}
+    for pr in prs:  # already newest first, and dicts keep insertion order
+        groups.setdefault(pr["repo"], []).append(pr)
+    return list(groups.values())
+
+
+def merged_wall(prs):
+    """The profile's wall: a count, then every project with a link to each merged pull request."""
+    groups = by_project(prs)
+    head = f"**{len(prs)} pull requests merged into {len(groups)} other projects**, newest first:"
+    wall = " · ".join(f"**{g[0]['name']}** " + " ".join(f"[#{pr['number']}]({pr['url']})" for pr in g)
+                      for g in groups)
+    return head + "\n\n" + wall
+
+
+def merged_list(prs):
+    """The full list on CONTRIBUTIONS.md: every merged pull request with its title, by project."""
+    lines = []
+    for g in by_project(prs):
+        lines.append(f"- **{g[0]['name']}**")
+        lines += [f"  - {pr['title']} ([#{pr['number']}]({pr['url']}))" for pr in g]
     return "\n".join(lines)
 
 
-def search_url():
+def search_pages():
+    """All pages of the search, 100 at a time (the search API stops at 1,000)."""
     q = "author:connabyss is:pr is:merged -user:connabyss"
-    return ("https://api.github.com/search/issues?"
-            + urllib.parse.urlencode({"q": q, "sort": "updated", "order": "desc", "per_page": 50}))
+    pages = []
+    for page in range(1, 11):
+        url = ("https://api.github.com/search/issues?"
+               + urllib.parse.urlencode({"q": q, "sort": "updated", "order": "desc",
+                                         "per_page": 100, "page": page}))
+        data = fetch(url, token=True)
+        pages.append(data)
+        if len(json.loads(data)["items"]) < 100:
+            break
+    return pages
+
+
+_prs = None
+
+
+def prs():
+    global _prs
+    if _prs is None:
+        _prs = merged_prs(search_pages())
+    return _prs
 
 
 PARTS = {
     "bite-version": ("README.md", lambda: bite_version(fetch("https://pypi.org/pypi/bite-check/json"))),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),
-    "newest-merged": ("CONTRIBUTIONS.md", lambda: newest_merged(fetch(search_url(), token=True))),
+    "merged-wall": ("README.md", lambda: merged_wall(prs())),
+    "merged-all": ("CONTRIBUTIONS.md", lambda: merged_list(prs())),
 }
 
 

@@ -13,7 +13,7 @@ I build programming languages and developer tools, mostly in Python, JavaScript 
 
 **[Bite](https://github.com/connabyss/bite)**: checks whether commits that say "fixed" are actually guarded by a test. It takes each fix back out of a copy of the project and reruns the tests; if they still pass, nothing guards the fix. Free, no API key needed.
 `pip install bite-check` · [Docs](https://github.com/connabyss/bite#readme) · <!-- auto:bite-version -->
-[v1.0.9 on PyPI](https://pypi.org/project/bite-check/)
+[v1.0.10 on PyPI](https://pypi.org/project/bite-check/)
 <!-- /auto:bite-version -->
 Listed on the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.connabyss/bite) as `io.github.connabyss/bite` and on [mcpservers.org](https://mcpservers.org/servers/connabyss/bite).
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/connabyss/bite)
@@ -28,14 +28,15 @@ Listed on the [official MCP Registry](https://registry.modelcontextprotocol.io/v
 
 ### Merged upstream
 
-- [z88dk #3344](https://github.com/z88dk/z88dk/pull/3344): three peephole rules in the zsdcc C compiler read register A after it was reloaded
-- [Zephyr west #1013](https://github.com/zephyrproject-rtos/west/pull/1013): crash on a reserved project name in a manifest
-- [Tencent teamai-cli #1669](https://github.com/Tencent/teamai-cli/pull/1669), [#1671](https://github.com/Tencent/teamai-cli/pull/1671): secrets in tool arguments leaked into session logs
-- [django-modeltranslation #832](https://github.com/deschler/django-modeltranslation/pull/832): deleting a related row left translated columns set
-- [prosemirror-py #336](https://github.com/fellowapp/prosemirror-py/pull/336): a memory leak a commit said was fixed, and wasn't
-- [h2 #1343](https://github.com/python-hyper/h2/pull/1343), [LightRAG #4664](https://github.com/HKUDS/LightRAG/pull/4664), [PraisonAI #6900](https://github.com/MervinPraison/PraisonAI/pull/6900), [#6901](https://github.com/MervinPraison/PraisonAI/pull/6901)
+Fixes and tests I've sent to other projects, most found with [Bite](https://github.com/connabyss/bite). This list updates itself every day.
 
-[Full list](CONTRIBUTIONS.md)
+<!-- auto:merged-wall -->
+**45 pull requests merged into 24 other projects**, newest first:
+
+**z88dk** [#3344](https://github.com/z88dk/z88dk/pull/3344) · **PraisonAI** [#6902](https://github.com/MervinPraison/PraisonAI/pull/6902) [#6901](https://github.com/MervinPraison/PraisonAI/pull/6901) [#6900](https://github.com/MervinPraison/PraisonAI/pull/6900) [#6772](https://github.com/MervinPraison/PraisonAI/pull/6772) · **pr-agent** [#5174](https://github.com/The-PR-Agent/pr-agent/pull/5174) · **LightRAG** [#4664](https://github.com/HKUDS/LightRAG/pull/4664) · **spantruth** [#71](https://github.com/Plexito-de/spantruth/pull/71) · **django-modeltranslation** [#832](https://github.com/deschler/django-modeltranslation/pull/832) [#831](https://github.com/deschler/django-modeltranslation/pull/831) · **docling-pipelines** [#686](https://github.com/docling-project/docling-pipelines/pull/686) · **wardeniq** [#215](https://github.com/adlerqa/wardeniq/pull/215) [#216](https://github.com/adlerqa/wardeniq/pull/216) · **claude-seo** [#392](https://github.com/AgriciDaniel/claude-seo/pull/392) · **pydynox** [#573](https://github.com/ferrumio/pydynox/pull/573) · **pyclibrary** [#103](https://github.com/MatthieuDartiailh/pyclibrary/pull/103) [#104](https://github.com/MatthieuDartiailh/pyclibrary/pull/104) [#100](https://github.com/MatthieuDartiailh/pyclibrary/pull/100) [#101](https://github.com/MatthieuDartiailh/pyclibrary/pull/101) [#99](https://github.com/MatthieuDartiailh/pyclibrary/pull/99) [#97](https://github.com/MatthieuDartiailh/pyclibrary/pull/97) [#96](https://github.com/MatthieuDartiailh/pyclibrary/pull/96) [#95](https://github.com/MatthieuDartiailh/pyclibrary/pull/95) [#94](https://github.com/MatthieuDartiailh/pyclibrary/pull/94) [#98](https://github.com/MatthieuDartiailh/pyclibrary/pull/98) [#93](https://github.com/MatthieuDartiailh/pyclibrary/pull/93) · **cachetools** [#458](https://github.com/tkem/cachetools/pull/458) · **prosemirror-py** [#336](https://github.com/fellowapp/prosemirror-py/pull/336) [#337](https://github.com/fellowapp/prosemirror-py/pull/337) · **h2 (HTTP/2)** [#1343](https://github.com/python-hyper/h2/pull/1343) · **Tencent teamai-cli** [#1671](https://github.com/Tencent/teamai-cli/pull/1671) [#1669](https://github.com/Tencent/teamai-cli/pull/1669) · **mkdocs-htmlproofer-plugin** [#126](https://github.com/manuzhang/mkdocs-htmlproofer-plugin/pull/126) · **kin-openapi** [#1412](https://github.com/getkin/kin-openapi/pull/1412) · **drf-pydantic** [#55](https://github.com/georgebv/drf-pydantic/pull/55) [#52](https://github.com/georgebv/drf-pydantic/pull/52) [#56](https://github.com/georgebv/drf-pydantic/pull/56) [#54](https://github.com/georgebv/drf-pydantic/pull/54) [#53](https://github.com/georgebv/drf-pydantic/pull/53) · **pamqp** [#86](https://github.com/gmr/pamqp/pull/86) · **mizani** [#90](https://github.com/has2k1/mizani/pull/90) · **midea-lan** [#251](https://github.com/wuwentao/midea-lan/pull/251) · **Zephyr west** [#1013](https://github.com/zephyrproject-rtos/west/pull/1013) · **text-to-cad** [#708](https://github.com/earthtojake/text-to-cad/pull/708) · **django-tailwind-cli** [#232](https://github.com/django-commons/django-tailwind-cli/pull/232)
+<!-- /auto:merged-wall -->
+
+[Every one with what it fixed](CONTRIBUTIONS.md)
 
 ### Other
 

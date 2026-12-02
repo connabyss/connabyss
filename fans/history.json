@@ -1,0 +1,96 @@
+{
+ "checked_at": "2026-12-02T05:39:02Z",
+ "first_run": "2026-12-02",
+ "star_weeks": {
+  "2026-12-02": {
+   "bite": 3
+  }
+ },
+ "followers": {
+  "AneesFathima-A": "2026-12-02",
+  "S4IL21": "2026-12-02",
+  "SajjadPSavoji": "2026-12-02",
+  "chrikrah": "2026-12-02"
+ },
+ "unfollowed": {},
+ "posts": [
+  {
+   "title": "I asked for a realistic young planet. My storms were spinning the wrong way.",
+   "url": "https://dev.to/connabyss/i-asked-for-a-realistic-young-planet-my-storms-were-spinning-the-wrong-way-5eg2",
+   "at": "2026-11-27T19:20:52Z",
+   "reactions": 1
+  },
+  {
+   "title": "I checked 100 \"fixed\" commits from Claude, Copilot, Cursor and humans. 7 had no test guarding the fix.",
+   "url": "https://dev.to/connabyss/i-checked-100-fixed-commits-from-claude-copilot-cursor-and-humans-7-had-no-test-guarding-the-4cic",
+   "at": "2026-11-24T01:02:36Z",
+   "reactions": 0
+  },
+  {
+   "title": "AI wrote most of my merged PRs. Last night I typed four lines myself.",
+   "url": "https://dev.to/connabyss/ai-wrote-most-of-my-merged-prs-last-night-i-typed-four-lines-myself-5of",
+   "at": "2026-11-20T19:34:12Z",
+   "reactions": 1
+  },
+  {
+   "title": "1/7 is a whole number. Your number system just hasn't heard yet.",
+   "url": "https://dev.to/connabyss/17-is-a-whole-number-your-number-system-just-hasnt-heard-yet-33od",
+   "at": "2026-11-16T05:07:50Z",
+   "reactions": 0
+  },
+  {
+   "title": "I made Claude and Cursor build the same app. Then I put them on trial.",
+   "url": "https://dev.to/connabyss/i-made-claude-and-cursor-build-the-same-app-then-i-put-them-on-trial-lbf",
+   "at": "2026-11-15T22:35:35Z",
+   "reactions": 0
+  },
+  {
+   "title": "I built an HR bot that falls for every trick. It still can't leak the CEO's salary.",
+   "url": "https://dev.to/connabyss/i-built-an-hr-bot-that-falls-for-every-trick-it-still-cant-leak-the-ceos-salary-247l",
+   "at": "2026-11-06T21:00:43Z",
+   "reactions": 0
+  },
+  {
+   "title": "Your AI says \"fixed\". Would a test notice if it wasn't?",
+   "url": "https://dev.to/connabyss/your-ai-says-fixed-would-a-test-notice-if-it-wasnt-55ga",
+   "at": "2026-11-05T05:42:42Z",
+   "reactions": 0
+  },
+  {
+   "title": "My fix checker found two missing tests. Then it wrote them.",
+   "url": "https://dev.to/connabyss/my-fix-checker-found-two-missing-tests-then-it-wrote-them-58pd",
+   "at": "2026-11-01T03:01:28Z",
+   "reactions": 0
+  },
+  {
+   "title": "Rich, Click and qs passed my fix checker. My checker didn't.",
+   "url": "https://dev.to/connabyss/rich-click-and-qs-passed-my-fix-checker-my-checker-didnt-12i2",
+   "at": "2026-10-31T01:45:46Z",
+   "reactions": 0
+  },
+  {
+   "title": "I pointed my bug checker at itself",
+   "url": "https://dev.to/connabyss/i-pointed-my-bug-checker-at-itself-33j5",
+   "at": "2026-10-30T19:19:39Z",
+   "reactions": 0
+  },
+  {
+   "title": "I asked a local AI to find bug fixes that didn't stick. It flagged 14. I could confirm one.",
+   "url": "https://dev.to/connabyss/i-asked-a-local-ai-to-find-bug-fixes-that-didnt-stick-it-flagged-14-i-could-confirm-one-38o1",
+   "at": "2026-10-30T01:21:25Z",
+   "reactions": 1
+  },
+  {
+   "title": "How I caught a crash by actually running someone's fix",
+   "url": "https://dev.to/connabyss/how-i-caught-a-crash-by-actually-running-someones-fix-2pmp",
+   "at": "2026-10-28T21:56:39Z",
+   "reactions": 0
+  },
+  {
+   "title": "What I learned fixing bugs in other people's code",
+   "url": "https://dev.to/connabyss/what-i-learned-fixing-bugs-in-other-peoples-code-4nch",
+   "at": "2026-10-28T19:59:59Z",
+   "reactions": 0
+  }
+ ]
+}

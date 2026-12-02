@@ -16,6 +16,7 @@ library only. Run it by hand with --dry-run to print WEEK.md without saving.
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -26,12 +27,20 @@ OUT = Path(__file__).resolve().parents[2] / "fans"
 STAR_JSON = "application/vnd.github.star+json"  # adds starred_at to each stargazer
 
 
-def fetch(url, accept="application/vnd.github+json"):
-    req = urllib.request.Request(url, headers={"User-Agent": "fan-radar", "Accept": accept})
-    if os.environ.get("GITHUB_TOKEN") and url.startswith(API):
-        req.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode("utf-8"))
+def fetch(url, accept="application/vnd.github+json", opener=urllib.request.urlopen):
+    """GET JSON. The Actions token only covers this repo, so GitHub answers 403 for
+    other repos' stargazers. Those lists are public, so retry once without the token."""
+    token = os.environ.get("GITHUB_TOKEN") if url.startswith(API) else None
+    for use_token in ([True, False] if token else [False]):
+        req = urllib.request.Request(url, headers={"User-Agent": "fan-radar", "Accept": accept})
+        if use_token:
+            req.add_header("Authorization", "Bearer " + token)
+        try:
+            with opener(req, timeout=30) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if not (use_token and e.code in (401, 403)):
+                raise
 
 
 def pages(url, fetch=fetch, accept="application/vnd.github+json"):

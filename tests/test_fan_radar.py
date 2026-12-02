@@ -91,3 +91,40 @@ def test_first_week_does_not_call_everyone_new():
     h = f.merge({}, {}, ["a", "b"], [], NOW)
     r = f.week_report(h, NOW)
     assert "first week of tracking" in r and "- a, b" not in r
+
+
+def test_fetch_retries_without_the_token_when_github_says_403(monkeypatch):
+    import io
+    import urllib.error
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    seen = []
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def opener(req, timeout):
+        has_token = req.has_header("Authorization")
+        seen.append(has_token)
+        if has_token:
+            raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+        return Resp(b'[{"ok": 1}]')
+    assert f.fetch(f.API + "/repos/connabyss/bite/stargazers", opener=opener) == [{"ok": 1}]
+    assert seen == [True, False]
+
+
+def test_fetch_does_not_hide_other_errors(monkeypatch):
+    import urllib.error
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+
+    def opener(req, timeout):
+        raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
+    try:
+        f.fetch(f.API + "/repos/connabyss/gone/stargazers", opener=opener)
+    except urllib.error.HTTPError as e:
+        assert e.code == 404
+    else:
+        raise AssertionError("404 should not be swallowed")

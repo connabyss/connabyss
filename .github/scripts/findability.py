@@ -26,6 +26,7 @@ import json
 import os
 import re
 import sys
+import datetime
 import urllib.error
 import urllib.request
 
@@ -327,7 +328,34 @@ def publish(report, fetch=http):
     return f"report issue #{issue['number']} now {state} (HTTP {s})"
 
 
+RUNS = "https://api.github.com/repos/{owner}/{name}/actions/workflows/scorecard.yml/runs?status=success&per_page=3"
+SETTLE = datetime.timedelta(minutes=10)  # scorecard.dev publishes at the end of the run; give it a moment
+WINDOW = datetime.timedelta(minutes=70)  # the hourly run looks back a little over an hour, so no result is missed
+
+
+def stamp(text):
+    """An ISO time from the GitHub API as a comparable datetime (UTC)."""
+    return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def scorecard_changed(fetch=http, now=None):
+    """True when a front repo's Scorecard workflow finished between 70 and 10 minutes ago. The hourly run uses it
+    to redo the report only when there's a new score to show. The windows overlap, so every result lands in one."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    for name, want in REPOS.items():
+        if not want["front"]:
+            continue
+        s, body = fetch(RUNS.format(owner=OWNER, name=name), token=True)
+        for run in (json.loads(body).get("workflow_runs", []) if s == 200 else []):
+            if SETTLE <= now - stamp(run["updated_at"]) < WINDOW:
+                return True
+    return False
+
+
 def main(argv):
+    if "--if-scorecard-changed" in argv and not scorecard_changed():
+        print("No new Scorecard results since the last report; nothing to redo.")
+        return 0
     report = gather()
     print(render(report))
     if "--dry-run" in argv:

@@ -1,5 +1,5 @@
 name: Findability check
-# Once a week, check that CH's public repos and site pages are easy to find:
+# Once a week (and within the hour after any repo's Scorecard runs), check that CH's public repos and site pages are easy to find:
 # descriptions, homepage links, topics, social previews, page preview tags,
 # sitemap dates and dead README links. Keeps ONE "Findability report" issue up to
 # date and closes it when everything passes. No AI, no API key.
@@ -7,6 +7,7 @@ name: Findability check
 on:
   schedule:
     - cron: "41 14 * * 0"  # Sundays 14:41 UTC (9:41 AM Eastern)
+    - cron: "29 * * * *"   # hourly: redo the report only when a repo has a new Scorecard result
   workflow_dispatch:  # or run it by hand from the Actions tab
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read  # the hourly run reads when each repo's Scorecard workflow last finished
 
 jobs:
   check:
@@ -33,7 +35,8 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python .github/scripts/findability.py
+          GATE: ${{ github.event.schedule == '29 * * * *' && '--if-scorecard-changed' || '' }}
+        run: python .github/scripts/findability.py $GATE
       - name: Dry run on pull requests (prints the report, touches no issue)
         if: github.event_name == 'pull_request'
         env:

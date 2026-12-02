@@ -40,6 +40,14 @@ def sponsors(text):
     return f"Bite is kept going by {names.rstrip('.')}. Thank you. [Sponsor it]({link})."
 
 
+def latest_post(data):
+    """The newest DEV post, so the profile always points at it."""
+    posts = json.loads(data)
+    if not posts:
+        raise ValueError("no DEV posts found")
+    return f"Latest post: [{posts[0]['title']}]({posts[0]['url']})"
+
+
 # A friendlier name where the bare repo name says too little.
 NAMES = {"west": "Zephyr west", "teamai-cli": "Tencent teamai-cli", "h2": "h2 (HTTP/2)"}
 
@@ -113,6 +121,7 @@ def prs():
 
 
 PARTS = {
+    "latest-post": ("README.md", lambda: latest_post(fetch("https://dev.to/api/articles?username=connabyss&per_page=1"))),
     "bite-version": ("README.md", lambda: bite_version(fetch("https://pypi.org/pypi/bite-check/json"))),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),
     "merged-wall": ("README.md", lambda: merged_wall(prs())),

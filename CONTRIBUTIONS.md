@@ -7,13 +7,14 @@ Fixes and tests I've sent to other projects, most found with [Bite](https://gith
 Every pull request of mine merged into another project, newest first. This list updates itself every day.
 
 <!-- auto:merged-all -->
-- **z88dk**
-  - Zsdcc - stop 606e, 397k3 and 414d from reading A after it is reloaded ([#3344](https://github.com/z88dk/z88dk/pull/3344))
 - **PraisonAI**
+  - Convert Enum, date, UUID, Decimal and Path tool arguments ([#6928](https://github.com/MervinPraison/PraisonAI/pull/6928))
   - Remove the redundant guarded shared-memory loop ([#6902](https://github.com/MervinPraison/PraisonAI/pull/6902))
   - Log tool files that fail to load instead of dropping them ([#6901](https://github.com/MervinPraison/PraisonAI/pull/6901))
   - Record usage and skip empty chunks in the verbose stream ([#6900](https://github.com/MervinPraison/PraisonAI/pull/6900))
   - Pin that a drive-relative id is never read as a legacy artifact dir ([#6772](https://github.com/MervinPraison/PraisonAI/pull/6772))
+- **z88dk**
+  - Zsdcc - stop 606e, 397k3 and 414d from reading A after it is reloaded ([#3344](https://github.com/z88dk/z88dk/pull/3344))
 - **pr-agent**
   - Cover undecodable diffs on --stdin and --diff-file ([#5174](https://github.com/The-PR-Agent/pr-agent/pull/5174))
 - **LightRAG**

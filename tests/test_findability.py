@@ -144,3 +144,18 @@ def test_gather_flags_missing_llms_txt_scorecard_and_dead_llms_links():
     pages["https://gone.example/"] = (410, "")
     fetch, _ = fake_web(pages)
     assert "dead link in llms.txt: https://gone.example/ (HTTP 410)" in f.gather(fetch)["site"]
+
+
+def test_hourly_run_redoes_the_report_only_after_a_new_scorecard_result():
+    import datetime as dt
+    now = dt.datetime(2026, 12, 2, 10, 17, tzinfo=dt.timezone.utc)
+
+    def runs(*minutes_ago):
+        return (200, json.dumps({"workflow_runs": [
+            {"updated_at": (now - dt.timedelta(minutes=m)).isoformat().replace("+00:00", "Z")} for m in minutes_ago]}))
+    url = f.RUNS.format(owner="connabyss", name="trawl")
+    for ago, expect in [(30, True), (10, True), (5, False), (69, True), (70, False), (300, False)]:
+        fetch, _ = fake_web({url: runs(ago)})
+        assert f.scorecard_changed(fetch, now) is expect, ago
+    fetch, _ = fake_web({})  # no runs anywhere (or the API refused): nothing new
+    assert f.scorecard_changed(fetch, now) is False

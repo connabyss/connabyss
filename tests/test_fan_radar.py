@@ -128,3 +128,24 @@ def test_fetch_does_not_hide_other_errors(monkeypatch):
         assert e.code == 404
     else:
         raise AssertionError("404 should not be swallowed")
+
+
+def test_one_unreadable_repo_keeps_last_weeks_stars_and_says_so():
+    import urllib.error
+
+    def refuse(url):
+        raise urllib.error.HTTPError(url, 401, "Unauthorized", {}, None)
+    fetch = fake_web({
+        "https://api.github.com/users/connabyss/repos": [{"name": "bite", "stargazers_count": 1},
+                                                         {"name": "odd", "stargazers_count": 1}],
+        "https://api.github.com/repos/connabyss/bite/stargazers": [
+            {"user": {"login": "zed"}, "starred_at": "2026-12-05T01:00:00Z"}],
+        "https://api.github.com/repos/connabyss/odd/stargazers": refuse,
+        "https://api.github.com/users/connabyss/followers": [], "https://dev.to/": [],
+    })
+    stars, followers, posts = f.snapshot(fetch)
+    assert stars["odd"] is None
+    old = {"stars": {"odd": [{"login": "amy", "at": "2026-11-01T00:00:00Z"}]}}
+    h = f.merge(old, stars, followers, posts, NOW)
+    assert h["stars"]["odd"] == old["stars"]["odd"] and h["missed"] == ["odd"]
+    assert "Couldn't read stars this week for: odd" in f.week_report(h, NOW)

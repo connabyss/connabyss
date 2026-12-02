@@ -63,7 +63,13 @@ def snapshot(fetch=fetch, now=None):
     for r in repos:
         if r.get("stargazers_count", 0) == 0:
             continue
-        got = pages(f"{API}/repos/{OWNER}/{r['name']}/stargazers", fetch, STAR_JSON)
+        try:
+            got = pages(f"{API}/repos/{OWNER}/{r['name']}/stargazers", fetch, STAR_JSON)
+        except urllib.error.HTTPError as e:  # one bad repo shouldn't sink the whole week
+            body = e.read().decode("utf-8", "replace")[:200] if e.fp else ""
+            print(f"stars for {r['name']}: couldn't read (HTTP {e.code}) {body}", file=sys.stderr)
+            stars[r["name"]] = None
+            continue
         stars[r["name"]] = sorted(({"login": s["user"]["login"], "at": s["starred_at"]} for s in got),
                                   key=lambda s: s["at"])
     followers = sorted(u["login"] for u in pages(f"{API}/users/{OWNER}/followers", fetch))
@@ -90,7 +96,10 @@ def merge(history, stars, followers, posts, now):
         if login not in followers:
             gone[login] = today
             del seen[login]
-    out = {"checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "stars": stars,
+    old_stars = history.get("stars", {})
+    missed = sorted(k for k, v in stars.items() if v is None)
+    stars = {k: (old_stars.get(k, []) if v is None else v) for k, v in stars.items()}
+    out = {"checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "stars": stars, "missed": missed,
            "followers": dict(sorted(seen.items())), "unfollowed": dict(sorted(gone.items())),
            "posts": posts if posts is not None else history.get("posts", [])}
     out["first_run"] = history.get("first_run", today)
@@ -105,6 +114,8 @@ def week_report(history, now):
     lines = [f"# Fan radar, week ending {now:%Y-%m-%d}", ""]
     total = sum(len(v) for v in history["stars"].values())
     lines.append(f"Stars on all repos: {total}. Followers: {len(history['followers'])}.")
+    if history.get("missed"):
+        lines.append(f"Couldn't read stars this week for: {', '.join(history['missed'])} (kept last week's).")
     lines += ["", "## New stars"]
     new_any = False
     for repo, people in sorted(history["stars"].items()):

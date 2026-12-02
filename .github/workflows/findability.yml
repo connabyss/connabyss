@@ -1,0 +1,41 @@
+name: Findability check
+# Once a week, check that CH's public repos and site pages are easy to find:
+# descriptions, homepage links, topics, social previews, page preview tags,
+# sitemap dates and dead README links. Keeps ONE "Findability report" issue up to
+# date and closes it when everything passes. No AI, no API key.
+
+on:
+  schedule:
+    - cron: "41 14 * * 0"  # Sundays 14:41 UTC (9:41 AM Eastern)
+  workflow_dispatch:  # or run it by hand from the Actions tab
+  pull_request:
+    paths:
+      - ".github/scripts/findability.py"
+      - "tests/test_findability.py"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test the checker (offline)
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest -q tests/test_findability.py
+      - name: Check and update the report issue
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/findability.py
+      - name: Dry run on pull requests (prints the report, touches no issue)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/findability.py --dry-run

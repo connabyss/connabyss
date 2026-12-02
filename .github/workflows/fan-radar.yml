@@ -1,5 +1,5 @@
 name: Fan radar
-# Once a week, save who starred CH's repos (with dates), who follows him (first seen
+# Once a week, save star counts on CH's repos, who follows him (first seen
 # date) and his DEV posts to fans/history.json, plus a plain fans/WEEK.md summary.
 # CH's Monday digest reads these. No AI, no API key.
 

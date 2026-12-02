@@ -37,6 +37,52 @@ def test_sitemap_and_readme_parsing():
     assert f.readme_links(md) == ["https://c.example/", "https://ok.example/a"]
 
 
+GOOD_SCORECARD = {"score": 6.1, "checks": [
+    {"name": "Pinned-Dependencies", "score": 10, "reason": "all dependencies are pinned"},
+    {"name": "Code-Review", "score": 0, "reason": "solo maintainer"},  # needs other people: not reported
+    {"name": "Branch-Protection", "score": -1, "reason": "internal error"},
+]}
+
+BITE_TOP = """<div align="center">
+<picture><img alt="Bite" src="https://raw.githubusercontent.com/connabyss/bite/main/assets/bite-header-light.png"></picture>
+
+### Would your tests catch it if the bug came back?
+
+[![Tests](https://img.shields.io/github/actions/workflow/status/connabyss/bite/tests.yml)](x)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/connabyss/bite?quickstart=1)
+"""
+
+
+def test_five_second_test_spots_what_is_missing():
+    # Bite today: a hook and a Codespace link, but its only picture is a still logo
+    assert f.hook_line(f.top_of(BITE_TOP)) == "Would your tests catch it if the bug came back?"
+    assert f.check_front(f.top_of(BITE_TOP)) == [
+        "README: no moving picture near the top (GIF, video or animated SVG of it working)"]
+    # Past Forever style: a GIF linked to the playground
+    pf = ('# Past Forever\n<p><a href="https://connabyss.github.io/past-forever/"><img src="media/playground.gif"></a></p>\n'
+          "**Write a loop that never ends.**\n")
+    assert f.check_front(pf) == []
+    # an animated SVG counts as moving, a still one doesn't
+    svg = '# T\n**A small language.**\n<img src="media/search.svg">\n[open the playground](https://connabyss.github.io/trawl/)\n'
+    assert f.check_front(svg, lambda src: "<svg><animate attributeName='opacity'/></svg>") == []
+    assert "moving picture" in f.check_front(svg, lambda src: "<svg><rect/></svg>")[0]
+    # nothing at all
+    assert len(f.check_front("# X\n```\ncode\n```\n")) == 3
+
+
+def test_top_of_stops_at_the_second_section():
+    md = "# T\nhook\n## Try it\nlink\n## Install\n![x](late.gif)\n"
+    assert "late.gif" not in f.top_of(md) and "Try it" in f.top_of(md)
+
+
+def test_scorecard_reports_only_fixable_checks_below_10():
+    assert f.check_scorecard(GOOD_SCORECARD) == []
+    bad = {"checks": [{"name": "Token-Permissions", "score": 0, "reason": "detected GitHub workflow tokens with excessive permissions"},
+                      {"name": "Maintained", "score": 3, "reason": "few commits"}]}
+    assert f.check_scorecard(bad) == [
+        "Scorecard Token-Permissions: 0/10 (detected GitHub workflow tokens with excessive permissions)"]
+
+
 def fake_web(pages):
     calls = []
 
@@ -73,9 +119,28 @@ def test_gather_flags_a_page_missing_preview_tags():
     pages = {f"https://api.github.com/repos/connabyss/{n}": (200, json.dumps(dict(repo, homepage="https://h/" if v["homepage"] else "")))
              for n, v in f.REPOS.items()}
     pages["https://h/"] = (200, "")
+    for n, v in f.REPOS.items():
+        if v["front"]:
+            pages[f.SCORECARD.format(owner="connabyss", name=n)] = (200, json.dumps(GOOD_SCORECARD))
+    pages[f.LLMS] = (200, "# CH\n- [Bite](https://github.com/connabyss/bite): checks fixes")
+    pages["https://github.com/connabyss/bite"] = (200, "")
     pages[f.SITEMAP] = (200, "<url><loc>https://p/</loc><lastmod>2026-12-01</lastmod></url>")
     pages["https://p/"] = (200, "<title>T</title><meta name=\"description\" content=\"d\">")
     fetch, _ = fake_web(pages)
     report = f.gather(fetch)
     assert report["site"] == ["https://p/: no og:image (shared links show no picture)"]
     assert "bite" not in report
+
+
+def test_gather_flags_missing_llms_txt_scorecard_and_dead_llms_links():
+    repo = {"description": "ok", "homepage": "", "topics": ["t"] * 9, "default_branch": "main"}
+    pages = {f"https://api.github.com/repos/connabyss/{n}": (200, json.dumps(repo)) for n in f.REPOS}
+    pages[f.SITEMAP] = (200, "")
+    fetch, _ = fake_web(pages)
+    report = f.gather(fetch)
+    assert f"{f.LLMS} answers HTTP 404 (AI assistants read it to find the projects)" in report["site"]
+    assert "no OpenSSF Scorecard result yet (run .github/workflows/scorecard.yml once)" in report["bite"]
+    pages[f.LLMS] = (200, "- [Gone](https://gone.example/)")
+    pages["https://gone.example/"] = (410, "")
+    fetch, _ = fake_web(pages)
+    assert "dead link in llms.txt: https://gone.example/ (HTTP 410)" in f.gather(fetch)["site"]

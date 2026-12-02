@@ -10,6 +10,13 @@ https://developers.google.com/search/docs/appearance/ai-features):
   preview image (canonical links aren't checked: each page has one address, so Google
   picks it anyway); each sitemap entry has a <lastmod> date
 - links in the main READMEs aren't dead (404/410 only, so flaky sites don't cry wolf)
+- the 5-second test: each main README opens with a hook line, a moving picture (GIF, video
+  or animated SVG) and a "try it" link (playground or Codespace) near the top. It only
+  reports: re-recording GIFs belongs to past-forever's demos.yml (fresh demos)
+- the site's llms.txt (the index AI assistants read) exists and has no dead links
+- each main repo's OpenSSF Scorecard result exists, and the checks a solo maintainer can
+  fix (pinned actions, token permissions, dangerous workflows, security policy...) score
+  10. Checks that need other people (code review, contributors) are left out on purpose
 
 It keeps ONE issue, "Findability report", up to date: opened or reopened when something
 is wrong, closed when everything passes. No AI, no API key, standard library only.
@@ -25,17 +32,26 @@ import urllib.request
 OWNER = "connabyss"
 HOME_REPO = "connabyss"  # where the report issue lives
 SITEMAP = "https://connabyss.github.io/sitemap.xml"
+LLMS = "https://connabyss.github.io/llms.txt"
+SCORECARD = "https://api.scorecard.dev/projects/github.com/{owner}/{name}"
 TITLE = "Findability report"
 MARK = "<!-- findability-report -->"
 
 # repo -> what it should have. Main projects get the full check.
+# "front": the 5-second README test and the Scorecard check (the projects people try).
 REPOS = {
-    "bite": {"topics": 8, "preview": True, "homepage": True, "readme": False},  # Bite has its own link check
-    "trawl": {"topics": 8, "preview": True, "homepage": True, "readme": True},
-    "past-forever": {"topics": 8, "preview": True, "homepage": True, "readme": True},
-    "connabyss.github.io": {"topics": 0, "preview": False, "homepage": True, "readme": False},
-    "connabyss": {"topics": 0, "preview": False, "homepage": False, "readme": True},
+    "bite": {"topics": 8, "preview": True, "homepage": True, "readme": False, "front": True},  # Bite has its own link check
+    "trawl": {"topics": 8, "preview": True, "homepage": True, "readme": True, "front": True},
+    "past-forever": {"topics": 8, "preview": True, "homepage": True, "readme": True, "front": True},
+    "connabyss.github.io": {"topics": 0, "preview": False, "homepage": True, "readme": False, "front": False},
+    "connabyss": {"topics": 0, "preview": False, "homepage": False, "readme": True, "front": False},
 }
+TOP_LINES = 40  # what a visitor sees before scrolling, roughly
+MOVING = (".gif", ".webp", ".apng", ".mp4", ".webm", ".mov")
+TRY_IT = ("codespaces.new/", "connabyss.github.io/", "playground")
+# Scorecard checks one person can bring to 10 on their own repo
+FIXABLE = ("Dangerous-Workflow", "Token-Permissions", "Pinned-Dependencies", "Security-Policy",
+           "License", "Binary-Artifacts", "Vulnerabilities", "SAST")
 STALE_WORDS = ("verification file", "todo", "tbd", "lorem")
 DEFAULT_PREVIEW = "opengraph.githubassets.com"
 
@@ -121,6 +137,72 @@ def readme_links(markdown):
     return sorted(u for u in links if "img.shields.io" not in u and "/badge" not in u)
 
 
+def top_of(markdown):
+    """The first screen of a README: up to the second ## heading or TOP_LINES lines."""
+    lines, headings = [], 0
+    for line in markdown.splitlines()[:TOP_LINES]:
+        if line.startswith("## "):
+            headings += 1
+            if headings > 1:
+                break
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def hook_line(top):
+    """The first line of words a visitor reads, skipping titles, badges, pictures and code."""
+    in_code = False
+    for line in top.splitlines():
+        t = line.strip()
+        if t.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or not t or t.startswith(("# ", "<", "[![", "![", "<!--")):
+            continue
+        return t.lstrip("#* ").rstrip("*<br> ")
+    return ""
+
+
+def image_sources(top):
+    srcs = re.findall(r'<(?:img|source|video)[^>]*?src(?:set)?="([^"]+)"', top, re.I)
+    srcs += re.findall(r"!\[[^\]]*\]\(([^)\s]+)", top)
+    return [u for u in srcs if "img.shields.io" not in u and "/badge" not in u]
+
+
+def check_front(top, svg_text=lambda src: ""):
+    """The 5-second test on a README's first screen. svg_text(src) returns an SVG's text."""
+    problems = []
+    if not hook_line(top):
+        problems.append("README: no hook line near the top (one plain sentence on what it does)")
+    srcs = image_sources(top)
+    moving = any(u.lower().split("?")[0].endswith(MOVING) for u in srcs)
+    if not moving:
+        moving = any(u.lower().split("?")[0].endswith(".svg") and
+                     re.search(r"<animate|<set\b|@keyframes", svg_text(u)) for u in srcs)
+    if not moving:
+        problems.append("README: no moving picture near the top (GIF, video or animated SVG of it working)")
+    if not any(k in top for k in TRY_IT):
+        problems.append("README: no try-it link near the top (browser playground or Codespace)")
+    return problems
+
+
+def check_scorecard(result):
+    """Problems in a scorecard.dev result (dict), only for checks one person can fix."""
+    problems = []
+    for c in result.get("checks", []):
+        name, score = c.get("name"), c.get("score", -1)
+        if name in FIXABLE and 0 <= score < 10:
+            why = (c.get("reason") or "").strip()
+            problems.append(f"Scorecard {name}: {score}/10" + (f" ({why})" if why else ""))
+    return problems
+
+
+def raw_url(name, branch, src):
+    if src.startswith("http"):
+        return src
+    return f"https://raw.githubusercontent.com/{OWNER}/{name}/{branch}/{src.lstrip('./')}"
+
+
 # ---- the run ----------------------------------------------------------------
 
 def gather(fetch=http):
@@ -147,13 +229,38 @@ def gather(fetch=http):
             s, html = fetch(f"https://github.com/{OWNER}/{name}")
             if s == 200 and preview_is_default(html):
                 add(name, "no custom social preview (Settings > Social preview, 1280x640 PNG)")
-        if want["readme"]:
-            branch = info.get("default_branch", "main")
+        branch = info.get("default_branch", "main")
+        if want["readme"] or want["front"]:
             s, md = fetch(f"https://raw.githubusercontent.com/{OWNER}/{name}/{branch}/README.md")
-            for url in readme_links(md) if s == 200 else []:
+            if s != 200:
+                md = ""
+        if want["front"] and md:
+            def svg_text(src, name=name, branch=branch):
+                ss, text = fetch(raw_url(name, branch, src))
+                return text if ss == 200 else ""
+            for p in check_front(top_of(md), svg_text):
+                add(name, p)
+        if want["front"]:
+            ss, body = fetch(SCORECARD.format(owner=OWNER, name=name))
+            if ss == 200:
+                for p in check_scorecard(json.loads(body)):
+                    add(name, p)
+            elif ss == 404:
+                add(name, "no OpenSSF Scorecard result yet (run .github/workflows/scorecard.yml once)")
+        if want["readme"]:
+            for url in readme_links(md):
                 ls, _ = fetch(url)
                 if ls in (404, 410):
                     add(name, f"dead link in README: {url} (HTTP {ls})")
+
+    s, txt = fetch(LLMS)
+    if s != 200:
+        add("site", f"{LLMS} answers HTTP {s} (AI assistants read it to find the projects)")
+    else:
+        for url in sorted(set(re.findall(r"\]\((https?://[^)\s]+)\)", txt))):
+            ls, _ = fetch(url)
+            if ls in (404, 410):
+                add("site", f"dead link in llms.txt: {url} (HTTP {ls})")
 
     s, xml = fetch(SITEMAP)
     if s != 200:

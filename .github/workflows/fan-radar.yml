@@ -1,0 +1,48 @@
+name: Fan radar
+# Once a week, save star counts on CH's repos, who follows him (first seen
+# date) and his DEV posts to fans/history.json, plus a plain fans/WEEK.md summary.
+# CH's Monday digest reads these. No AI, no API key.
+
+on:
+  schedule:
+    - cron: "23 21 * * 1"  # Mondays 21:23 UTC (4:23 PM Eastern), before the evening digest
+  workflow_dispatch:  # or run it by hand from the Actions tab
+  pull_request:
+    paths:
+      - ".github/scripts/fan_radar.py"
+      - "tests/test_fan_radar.py"
+
+permissions:
+  contents: write
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test the radar (offline)
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest -q tests/test_fan_radar.py
+      - name: Dry run on pull requests (prints the week, saves nothing)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/fan_radar.py --dry-run
+      - name: Take this week's snapshot
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/fan_radar.py
+      - name: Commit if anything changed
+        if: github.event_name != 'pull_request'
+        run: |
+          git add fans
+          git diff --cached --quiet && { echo "Nothing new."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Fan radar: weekly snapshot"
+          git push

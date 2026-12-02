@@ -10,7 +10,7 @@ this saves a snapshot to fans/history.json:
 
 It also writes fans/WEEK.md: new stars per repo and new followers in the last 7
 days. Only logins and dates, all already public on GitHub. The "who are they" part
-is done privately in CH's weekly digest, not here. No AI, no API key, standard
+is done privately in CH's Monday digest, not here. No AI, no API key, standard
 library only. Run it by hand with --dry-run to print WEEK.md without saving.
 """
 import json

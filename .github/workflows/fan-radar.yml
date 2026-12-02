@@ -1,11 +1,11 @@
 name: Fan radar
 # Once a week, save who starred CH's repos (with dates), who follows him (first seen
 # date) and his DEV posts to fans/history.json, plus a plain fans/WEEK.md summary.
-# CH's Sunday digest reads these. No AI, no API key.
+# CH's Monday digest reads these. No AI, no API key.
 
 on:
   schedule:
-    - cron: "23 21 * * 0"  # Sundays 21:23 UTC (4:23 PM Eastern), before the evening digest
+    - cron: "23 21 * * 1"  # Mondays 21:23 UTC (4:23 PM Eastern), before the evening digest
   workflow_dispatch:  # or run it by hand from the Actions tab
   pull_request:
     paths:

@@ -2,6 +2,8 @@
 
 I build programming languages and developer tools, mostly in Python, JavaScript and C. I work with AI coding agents, and every fix ships with a test that fails without it.
 
+Hire me: I fix apps built with Lovable, Bolt or Replit and prove each fix with a test. [On Fiverr](https://www.fiverr.com/s/L3vKXm0).
+
 <!-- auto:latest-post -->
 Latest post: [Claude said it fixed a memory leak. 20,000 documents later, the cache still had all 20,000.](https://dev.to/connabyss/claude-said-it-fixed-a-memory-leak-20000-documents-later-the-cache-still-had-all-20000-4g37)
 <!-- /auto:latest-post -->

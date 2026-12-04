@@ -21,7 +21,7 @@ Latest post: [Claude said it fixed a memory leak. 20,000 documents later, the ca
 
 **[Bite](https://github.com/connabyss/bite)**: checks whether commits that say "fixed" are actually guarded by a test. It takes each fix back out of a copy of the project and reruns the tests; if they still pass, nothing guards the fix. Free, no API key needed.
 `pip install bite-check` · [Docs](https://github.com/connabyss/bite#readme) · <!-- auto:bite-version -->
-[v1.0.11 on PyPI](https://pypi.org/project/bite-check/)
+[v1.0.12 on PyPI](https://pypi.org/project/bite-check/)
 <!-- /auto:bite-version -->
 Listed on the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.connabyss/bite) as `io.github.connabyss/bite` and on [mcpservers.org](https://mcpservers.org/servers/connabyss/bite).
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/connabyss/bite)

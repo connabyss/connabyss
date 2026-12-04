@@ -1,5 +1,7 @@
 ## CH
 
+<p align="center"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/wall.jpg" width="100%" alt="A machine room wall, repainted every hour by GitHub Actions: a counter of pull requests merged into other people's code, the Past Forever sign counting the days since anyone broke it, and a time card stamped with my newest commits."></p>
+
 I build programming languages and developer tools, mostly in Python, JavaScript and C. I work with AI coding agents, and every fix ships with a test that fails without it.
 
 Hire me: I fix apps built with Lovable, Bolt or Replit and prove each fix with a test. [On Fiverr](https://www.fiverr.com/s/L3vKXm0).

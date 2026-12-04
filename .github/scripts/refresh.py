@@ -77,13 +77,24 @@ def by_project(prs):
     return list(groups.values())
 
 
-def merged_wall(prs):
-    """The profile's wall: a count, then every project with a link to each merged pull request."""
+def merged_wall(prs, names=5):
+    """The profile's short version: the count, the newest few projects by name, and one link to the full list."""
     groups = by_project(prs)
-    head = f"**{len(prs)} pull requests merged into {len(groups)} other projects**, newest first:"
-    wall = " · ".join(f"**{g[0]['name']}** " + " ".join(f"[#{pr['number']}]({pr['url']})" for pr in g)
-                      for g in groups)
-    return head + "\n\n" + wall
+    shown = ", ".join(g[0]["name"] for g in groups[:names])
+    more = f" and {len(groups) - names} more" if len(groups) > names else ""
+    return (f"**{len(prs)} pull requests merged into {len(groups)} other projects**: {shown}{more}. "
+            f"[Every one, with what it fixed](CONTRIBUTIONS.md)")
+
+
+def sign_line(data):
+    """One plain line about Past Forever's sign, read from the stats its sign workflow publishes."""
+    s = json.loads(data)
+    dare = "[Try to break it](https://github.com/connabyss/past-forever/blob/main/BREAK_IT.md)"
+    if s.get("days") is None:
+        return f"Nobody has broken Past Forever yet. {dare}."
+    days = "1 day" if s["days"] == 1 else f"{s['days']} days"
+    times = "once" if s["count"] == 1 else f"{s['count']} times"
+    return f"Past Forever has gone {days} without anyone breaking it, and has been broken {times} in all. {dare}."
 
 
 def merged_list(prs):
@@ -125,6 +136,7 @@ PARTS = {
     "bite-version": ("README.md", lambda: bite_version(fetch("https://pypi.org/pypi/bite-check/json"))),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),
     "merged-wall": ("README.md", lambda: merged_wall(prs())),
+    "sign-line": ("README.md", lambda: sign_line(fetch(f"{RAW}/past-forever/sign/stats.json"))),
     "merged-all": ("CONTRIBUTIONS.md", lambda: merged_list(prs())),
 }
 

@@ -1,14 +1,13 @@
-"""Paints the profile's machine-room wall: a steel counter panel, the Past Forever safety sign, and a time card in a
-bent steel rack, all on a dark block wall under one lamp. Drawn from seeded noise, so the wall, the steel and the
-wear look the same every time and only the numbers, the sign and the stamped rows change.
+"""Paints the profile's machine-room wall: three big numbers, each on a real-looking object (a steel counter panel,
+Past Forever's enamel sign, a brass plaque), on a dark block wall under one lamp. Only big print goes in the picture,
+so it reads at GitHub's profile width and on a phone; the details are README text. Drawn from seeded noise, so the
+wall and the wear look the same every time and only the numbers change.
 
-    python paint.py wall.json wall.jpg [sign.jpg]
+    python paint.py wall.json wall.jpg
 
-wall.json comes from data.py. sign.jpg is the Past Forever sign as its own workflow paints it; without it the
-middle of the wall stays empty. Needs numpy and Pillow."""
+wall.json comes from data.py. Needs numpy and Pillow."""
 import json
 import sys
-import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +17,6 @@ HERE = Path(__file__).resolve().parent
 W, H = 2000, 800          # drawn at this size, saved at 1500 x 600
 OUT = (1500, 600)
 OSWALD, TYPE = "Oswald.ttf", "SpecialElite.ttf"
-SIGN_PLATE = (113, 83, 1087, 667)  # where the plate sits in Past Forever's 1200 x 750 sign picture
 
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 
@@ -138,153 +136,129 @@ def bolt(img, x, y, seed):
     lay(img, ring * (1 - m) * (noise(7, seed, 3) > 0.58), rgb("#6b3a1c"), 0.3)
 
 
+def ink_with(img, wear):
+    def ink(m, color, level=0.9):
+        lay(img, m * (wear < level), color)
+    return ink
+
+
+def steel_plate(img, x, y, w, h, seed, base="#a8a291"):
+    m = mask(lambda d: d.rounded_rectangle([x, y, x + w, y + h], 16, fill=255))
+    drop_shadow(img, m, 20, 22, 16, 0.75)
+    steel = noise(40, seed) * 0.5 + noise(3, seed + 1, 2) * 0.5
+    brushed = streaky(seed + 2, (W // 40, H))
+    fill(img, m, rgb(base) * (0.80 + 0.16 * steel + 0.08 * brushed)[..., None])
+    img *= (1 - 0.25 * np.clip(blur(m, 3) - blur(m, 8), 0, 1))[..., None]
+    img *= (1 - 0.14 * m * noise(160, seed + 3) * np.clip((YY - y) / h, 0, 1))[..., None]  # grime low down
+    for (bx, by) in [(x + 34, y + 34), (x + w - 34, y + 34), (x + 34, y + h - 34), (x + w - 34, y + h - 34)]:
+        bolt(img, bx, by, int(bx + by))
+    return m
+
+
 def counter_panel(img, merged, projects):
-    px, py, pw, ph = 70, 90, 820, 600
-    pm = mask(lambda d: d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=255))
-    drop_shadow(img, pm, 20, 22, 16, 0.75)
-    steel = noise(40, 31) * 0.5 + noise(3, 32, 2) * 0.5
-    brushed = streaky(33, (W // 40, H))
-    fill(img, pm, rgb("#a8a291") * (0.78 + 0.18 * steel + 0.10 * brushed)[..., None])
-    img *= (1 - 0.25 * np.clip(blur(pm, 3) - blur(pm, 8), 0, 1))[..., None]
-    img *= (1 - 0.18 * pm * noise(160, 30) * np.clip((YY - py) / ph, 0, 1))[..., None]  # grime low down
-
-    wear = noise(4, 34, 2)
-
-    def ink(m, color):
-        lay(img, m * (wear < 0.88), color)
-    ink(text("PULL REQUESTS MERGED", font(OSWALD, 46), (px + pw / 2, py + 62), spacing=6), rgb("#24211c"))
-    ink(text("INTO OTHER PEOPLE'S CODE", font(OSWALD, 30), (px + pw / 2, py + 108), spacing=5), rgb("#3a352c"))
-
-    # counter wheels in a black housing behind glass
-    digits = "%04d" % merged if merged < 10000 else str(merged)
-    hx, hy, hw, hh = px + 120, py + 150, pw - 240, 210
+    """Big number one: pull requests merged into other people's projects, on counter wheels."""
+    px, py, pw, ph = 60, 110, 700, 580
+    steel_plate(img, px, py, pw, ph, 31)
+    ink = ink_with(img, noise(4, 34, 2))
+    ink(text("PULL REQUESTS", font(OSWALD, 64), (px + pw / 2, py + 82), spacing=6), rgb("#1c1a16"))
+    ink(text("MERGED UPSTREAM", font(OSWALD, 64), (px + pw / 2, py + 152), spacing=6), rgb("#1c1a16"))
+    digits = str(merged)
+    hh = 230
+    hw = min(pw - 180, 150 * max(len(digits), 2) + 60)
+    hx, hy = px + (pw - hw) / 2, py + 205
     hm = mask(lambda d: d.rounded_rectangle([hx, hy, hx + hw, hy + hh], 10, fill=255))
     lay(img, hm, rgb("#151412"))
-    ww = (hw - 60) / len(digits)
+    ww = (hw - 50) / max(len(digits), 2)
+    left = hx + (hw - ww * len(digits)) / 2
     drum = np.clip(1 - ((YY - (hy + hh / 2)) / (hh / 2 - 14)) ** 2, 0, 1) ** 0.6
-    size = 150 if len(digits) <= 4 else int(150 * 4 / len(digits))
     for i, ch in enumerate(digits):
-        x0 = hx + 30 + i * ww + 6
+        x0 = left + i * ww + 6
         wm = mask(lambda d: d.rectangle([x0, hy + 18, x0 + ww - 12, hy + hh - 18], fill=255))
         tone = 0.10 + 0.14 * drum
         fill(img, wm, np.stack([tone, tone * 0.97, tone * 0.92], -1))
-        off = np.random.default_rng(40 + i).uniform(-6, 6)
-        dm = text(ch, font(OSWALD, size), (x0 + (ww - 12) / 2, hy + hh / 2 + off))
-        lay(img, dm * wm * (0.35 + 0.65 * drum), rgb("#efe8d6"))
+        off = np.random.default_rng(40 + i).uniform(-5, 5)
+        dm = text(ch, font(OSWALD, 176), (x0 + (ww - 12) / 2, hy + hh / 2 + off))
+        lay(img, dm * wm * (0.45 + 0.55 * drum), rgb("#f4eedd"))
     glass = mask(lambda d: d.polygon([(hx + 20, hy + 14), (hx + 160, hy + 14), (hx + 60, hy + hh - 14),
                                       (hx + 20, hy + hh - 14)], fill=255))
-    lay(img, blur(glass, 10) * hm, [1, 1, 1], 0.07)
+    lay(img, blur(glass, 10) * hm, [1, 1, 1], 0.06)
     lay(img, np.clip(np.clip(blur(hm, 2) - hm, 0, 1) + np.clip(hm - blur(hm, 5), 0, 1), 0, 1), rgb("#55504a"), 0.8)
-    ink(text(f"INTO {projects} PROJECTS · COUNTED EVERY DAY", font(OSWALD, 30), (px + pw / 2, hy + hh + 50),
-             spacing=4), rgb("#24211c"))
-
-    # brass plaque
-    bx, by, bw, bh = px + 130, py + 450, pw - 260, 100
-    bm = mask(lambda d: d.rounded_rectangle([bx, by, bx + bw, by + bh], 8, fill=255))
-    drop_shadow(img, bm, 6, 6, 0, 0.5)
-    fill(img, bm, rgb("#b08d4a") * (0.75 + 0.35 * (noise(30, 35) * 0.6 + brushed * 0.4))[..., None])
-    for e in (text("3 NEW TERMS IN THE OEIS", font(OSWALD, 34), (bx + bw / 2, by + 38), spacing=4),
-              text("A343507 · ERDOS PROBLEM 727 · TRAWL", font(OSWALD, 22), (bx + bw / 2, by + 74), spacing=3)):
-        lay(img, e, rgb("#3b2a10"), 0.9)
-        lay(img, np.clip(shift(e, 2, 0) - e, 0, 1), rgb("#f2d99a"), 0.5)
-    for (x, y) in [(px + 34, py + 34), (px + pw - 34, py + 34), (px + 34, py + ph - 34), (px + pw - 34, py + ph - 34)]:
-        bolt(img, x, y, int(x + y))
+    ink(text(f"IN {projects} PROJECTS", font(OSWALD, 60), (px + pw / 2, hy + hh + 70), spacing=6), rgb("#1c1a16"))
 
 
-def hang_sign(img, sign_path):
-    """Past Forever's own sign picture, cut out along its plate and hung in the middle."""
-    if not sign_path or not Path(sign_path).exists():
-        return img
-    sign = Image.open(sign_path).convert("RGB").resize((1200, 750))
-    alpha = Image.new("L", sign.size, 0)
-    ImageDraw.Draw(alpha).rounded_rectangle(SIGN_PLATE, 20, fill=255)
-    sign = sign.convert("RGBA")
-    sign.putalpha(alpha)
-    x0, y0, x1, y1 = SIGN_PLATE
-    sign = sign.crop((x0 - 5, y0 - 5, x1 + 5, y1 + 5))
-    s = sign.resize((600, int(600 * sign.height / sign.width)), Image.LANCZOS)
-    sx, sy = 925, 150
-    a = placed(s.getchannel("A"), sx, sy)
-    drop_shadow(img, a, 14, 20, 14, 0.7)
-    rgbs = Image.new("RGB", (W, H))
-    rgbs.paste(s.convert("RGB"), (sx, sy))
-    fill(img, a, np.asarray(rgbs, np.float32) / 255)
-    return img
+def pf_sign(img, pf):
+    """Big number two: Past Forever's days-without-being-broken sign, in large print for the wall."""
+    sx, sy, sw, sh = 820, 110, 620, 580
+    if not pf:
+        return
+    pm = mask(lambda d: d.rounded_rectangle([sx, sy, sx + sw, sy + sh], 20, fill=255))
+    drop_shadow(img, pm, 20, 22, 16, 0.75)
+    fill(img, pm, rgb("#55524b") * (0.8 + 0.4 * noise(30, 50))[..., None])
+    em = mask(lambda d: d.rounded_rectangle([sx + 9, sy + 9, sx + sw - 9, sy + sh - 9], 14, fill=255))
+    age = noise(120, 51)
+    body = rgb("#ece6d4") * (0.92 + 0.08 * age)[..., None] * (1 - 0.3 * age[..., None]) + rgb("#d9c99a") * 0.3 * age[..., None]
+    fill(img, em, body)
+    band = em * (YY < sy + 150)
+    fill(img, band, rgb("#1d5a38") * (0.85 + 0.25 * noise(40, 52))[..., None])
+    ink = ink_with(img, noise(4, 53, 2))
+    ink(text("PAST FOREVER", font(OSWALD, 74), (sx + sw / 2, sy + 80), spacing=5), rgb("#f1ebda"))
+    n = "-" if pf.get("days") is None else str(pf["days"])
+    cw, ch, gap = 150, 250, 14
+    total = len(n) * cw + (len(n) - 1) * gap
+    slot_x, slot_y = sx + (sw - total) / 2 - 26, sy + 175
+    slot = mask(lambda d: d.rounded_rectangle([slot_x, slot_y, slot_x + total + 52, slot_y + ch + 28], 6, fill=255))
+    lay(img, slot, rgb("#2b2a26"))
+    lip = mask(lambda d: (d.rectangle([slot_x - 6, slot_y - 4, slot_x + total + 58, slot_y + 10], fill=255),
+                          d.rectangle([slot_x - 6, slot_y + ch + 18, slot_x + total + 58, slot_y + ch + 32], fill=255)))
+    lay(img, lip, rgb("#8d887a"))
+    for i, digit in enumerate(n):
+        rng = np.random.default_rng(60 + i)
+        cx = slot_x + 26 + i * (cw + gap) + rng.uniform(-2, 2)
+        cy = slot_y + 14 + rng.uniform(-1, 3)
+        tile = Image.new("L", (cw, ch), 0)
+        ImageDraw.Draw(tile).rounded_rectangle([0, 0, cw - 1, ch - 1], 8, fill=255)
+        glyph = Image.new("L", (cw, ch), 0)
+        ImageDraw.Draw(glyph).text((cw / 2, ch / 2), digit, font=font(OSWALD, 230), fill=255, anchor="mm")
+        ang = rng.uniform(-0.8, 0.8)
+        t, g = placed(tile, cx, cy, ang), placed(glyph, cx, cy, ang)
+        drop_shadow(img, t, 6, 6, 4, 0.5)
+        fill(img, t, rgb("#ebe5d4") * (0.88 + 0.12 * noise(9, 61 + i, 3))[..., None])
+        lay(img, g * (noise(7, 70 + i, 3) < 0.9), rgb("#161411"))
+    ink(text("DAYS UNBROKEN", font(OSWALD, 62), (sx + sw / 2, sy + 505), spacing=5), rgb("#1b1916"))
+    chip = ((noise(22, 54, 4) * 0.8 + (1 - blur(em, 14)) * 0.75) > 0.88) * em
+    lay(img, blur(chip.astype(np.float32), 0.7), rgb("#2e2a25"))
+    for (bx, by) in [(sx + 34, sy + 34), (sx + sw - 34, sy + 34), (sx + 34, sy + sh - 34), (sx + sw - 34, sy + sh - 34)]:
+        bolt(img, bx, by, int(bx * 3 + by))
 
 
-def time_card(img, shifts):
-    cx, cy, cw, ch, ang = 1575, 60, 350, 720, 2.2
-    card = placed(Image.new("L", (cw, ch), 255), cx, cy, ang)
-    drop_shadow(img, card, 10, 12, 8, 0.6)
-    fill(img, card, rgb("#e3d3a8") * (0.86 + 0.16 * noise(50, 36) + 0.04 * noise(2, 37, 1))[..., None])
-    img *= (1 - 0.10 * card * noise(18, 41, 3) * (noise(90, 42) > 0.55))[..., None]  # thumb smudges
+def oeis_plaque(img, terms):
+    """Big number three: a brass plaque for the OEIS terms Trawl found."""
+    bx, by, bw, bh = 1500, 110, 440, 580
+    bm = mask(lambda d: d.rounded_rectangle([bx, by, bx + bw, by + bh], 14, fill=255))
+    drop_shadow(img, bm, 20, 22, 16, 0.75)
+    brushed = streaky(80, (W // 30, H))
+    fill(img, bm, rgb("#b08d4a") * (0.74 + 0.30 * (noise(30, 81) * 0.6 + brushed * 0.4))[..., None])
+    rim = mask(lambda d: d.rounded_rectangle([bx + 22, by + 22, bx + bw - 22, by + bh - 22], 10, outline=255, width=5))
+    lay(img, rim, rgb("#5a4318"), 0.7)
 
-    form = Image.new("L", (cw, ch), 0)
-    fd = ImageDraw.Draw(form)
-    stamp = Image.new("L", (cw, ch), 0)
-    sd = ImageDraw.Draw(stamp)
-    fd.text((cw / 2, 40), "TIME CARD", font=font(OSWALD, 40), fill=255, anchor="mm")
-    fd.text((24, 86), "NAME", font=font(OSWALD, 18), fill=255, anchor="lm")
-    fd.line([(80, 96), (cw - 24, 96)], fill=255, width=2)
-    sd.text((90, 84), "CH", font=font(TYPE, 28), fill=255, anchor="lm")
-    fd.text((24, 130), "LAST SHIFTS", font=font(OSWALD, 18), fill=255, anchor="lm")
-    top, row, rows = 150, 58, 6
-    for r in range(rows + 1):
-        fd.line([(16, top + r * row), (cw - 16, top + r * row)], fill=255, width=2)
-    fd.line([(110, top), (110, top + rows * row)], fill=255, width=2)
-    for r, s in enumerate(shifts[:rows]):
-        y = top + r * row + row / 2
-        sd.text((22, y - 9), s["time"], font=font(TYPE, 23), fill=255, anchor="lm")
-        sd.text((22, y + 14), s["where"], font=font(TYPE, 12), fill=255, anchor="lm")
-        lines = textwrap.wrap(s["what"], 22)
-        if len(lines) > 2:
-            lines = [lines[0], lines[1].rstrip("…,;:") + "…"]
-        for i, line in enumerate(lines):
-            sd.text((122, y + (i - (len(lines) - 1) / 2) * 21), line, font=font(TYPE, 17), fill=255, anchor="lm")
-    lay(img, placed(form, cx, cy, ang), rgb("#a8392b"), 0.75)
-    ink = noise(3, 38, 2) * 0.6 + noise(40, 39) * 0.4
-    lay(img, placed(stamp, cx, cy, ang) * (0.55 + 0.45 * ink), rgb("#3b2f6e"), 0.9)
-
-    # the rack: a sheet of steel bent into a pocket, with a rolled lip, side flanges and two rivets
-    rx0, rx1, lip, bottom = cx - 34, cx + cw + 44, cy + 560, H + 10
-    back = mask(lambda d: d.rectangle([rx0 + 8, lip - 6, rx1 - 8, bottom], fill=255))
-    drop_shadow(img, back, 12, 14, 10, 0.7)
-    inside = np.clip((YY - lip + 70) / 70, 0, 1) * card * (YY < lip)  # the card darkens as it goes in
-    img *= (1 - 0.55 * inside)[..., None]
-    front = mask(lambda d: d.polygon([(rx0, lip), (rx1, lip), (rx1 - 6, bottom), (rx0 + 6, bottom)], fill=255))
-    bend = np.clip((YY - lip) / 160, 0, 1)
-    brushed = streaky(43, (W, H // 30))
-    face = rgb("#7b766a") * (1.05 - 0.45 * bend + 0.10 * brushed + 0.08 * noise(25, 44))[..., None]
-    fill(img, front, face)
-    for fx in (rx0, rx1 - 16):
-        flange = mask(lambda d: d.rectangle([fx, lip + 4, fx + 16, bottom], fill=255))
-        lay(img, flange * front, rgb("#3e3b35"), 0.55)
-    curl = mask(lambda d: d.rounded_rectangle([rx0 - 4, lip - 10, rx1 + 4, lip + 12], 11, fill=255))
-    roll = np.clip(1 - np.abs(YY - (lip - 2)) / 11, 0, 1)
-    fill(img, curl, rgb("#55514a") * (0.7 + 0.9 * roll ** 2)[..., None])
-    lay(img, mask(lambda d: d.line([(rx0 + 6, lip - 5), (rx1 - 6, lip - 5)], fill=255, width=2)), rgb("#ece6d4"), 0.55)
-    lay(img, blur(mask(lambda d: d.line([(rx0, lip + 14), (rx1, lip + 14)], fill=255, width=5)), 3) * front,
-        [0, 0, 0], 0.45)
-    scuffs = (noise(6, 45, 3) > 0.83) * front
-    lay(img, blur(scuffs.astype(np.float32), 0.8), rgb("#5a3a20"), 0.35)
-    for rx in (rx0 + 40, rx1 - 40):
-        m = mask(lambda d: d.ellipse([rx - 9, lip + 46, rx + 9, lip + 64], fill=255))
-        drop_shadow(img, m, 2, 3, 2, 0.5)
-        lay(img, m, rgb("#a39b8a"))
-        lay(img, blur(mask(lambda d: d.ellipse([rx - 6, lip + 48, rx + 1, lip + 54], fill=255)), 2) * m, [1, 1, 1], 0.5)
-    wear = noise(4, 46, 2)
-    lay(img, text("C · H", font(OSWALD, 30), ((rx0 + rx1) / 2, lip + 110), spacing=8) * front * (wear < 0.85),
-        rgb("#e9e2cf"), 0.75)
+    def engrave(m):
+        lay(img, m, rgb("#2e200b"), 0.92)
+        lay(img, np.clip(shift(m, 3, 0) - m, 0, 1), rgb("#f4dc9e"), 0.55)
+    engrave(text(str(terms), font(OSWALD, 290), (bx + bw / 2, by + 205)))
+    engrave(text("NEW TERMS", font(OSWALD, 62), (bx + bw / 2, by + 385), spacing=5))
+    engrave(text("IN THE OEIS", font(OSWALD, 62), (bx + bw / 2, by + 458), spacing=5))
+    for (x, y) in [(bx + 46, by + 46), (bx + bw - 46, by + 46), (bx + 46, by + bh - 46), (bx + bw - 46, by + bh - 46)]:
+        bolt(img, x, y, int(x + y * 5))
 
 
-def paint(data, sign_path=None):
+def paint(data):
     img = wall()
     counter_panel(img, data["merged"], data["projects"])
-    hang_sign(img, sign_path)
-    time_card(img, data["shifts"])
+    pf_sign(img, data.get("pf"))
+    oeis_plaque(img, data.get("oeis_terms", 3))
     # one lamp for everything, then a warm grade and grain
-    lamp = np.exp(-(((XX - 900) / 1500) ** 2 + ((YY - 100) / 700) ** 2))
-    img *= (0.30 + 0.80 * lamp)[..., None]
+    lamp = np.exp(-(((XX - 1000) / 1500) ** 2 + ((YY - 100) / 750) ** 2))
+    img *= (0.34 + 0.78 * lamp)[..., None]
     img = np.clip(img, 0, 1) ** 1.04 * np.asarray([1.03, 1.0, 0.94], np.float32)
     img += np.random.default_rng(5).normal(0, 0.012, (H, W)).astype(np.float32)[..., None]
     return Image.fromarray(np.clip(img * 255, 0, 255).astype(np.uint8)).resize(OUT, Image.LANCZOS)
@@ -292,8 +266,7 @@ def paint(data, sign_path=None):
 
 def main():
     data = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    paint(data, sys.argv[3] if len(sys.argv) > 3 else None).save(sys.argv[2], quality=86, optimize=True,
-                                                                  progressive=True)
+    paint(data).save(sys.argv[2], quality=86, optimize=True, progressive=True)
 
 
 if __name__ == "__main__":

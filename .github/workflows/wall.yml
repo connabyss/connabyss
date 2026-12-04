@@ -1,9 +1,9 @@
 name: Machine room wall
 
-# Repaints the picture at the top of the profile: the merged-PR counter, Past Forever's "days without being broken"
-# sign, and a time card of the newest commits in Bite, Past Forever and Trawl. Runs every hour, so a push to any of
-# them shows up on the card within the hour. The picture lives alone on the `wall` branch (one commit, replaced each
-# time), so main's history stays clean. No AI, no API key; the token only reads public repos and pushes that branch.
+# Repaints the picture at the top of the profile: three big numbers on a wall (pull requests merged upstream,
+# Past Forever's days without being broken, OEIS terms found with Trawl). Runs every hour, so a new merge or a new
+# Past Forever breaker shows up within the hour. The fine print lives in the README as text (refresh.py). The
+# picture lives alone on the `wall` branch (one commit, replaced each time), so main's history stays clean. No AI, no API key; the token only reads public repos and pushes that branch.
 on:
   schedule:
     - cron: "23 * * * *"  # every hour at :23
@@ -11,11 +11,15 @@ on:
     branches: [main]
     paths:
       - ".github/scripts/wall/**"
+      - ".github/scripts/refresh.py"
       - ".github/workflows/wall.yml"
       - ".github/requirements/wall.txt"
   pull_request:
     paths:
       - ".github/scripts/wall/**"
+      - ".github/scripts/refresh.py"
+      - "tests/test_refresh.py"
+      - "README.md"
       - ".github/workflows/wall.yml"
       - ".github/requirements/wall.txt"
       - "tests/test_wall.py"
@@ -43,13 +47,13 @@ jobs:
       - name: Test
         run: |
           python -m pip install --quiet pytest
-          python -m pytest -q tests/test_wall.py
+          python -m pytest -q tests/test_wall.py tests/test_refresh.py
       - name: Gather and paint
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python .github/scripts/wall/data.py "$RUNNER_TEMP/wall.json" "$RUNNER_TEMP/sign.jpg"
-          python .github/scripts/wall/paint.py "$RUNNER_TEMP/wall.json" "$RUNNER_TEMP/wall.jpg" "$RUNNER_TEMP/sign.jpg"
+          python .github/scripts/wall/data.py "$RUNNER_TEMP/wall.json"
+          python .github/scripts/wall/paint.py "$RUNNER_TEMP/wall.json" "$RUNNER_TEMP/wall.jpg"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: wall

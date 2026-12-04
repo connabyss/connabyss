@@ -4,7 +4,12 @@
 
 I build programming languages and developer tools, mostly in Python, JavaScript and C. I work with AI coding agents, and every fix ships with a test that fails without it.
 
-Hire me: I fix apps built with Lovable, Bolt or Replit and prove each fix with a test. [On Fiverr](https://www.fiverr.com/s/L3vKXm0).
+Hire me on Fiverr. Every fix comes with a test that proves it:
+
+- [Fix your Lovable, Bolt or Replit app](https://www.fiverr.com/s/L3vKXm0)
+- [Fix bugs in your Python or JavaScript app](https://www.fiverr.com/s/WeodboX)
+- [Add automated tests to your project](https://www.fiverr.com/s/NedpW4p)
+- [Build a three.js 3D scene, with photoreal Blender renders](https://www.fiverr.com/s/jyobyzv)
 
 <!-- auto:latest-post -->
 Latest post: [Claude said it fixed a memory leak. 20,000 documents later, the cache still had all 20,000.](https://dev.to/connabyss/claude-said-it-fixed-a-memory-leak-20000-documents-later-the-cache-still-had-all-20000-4g37)

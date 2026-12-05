@@ -13,7 +13,7 @@ I build programming languages and developer tools. Every fix I ship comes with a
 **[Past Forever](https://github.com/connabyss/past-forever)** runs infinite loops to the end, in 10-adic arithmetic, and says `proved` only when it can prove it. [Try it in your browser](https://connabyss.github.io/past-forever/)
 
 <!-- auto:sign-line -->
-Past Forever has gone 14 days without anyone breaking it, and has been broken 8 times in all. [Try to break it](https://github.com/connabyss/past-forever/blob/main/BREAK_IT.md).
+Past Forever has gone 15 days without anyone breaking it, and has been broken 8 times in all. [Try to break it](https://github.com/connabyss/past-forever/blob/main/BREAK_IT.md).
 <!-- /auto:sign-line -->
 
 **[Trawl](https://github.com/connabyss/trawl)** is a stack language for hunting patterns in the integers. Its searches found three new terms of [OEIS A343507](https://oeis.org/A343507).

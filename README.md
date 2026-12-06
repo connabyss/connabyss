@@ -1,7 +1,7 @@
 ## CH
 
 <!-- auto:wall-img -->
-<p align="center"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/wall.jpg?v=46-24-15-3" width="100%" alt="A machine room wall with three numbers on it, repainted by GitHub Actions: pull requests merged into other people's projects, the days since anyone broke Past Forever, and the new OEIS terms Trawl found. The same numbers are written out below."></p>
+<p align="center"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/wall.jpg?v=47-25-15-3" width="100%" alt="A machine room wall with three numbers on it, repainted by GitHub Actions: pull requests merged into other people's projects, the days since anyone broke Past Forever, and the new OEIS terms Trawl found. The same numbers are written out below."></p>
 <!-- /auto:wall-img -->
 
 I build programming languages and developer tools. Every fix I ship comes with a test that fails without it.
@@ -25,7 +25,7 @@ Past Forever has gone 15 days without anyone breaking it, and has been broken 8 
 ### Fixes in other people's code
 
 <!-- auto:merged-wall -->
-**46 pull requests merged into 24 other projects**: PraisonAI, z88dk, pr-agent, LightRAG, spantruth and 19 more. [Every one, with what it fixed](CONTRIBUTIONS.md)
+**47 pull requests merged into 25 other projects**: lumibot, PraisonAI, z88dk, pr-agent, LightRAG and 20 more. [Every one, with what it fixed](CONTRIBUTIONS.md)
 <!-- /auto:merged-wall -->
 
 ### Also

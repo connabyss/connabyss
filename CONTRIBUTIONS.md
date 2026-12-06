@@ -7,6 +7,8 @@ Fixes and tests I've sent to other projects, most found with [Bite](https://gith
 Every pull request of mine merged into another project, newest first. This list updates itself every day.
 
 <!-- auto:merged-all -->
+- **lumibot**
+  - Pin the clock for the daily gap marker age check ([#1344](https://github.com/Lumiwealth/lumibot/pull/1344))
 - **PraisonAI**
   - Convert Enum, date, UUID, Decimal and Path tool arguments ([#6928](https://github.com/MervinPraison/PraisonAI/pull/6928))
   - Remove the redundant guarded shared-memory loop ([#6902](https://github.com/MervinPraison/PraisonAI/pull/6902))

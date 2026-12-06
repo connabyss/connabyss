@@ -1,7 +1,7 @@
 ## CH
 
 <!-- auto:wall-img -->
-<p align="center"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/wall.jpg?v=47-25-15-3" width="100%" alt="A machine room wall with three numbers on it, repainted by GitHub Actions: pull requests merged into other people's projects, the days since anyone broke Past Forever, and the new OEIS terms Trawl found. The same numbers are written out below."></p>
+<p align="center"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/wall.jpg?v=47-25-16-3" width="100%" alt="A machine room wall with three numbers on it, repainted by GitHub Actions: pull requests merged into other people's projects, the days since anyone broke Past Forever, and the new OEIS terms Trawl found. The same numbers are written out below."></p>
 <!-- /auto:wall-img -->
 
 I build programming languages and developer tools. Every fix I ship comes with a test that fails without it.
@@ -15,7 +15,7 @@ I build programming languages and developer tools. Every fix I ship comes with a
 **[Past Forever](https://github.com/connabyss/past-forever)** runs infinite loops to the end, in 10-adic arithmetic, and says `proved` only when it can prove it. [Try it in your browser](https://connabyss.github.io/past-forever/)
 
 <!-- auto:sign-line -->
-Past Forever has gone 15 days without anyone breaking it, and has been broken 8 times in all. [Try to break it](https://github.com/connabyss/past-forever/blob/main/BREAK_IT.md).
+Past Forever has gone 16 days without anyone breaking it, and has been broken 8 times in all. [Try to break it](https://github.com/connabyss/past-forever/blob/main/BREAK_IT.md).
 <!-- /auto:sign-line -->
 
 <!-- auto:oeis-line -->

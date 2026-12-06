@@ -97,6 +97,66 @@ def sign_line(data):
     return f"Past Forever has gone {days} without anyone breaking it, and has been broken {times} in all. {dare}."
 
 
+# OEIS terms Trawl's searches found: the sequence and the first index that was ours. a(10) onward of A343507 came
+# from Trawl (OEIS edit approved 2026-11-15). Read live from the OEIS, so a new approved term shows up by itself.
+OEIS_FINDS = {"A343507": 10}
+WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+
+
+def oeis_url(anum):
+    return f"https://oeis.org/search?q=id:{anum}&fmt=json"
+
+
+def oeis_terms(anum, first, data):
+    """How many terms from a(first) on are in the OEIS entry right now."""
+    results = json.loads(data)
+    if isinstance(results, dict):  # older answer shape: {"results": [...]}
+        results = results.get("results") or []
+    entry = next((r for r in results if f"A{r['number']:06d}" == anum), None)
+    if entry is None:
+        raise ValueError(f"{anum} not found on the OEIS")
+    terms = [x for x in entry["data"].split(",") if x.strip()]
+    offset = int(str(entry.get("offset", "1")).split(",")[0])
+    count = len(terms) - (first - offset)
+    if count < 1:
+        raise ValueError(f"{anum} has no terms from a({first}) on")
+    return count
+
+
+_oeis = None
+
+
+def oeis_found():
+    """All the OEIS terms Trawl found, read live (cached for one run)."""
+    global _oeis
+    if _oeis is None:
+        _oeis = sum(oeis_terms(a, first, fetch(oeis_url(a))) for a, first in OEIS_FINDS.items())
+    return _oeis
+
+
+def oeis_line(count):
+    word = WORDS[count] if count < len(WORDS) else str(count)
+    terms = "term" if count == 1 else "terms"
+    links = ", ".join(f"[OEIS {a}](https://oeis.org/{a})" for a in OEIS_FINDS)
+    return (f"**[Trawl](https://github.com/connabyss/trawl)** is a stack language for hunting patterns in the integers. "
+            f"Its searches found {word} new {terms} of {links}.")
+
+
+WALL_URL = "https://raw.githubusercontent.com/connabyss/connabyss/wall/wall.jpg"
+WALL_ALT = ("A machine room wall with three numbers on it, repainted by GitHub Actions: pull requests merged "
+            "into other people's projects, the days since anyone broke Past Forever, and the new OEIS terms Trawl found. "
+            "The same numbers are written out below.")
+
+
+def wall_img(data):
+    """The wall picture's tag. GitHub's phone app keeps a picture by its address, so the address carries the numbers
+    (?v=47-25-16-3): when a number changes, the address changes and the app fetches the new picture."""
+    d = json.loads(data)
+    days = (d.get("pf") or {}).get("days")
+    v = f"{d['merged']}-{d['projects']}-{'x' if days is None else days}-{d['oeis_terms']}"
+    return f'<p align="center"><img src="{WALL_URL}?v={v}" width="100%" alt="{WALL_ALT}"></p>'
+
+
 def merged_list(prs):
     """The full list on CONTRIBUTIONS.md: every merged pull request with its title, by project."""
     lines = []
@@ -138,6 +198,8 @@ PARTS = {
     "merged-wall": ("README.md", lambda: merged_wall(prs())),
     "sign-line": ("README.md", lambda: sign_line(fetch(f"{RAW}/past-forever/sign/stats.json"))),
     "merged-all": ("CONTRIBUTIONS.md", lambda: merged_list(prs())),
+    "oeis-line": ("README.md", lambda: oeis_line(oeis_found())),
+    "wall-img": ("README.md", lambda: wall_img(fetch(f"{RAW}/connabyss/wall/wall.json"))),
 }
 
 

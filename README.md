@@ -1,6 +1,8 @@
 ## CH
 
-<p align="center"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/wall.jpg" width="100%" alt="A machine room wall with three numbers on it, repainted every hour by GitHub Actions: pull requests merged into other people's projects, the days since anyone broke Past Forever, and the new OEIS terms Trawl found. The same numbers are written out below."></p>
+<!-- auto:wall-img -->
+<p align="center"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/wall.jpg?v=46-24-15-3" width="100%" alt="A machine room wall with three numbers on it, repainted by GitHub Actions: pull requests merged into other people's projects, the days since anyone broke Past Forever, and the new OEIS terms Trawl found. The same numbers are written out below."></p>
+<!-- /auto:wall-img -->
 
 I build programming languages and developer tools. Every fix I ship comes with a test that fails without it.
 
@@ -16,7 +18,9 @@ I build programming languages and developer tools. Every fix I ship comes with a
 Past Forever has gone 15 days without anyone breaking it, and has been broken 8 times in all. [Try to break it](https://github.com/connabyss/past-forever/blob/main/BREAK_IT.md).
 <!-- /auto:sign-line -->
 
+<!-- auto:oeis-line -->
 **[Trawl](https://github.com/connabyss/trawl)** is a stack language for hunting patterns in the integers. Its searches found three new terms of [OEIS A343507](https://oeis.org/A343507).
+<!-- /auto:oeis-line -->
 
 ### Fixes in other people's code
 

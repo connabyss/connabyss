@@ -1,6 +1,12 @@
 name: Refresh profile
 
 on:
+  # Right after each wall repaint, so the text and the picture show the same numbers (and the picture's address
+  # changes with them, which makes GitHub's phone app fetch the new one). The daily run is a backup.
+  workflow_run:
+    workflows: ["Machine room wall"]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: "17 9 * * *"  # every day, 9:17 UTC (4:17 AM Eastern)
   workflow_dispatch:  # or run it by hand from the Actions tab
@@ -10,6 +16,7 @@ permissions:
 
 jobs:
   refresh:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

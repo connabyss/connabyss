@@ -46,3 +46,32 @@ def test_readme_keeps_the_hidden_note_and_no_wall_of_links():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "<!--\n*1 he says" in text
     assert len(re.findall(r"\]\(https?://", text)) < 30
+
+
+def oeis_json(data, offset="1,2", number=343507):
+    return json.dumps([{"number": number, "data": data, "offset": offset}])
+
+
+def test_oeis_terms_counts_from_our_first_index_on():
+    twelve = ",".join(str(i) for i in range(12))
+    assert refresh.oeis_terms("A343507", 10, oeis_json(twelve)) == 3  # a(10), a(11), a(12)
+    assert refresh.oeis_terms("A343507", 10, oeis_json(twelve + ",99")) == 4  # a new term approved
+    assert refresh.oeis_terms("A343507", 10, json.dumps({"results": json.loads(oeis_json(twelve))})) == 3
+    with pytest.raises(ValueError):
+        refresh.oeis_terms("A343507", 10, oeis_json("1,2,3"))
+    with pytest.raises(ValueError):
+        refresh.oeis_terms("A343507", 10, oeis_json(twelve, number=1))
+
+
+def test_oeis_line_says_the_number_in_words():
+    assert "found three new terms of [OEIS A343507](https://oeis.org/A343507)." in refresh.oeis_line(3)
+    assert "found one new term of" in refresh.oeis_line(1)
+    assert "found 14 new terms" in refresh.oeis_line(14)
+
+
+def test_wall_img_address_changes_with_the_numbers():
+    d = {"merged": 47, "projects": 25, "oeis_terms": 3, "pf": {"days": 16, "count": 8}}
+    tag = refresh.wall_img(json.dumps(d))
+    assert "wall.jpg?v=47-25-16-3" in tag and "\n" not in tag
+    assert refresh.wall_img(json.dumps({**d, "merged": 48})) != tag
+    assert "?v=47-25-x-3" in refresh.wall_img(json.dumps({k: v for k, v in d.items() if k != "pf"}))

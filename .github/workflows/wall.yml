@@ -7,6 +7,7 @@ name: Machine room wall
 on:
   schedule:
     - cron: "23 * * * *"  # every hour at :23
+    - cron: "53 */2 * * *"  # and a second line, because GitHub often drops hourly runs when it's busy
   push:
     branches: [main]
     paths:

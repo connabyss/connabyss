@@ -39,7 +39,7 @@ Latest post: [Claude said it fixed a memory leak. 20,000 documents later, the ca
          curl -I https://above-your-pay-grade.connabyss.workers.dev
 -->
 
-**Hire me on Fiverr**, with a test that proves every fix: [fix your Lovable, Bolt or Replit app](https://www.fiverr.com/s/L3vKXm0) · [Python and JavaScript bugs](https://www.fiverr.com/s/WeodboX) · [automated tests](https://www.fiverr.com/s/NedpW4p) · [three.js scenes with Blender renders](https://www.fiverr.com/s/jyobyzv)
+**Hire me on Fiverr**, and everything I deliver comes with proof: [fix your Lovable, Bolt or Replit app](https://www.fiverr.com/s/L3vKXm0) · [Claude Code setup, every hook, skill and MCP proven](https://www.fiverr.com/s/8xK09kq) · [automated tests](https://www.fiverr.com/s/NedpW4p) · [three.js scenes with Blender renders](https://www.fiverr.com/s/jyobyzv)
 
 <!-- auto:sponsors -->
 

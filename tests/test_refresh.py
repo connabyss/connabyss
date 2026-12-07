@@ -55,11 +55,16 @@ def test_sun_img_is_one_line_and_its_address_changes_with_the_numbers():
     assert "?v=47-25-x-3" in refresh.sun_img(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))
 
 
-def test_sun_caption_is_small_and_says_todays_numbers():
+def test_sun_caption_is_one_small_line():
     cap = refresh.sun_caption(json.dumps(WALL))
-    assert cap.startswith("<sub>") and cap.endswith("</sub>") and "\n" not in cap
-    assert '<a href="CONTRIBUTIONS.md">47 in 25 projects</a>' in cap and "the stars are" in cap and "](" not in cap
-    assert "the star is" in refresh.sun_caption(json.dumps({**WALL, "oeis_terms": 1}))
+    assert cap.startswith("<sub>") and cap.endswith("</sub>") and "\n" not in cap and len(cap) < 200
+
+
+def test_merged_line_is_bold_count_a_few_names_and_one_link():
+    line = refresh.merged_line(prs(["A", "A", "B", "C", "D", "E", "F", "G"]))
+    assert line.startswith("**8 pull requests merged into 7 other people's projects**: A, B, C, D, E and 2 more.")
+    assert line.count("](") == 1 and "(CONTRIBUTIONS.md)" in line and "\n" not in line
+    assert " and " not in refresh.merged_line(prs(["A", "B"])).split("**")[2].split("[")[0]
 
 
 def test_proof_img_links_the_dare_and_carries_the_streak():

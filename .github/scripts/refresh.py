@@ -123,15 +123,19 @@ def sun_img(data):
 
 
 def sun_caption(data):
-    """The small legend under the projects: what the picture shows, with today's numbers. HTML links, because
-    GitHub doesn't read markdown inside <sub>."""
-    merged, projects, days, terms = sun_numbers(data)
-    stars = "the star is a new term" if terms == 1 else "the stars are new terms"
-    return ("<sub>The picture repaints every hour from real numbers. The sun rises each day nobody breaks Past Forever "
-            "and sets when someone does. Each light is a pull request merged into someone else's project "
-            f'(<a href="CONTRIBUTIONS.md">{merged} in {projects} projects</a>), the moth is the newest, {stars} of '
-            '<a href="https://oeis.org/A343507">OEIS A343507</a>, and the floor is …918212890625, the number that is '
-            "its own square.</sub>")
+    """One small line under the projects saying what the picture shows (the numbers are in the picture)."""
+    sun_numbers(data)  # same input as the picture; fails the same way if wall.json is broken
+    return ("<sub>The picture repaints hourly: the sun rises each day nobody breaks Past Forever, each light is a "
+            "merged pull request, each star is a new OEIS term.</sub>")
+
+
+def merged_line(prs, names=5):
+    """The upstream count, up top: how many pull requests, into how many projects, the newest few by name."""
+    groups = by_project(prs)
+    shown = ", ".join(g[0]["name"] for g in groups[:names])
+    more = f" and {len(groups) - names} more" if len(groups) > names else ""
+    return (f"**{len(prs)} pull requests merged into {len(groups)} other people's projects**: {shown}{more}. "
+            f"[Every one, with what it fixed](CONTRIBUTIONS.md)")
 
 
 def proof_img(data):
@@ -184,6 +188,7 @@ PARTS = {
     "sun-img": ("README.md", lambda: sun_img(fetch(WALL_JSON))),
     "proof-img": ("README.md", lambda: proof_img(fetch(WALL_JSON))),
     "sun-caption": ("README.md", lambda: sun_caption(fetch(WALL_JSON))),
+    "merged-line": ("README.md", lambda: merged_line(prs())),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),
     "merged-all": ("CONTRIBUTIONS.md", lambda: merged_list(prs())),
 }

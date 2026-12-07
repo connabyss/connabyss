@@ -1,9 +1,11 @@
 name: Machine room wall
 
-# Repaints the picture at the top of the profile: three big numbers on a wall (pull requests merged upstream,
-# Past Forever's days without being broken, OEIS terms found with Trawl). Runs every hour, so a new merge or a new
-# Past Forever breaker shows up within the hour. The fine print lives in the README as text (refresh.py). The
-# picture lives alone on the `wall` branch (one commit, replaced each time), so main's history stays clean. No AI, no API key; the token only reads public repos and pushes that branch.
+# Repaints "Black sun", the living picture at the top of the profile, from real numbers (pull requests merged
+# upstream, Past Forever's days without being broken, OEIS terms found with Trawl). Runs every hour, so a new merge
+# or a new Past Forever breaker shows up within the hour. What it means lives in the README as text (refresh.py). The
+# pictures live alone on the `wall` branch (one commit, replaced each time), so main's history stays clean. No AI, no
+# API key; the token only reads public repos and pushes that branch. (The name stays "Machine room wall" because
+# refresh.yml runs after a workflow by that name.)
 on:
   schedule:
     - cron: "23 * * * *"  # every hour at :23
@@ -12,14 +14,17 @@ on:
     branches: [main]
     paths:
       - ".github/scripts/wall/**"
+      - ".github/scripts/sun/**"
       - ".github/scripts/refresh.py"
       - ".github/workflows/wall.yml"
       - ".github/requirements/wall.txt"
   pull_request:
     paths:
       - ".github/scripts/wall/**"
+      - ".github/scripts/sun/**"
       - ".github/scripts/refresh.py"
       - "tests/test_refresh.py"
+      - "tests/test_sun.py"
       - "README.md"
       - ".github/workflows/wall.yml"
       - ".github/requirements/wall.txt"
@@ -48,18 +53,19 @@ jobs:
       - name: Test
         run: |
           python -m pip install --quiet pytest
-          python -m pytest -q tests/test_wall.py tests/test_refresh.py
+          python -m pytest -q tests/test_wall.py tests/test_refresh.py tests/test_sun.py
       - name: Gather and paint
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python .github/scripts/wall/data.py "$RUNNER_TEMP/wall.json"
-          python .github/scripts/wall/paint.py "$RUNNER_TEMP/wall.json" "$RUNNER_TEMP/wall.jpg"
+          python .github/scripts/sun/paint.py "$RUNNER_TEMP/wall.json" "$RUNNER_TEMP"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: wall
           path: |
-            ${{ runner.temp }}/wall.jpg
+            ${{ runner.temp }}/sun.png
+            ${{ runner.temp }}/sun-phone.png
             ${{ runner.temp }}/wall.json
 
   publish:
@@ -83,12 +89,15 @@ jobs:
           cd "$RUNNER_TEMP"
           git init -q pub && cd pub
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
-          if git fetch -q --depth 1 origin wall 2>/dev/null && git show FETCH_HEAD:wall.jpg 2>/dev/null | cmp -s - ../wall.jpg; then
-            echo "The wall hasn't changed."; exit 0
+          if git fetch -q --depth 1 origin wall 2>/dev/null \
+            && git show FETCH_HEAD:sun.png 2>/dev/null | cmp -s - ../sun.png \
+            && git show FETCH_HEAD:sun-phone.png 2>/dev/null | cmp -s - ../sun-phone.png \
+            && git show FETCH_HEAD:wall.json 2>/dev/null | cmp -s - ../wall.json; then
+            echo "The picture hasn't changed."; exit 0
           fi
           git checkout -q --orphan wall
-          cp ../wall.jpg ../wall.json .
-          git add wall.jpg wall.json
+          cp ../sun.png ../sun-phone.png ../wall.json .
+          git add sun.png sun-phone.png wall.json
           git -c user.name="github-actions[bot]" -c user.email="41898828+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Repaint the machine room wall"
+            commit -q -m "Repaint Black sun"
           git push -q -f origin wall

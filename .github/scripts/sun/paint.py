@@ -8,8 +8,9 @@ rim, thin magenta and cyan fringes). Real numbers drive it:
 - the floor is ...918212890625, the number that is its own square, worked out here 140 digits deep
 
     python paint.py wall.json OUT_DIR      writes OUT_DIR/sun.png (wide) and OUT_DIR/sun-phone.png (tall), plus
-                                           proof.png and proof-phone.png: a small Past Forever proof in the same
-                                           colors, with the live streak
+                                           the three project cards (card-bite.png, card-pf.png, card-trawl.png),
+                                           the same cards stacked for phones (cards-phone.png) and blank.png, a
+                                           clear 1-pixel strip the README swaps in to hide one set or the other
 
 wall.json comes from ../wall/data.py. Drawn from seeded noise, so the same numbers always give the same picture.
 Needs numpy and Pillow."""
@@ -209,60 +210,97 @@ def paint(merged, days, terms, layout="wide"):
     return out
 
 
-PROOF = [("x = 5", ""), ("forever: x = x × x", "…918212890625"), ("show x × x = x", "yes (proved)")]
+REFEREE = "5,596 random checks, 0 wrong"  # tests/referee.js 3000 on past-forever ec20a04, 2026-12-07
 
 
-def paint_proof(days, layout="wide"):
-    """A small strip under the title: Past Forever's own_square example and what it prints, then the streak.
-    Same dark ground as the floor of the big picture, so the two read as one piece."""
+def projects(days):
+    """The three project cards: name, one-line hook, four lines of real output, and a try-it footer."""
+    streak = "nobody broke it yet" if days is None else f"unbroken {days} day{'' if days == 1 else 's'}"
+    return [
+        ("bite", "Bite", "did your \"fix\" really fix it?",
+         [[("fix: negative prices", "code")],  # two of `bite --demo`'s commits, their messages shortened
+          [("  ✓ a test noticed", "good")],
+          [("fix: 0.30000000000000004", "code")],
+          [("  ⚠ NO TEST NOTICED", "bad")]],
+         [("→ pip install bite-check", "cta")]),
+        ("pf", "Past Forever", "infinite loops, run to the end",
+         [[("forever: x = x × x", "code")],
+          [("→ ", "arrow"), ("…918212890625", "out")],
+          [("x × x = x  ", "code"), ("→ ", "arrow"), ("yes (proved)", "good")],
+          [(REFEREE, "dim")]],
+         [(streak, "out"), (" · ", "dim"), ("break it →", "cta")]),
+        ("trawl", "Trawl", "hunts patterns in numbers",
+         [[("a(10) = ", "code"), ("19295451536", "out")],
+          [("a(11) = ", "code"), ("91328826321", "out")],
+          [("a(12) = ", "code"), ("1490709825264", "out")],
+          [("new terms of OEIS A343507", "dim")]],
+         [("→ how it found them", "cta")]),
+    ]
+
+
+def paint_card(card, layout="wide"):
+    """One card. Wide cards carry clear side margins so three sit side by side at width 33%."""
+    key, name, hook, rows, foot = card
     wide = layout == "wide"
-    W = 1680 if wide else 820
-    fs = 30 if wide else 30
-    lh = int(fs * 1.7)
-    rows = []
-    for code, out in PROOF:
-        if wide:
-            rows.append([(code, "code"), (out, "out")])
-        else:
-            rows.append([(code, "code")])
-            if out:
-                rows.append([("→ " + out, "out")])
-    streak = "nobody has broken it yet" if days is None else f"unbroken {days} day{'' if days == 1 else 's'}"
-    rows.append([(streak, "streak"), ("  ·  try to break it", "dim")])
-    pad = 46 if wide else 36
-    H = pad * 2 + lh * len(rows) + 12
-    img = grid(W, H) * 0.6
-    base = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
-    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    margin = 15 if wide else 0
+    cw = 540 if wide else 820
+    fn, fh, fs = (46, 25, 26) if wide else (52, 30, 36)
+    pad = 32 if wide else 40
+    lh = int(fs * 1.62)
+    ch = pad * 2 + fn + 14 + fh + 30 + lh * len(rows) + 22 + lh
+    colors = {"code": (150, 214, 184), "out": (236, 255, 244), "dim": (120, 178, 152), "good": CYA,
+              "bad": (240, 70, 140), "arrow": (110, 224, 170), "cta": CYA}
+    # the grid sits well back here so the text reads first
+    ground = grid(cw, ch, 40) * 0.32 + np.array([5, 18, 13], np.float32) * 0.5
+    tile = Image.fromarray(np.clip(ground, 0, 255).astype(np.uint8)).convert("RGBA")
+    layer = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     fm, fb = font("Medium", fs), font("Bold", fs)
-    col_out = int(W * 0.46)
-    colors = {"code": (150, 214, 184), "out": (236, 255, 244), "streak": (236, 255, 244), "dim": (120, 178, 152)}
-    for i, row in enumerate(rows):
-        y = pad + i * lh + (12 if i == len(rows) - 1 else 0)
-        x = pad + 14
+    y = pad
+    d.text((pad, y), name, font=font("Bold", fn), fill=(236, 255, 244, 255))
+    y += fn + 14
+    d.text((pad, y), hook, font=font("Medium", fh), fill=(150, 200, 176, 255))
+    y += fh + 30
+    for row in rows + [None, foot]:
+        if row is None:
+            y += 4
+            d.line([pad, y, cw - pad, y], fill=MINT + (60,), width=2)
+            y += 18
+            continue
+        x = pad
         for text, style in row:
-            if not text:
-                continue
-            if style == "out" and wide:
-                x = col_out
-                d.text((x - fm.getlength("→  "), y), "→", font=fm, fill=(110, 224, 170, 255))
-            f = fb if style in ("out", "streak") else fm
-            if style == "out" and "proved" in text:
-                d.text((x, y), text, font=f, fill=CYA + (255,))
-            else:
-                d.text((x, y), text, font=f, fill=colors[style] + (255,))
+            f = fb if style in ("out", "good", "bad", "cta") else fm
+            d.text((x, y), text, font=f, fill=colors[style] + (255,))
             x += f.getlength(text)
-    d.line([pad + 14, pad + lh * (len(rows) - 1) - 4, W - pad - 14, pad + lh * (len(rows) - 1) - 4],
-           fill=MINT + (60,), width=2)
+        y += lh
     g = np.asarray(layer.filter(ImageFilter.GaussianBlur(6))).astype(np.float32)
-    g[..., 3] *= 0.4
-    base.alpha_composite(Image.fromarray(g.astype(np.uint8)))
-    base.alpha_composite(layer)
-    corners = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(corners).rounded_rectangle([0, 0, W - 1, H - 1], 16, fill=255)
-    base.putalpha(corners)
-    return base
+    g[..., 3] *= 0.35
+    tile.alpha_composite(Image.fromarray(g.astype(np.uint8)))
+    tile.alpha_composite(layer)
+    fr = ImageDraw.Draw(tile)  # a short torn fringe on the left edge, the avatar's magenta and cyan
+    fr.line([2, 26, 2, ch * 0.42], fill=MAG + (110,), width=2)
+    fr.line([5, ch * 0.5, 5, ch - 26], fill=CYA + (90,), width=2)
+    corners = Image.new("L", (cw, ch), 0)
+    ImageDraw.Draw(corners).rounded_rectangle([0, 0, cw - 1, ch - 1], 16, fill=255)
+    tile.putalpha(corners)
+    out = Image.new("RGBA", (cw + 2 * margin, ch), (0, 0, 0, 0))
+    out.alpha_composite(tile, (margin, 0))
+    return out
+
+
+def paint_projects(days, layout="wide"):
+    """All three cards in one picture: side by side, or stacked for phones."""
+    tiles = [paint_card(c, layout) for c in projects(days)]
+    gap = 26
+    if layout == "wide":
+        out = Image.new("RGBA", (sum(t.width for t in tiles), tiles[0].height), (0, 0, 0, 0))
+        for i, t in enumerate(tiles):
+            out.alpha_composite(t, (sum(u.width for u in tiles[:i]), 0))
+    else:
+        out = Image.new("RGBA", (tiles[0].width, sum(t.height for t in tiles) + gap * 2), (0, 0, 0, 0))
+        for i, t in enumerate(tiles):
+            out.alpha_composite(t, (0, sum(u.height + gap for u in tiles[:i])))
+    return out
 
 
 def numbers(data):
@@ -276,8 +314,10 @@ def main():
     paint(*numbers(data), "wide").save(out / "sun.png", optimize=True)
     paint(*numbers(data), "phone").save(out / "sun-phone.png", optimize=True)
     days = numbers(data)[1]
-    paint_proof(days, "wide").save(out / "proof.png", optimize=True)
-    paint_proof(days, "phone").save(out / "proof-phone.png", optimize=True)
+    for c in projects(days):
+        paint_card(c, "wide").save(out / f"card-{c[0]}.png", optimize=True)
+    paint_projects(days, "phone").save(out / "cards-phone.png", optimize=True)
+    Image.new("RGBA", (1600, 1), (0, 0, 0, 0)).save(out / "blank.png", optimize=True)
     print("painted", numbers(data))
 
 

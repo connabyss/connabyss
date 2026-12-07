@@ -1,6 +1,9 @@
 <!-- auto:sun-img -->
-<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/sun-phone.png?v=47-25-16-3"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/sun.png?v=47-25-16-3" width="100%" alt="Black sun, a picture repainted every hour from real numbers: a black sun rising over a green grid, small lights for merged pull requests, stars for new OEIS terms, and a floor of digits. What each part means is written out below."></picture>
+<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/sun-phone.png?v=47-25-16-3"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/sun.png?v=47-25-16-3" width="100%" alt="Black sun, a picture repainted every hour from real numbers: a black sun rising over a green grid, small lights for merged pull requests, stars for new OEIS terms, and a floor of digits. What each part means is written right under it."></picture>
 <!-- /auto:sun-img -->
+<!-- auto:sun-caption -->
+<sub>Repainted hourly: the sun rises each day nobody breaks Past Forever, each light is a merged pull request, each star is a new OEIS term.</sub>
+<!-- /auto:sun-caption -->
 
 **CH** · builds languages that finish infinite loops
 
@@ -8,19 +11,19 @@
 **47 pull requests merged into 25 other people's projects**: lumibot, PraisonAI, z88dk, pr-agent, LightRAG and 20 more. [Every one, with what it fixed](CONTRIBUTIONS.md)
 <!-- /auto:merged-line -->
 
-<!-- auto:proof-img -->
-<a href="https://github.com/connabyss/past-forever/blob/main/BREAK_IT.md"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/proof-phone.png?v=16"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/proof.png?v=16" width="100%" alt="Past Forever: x = 5, forever: x = x × x, prints …918212890625, and show x × x = x prints yes (proved). Unbroken 16 days. Try to break it."></picture></a>
-<!-- /auto:proof-img -->
+<!-- auto:cards-img -->
+<a href="https://github.com/connabyss/bite"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/blank.png"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/card-bite.png?v=16" width="33%" alt="Bite: did your fix really fix it? Two fixes from bite --demo: a test noticed the negative-price fix, no test noticed the 0.30000000000000004 fix. pip install bite-check."></picture></a><a href="https://connabyss.github.io/past-forever/"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/blank.png"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/card-pf.png?v=16" width="33%" alt="Past Forever: forever x = x × x gives …918212890625, and x × x = x is yes (proved). 5,596 random checks, 0 wrong. Unbroken 16 days. Try to break it in your browser."></picture></a><a href="https://github.com/connabyss/trawl#where-it-came-from-erdős-problem-727"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/blank.png"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/card-trawl.png?v=16" width="33%" alt="Trawl: three new terms of OEIS A343507, a(10) = 19295451536, a(11) = 91328826321, a(12) = 1490709825264."></picture></a><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/cards-phone.png?v=16"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/blank.png" width="100%" alt=""></picture>
+<!-- /auto:cards-img -->
 
-**[Bite](https://github.com/connabyss/bite)** takes each "fix" back out of your code and reruns the tests. If they still pass, nothing guards that fix. `pip install bite-check`
+<details><summary>How they work, and how sure they are</summary>
 
-**[Past Forever](https://github.com/connabyss/past-forever)** runs infinite loops to the end. It works in 10-adic numbers, whose digits run forever to the left: when a loop's last digits freeze one after another, a rule proves they stay frozen, and the frozen number is the answer. It says `proved` only when one of its hand-written rules ([every one listed](https://github.com/connabyss/past-forever/blob/main/HOW_IT_KNOWS.md)) applies, and `can't see the end` everywhere else. No mathematician or proof assistant has checked those rules yet. [Try it in your browser](https://connabyss.github.io/past-forever/) · [Try to break it](https://github.com/connabyss/past-forever/blob/main/BREAK_IT.md)
+**[Bite](https://github.com/connabyss/bite)** takes each fix back out of your code and reruns the tests. If they still pass, nothing guards that fix. Free, no key. `pip install bite-check` · [What it found in public repos](https://github.com/connabyss/bite/blob/main/docs/track-record.md)
 
-**[Trawl](https://github.com/connabyss/trawl)** is a stack language for hunting patterns in the integers. Its searches found new terms of [OEIS A343507](https://oeis.org/A343507), from Erdős problem #727.
+**[Past Forever](https://github.com/connabyss/past-forever)** works in 10-adic numbers, whose digits run forever to the left. When a loop's last digits freeze one after another, a rule proves they stay frozen, and the frozen number is the answer. It says `proved` only when one of its hand-written rules applies, and `can't see the end` everywhere else. Its referee checks thousands of random loops against plain arithmetic; no mathematician or proof assistant has checked the rules yet. [Try it in your browser](https://connabyss.github.io/past-forever/) · [Every rule](https://github.com/connabyss/past-forever/blob/main/HOW_IT_KNOWS.md) · [Try to break it](https://github.com/connabyss/past-forever/blob/main/BREAK_IT.md)
 
-<!-- auto:sun-caption -->
-<sub>The picture repaints hourly: the sun rises each day nobody breaks Past Forever, each light is a merged pull request, each star is a new OEIS term.</sub>
-<!-- /auto:sun-caption -->
+**[Trawl](https://github.com/connabyss/trawl)** is a stack language that hunts patterns in numbers. Its searches found three new terms of [OEIS A343507](https://oeis.org/A343507), from Erdős problem #727, each checked again with separate code. [The story](https://github.com/connabyss/trawl#where-it-came-from-erdős-problem-727)
+
+</details>
 
 <!--
 *1 he says "I". the build log says otherwise.

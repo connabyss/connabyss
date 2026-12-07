@@ -67,10 +67,21 @@ def test_merged_line_is_bold_count_a_few_names_and_one_link():
     assert " and " not in refresh.merged_line(prs(["A", "B"])).split("**")[2].split("[")[0]
 
 
-def test_proof_img_links_the_dare_and_carries_the_streak():
-    tag = refresh.proof_img(json.dumps(WALL))
-    assert "\n" not in tag and "BREAK_IT.md" in tag and tag.count("?v=16") == 2
-    assert "proof-phone.png" in tag and "Unbroken 16 days." in tag and "…918212890625" in tag
-    assert "Unbroken 1 day." in refresh.proof_img(json.dumps({**WALL, "pf": {"days": 1}}))
-    none = refresh.proof_img(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))
+def test_cards_are_one_line_each_linked_to_its_own_page_with_a_phone_swap():
+    tag = refresh.cards_img(json.dumps(WALL))
+    assert "\n" not in tag and tag.count("<a href=") == 3 and tag.count("<picture>") == 4
+    for key, url, _ in refresh.CARDS:
+        assert f'<a href="{url}"><picture>' in tag and f"card-{key}.png?v=16" in tag
+    assert tag.count('width="33%"') == 3 and tag.count('media="(max-width: 600px)"') == 4
+    assert tag.count("blank.png") == 4 and "cards-phone.png?v=16" in tag  # phones swap both ways
+    assert "Unbroken 16 days." in tag and "…918212890625" in tag and "0.30000000000000004" in tag
+    assert "Unbroken 1 day." in refresh.cards_img(json.dumps({**WALL, "pf": {"days": 1}}))
+    none = refresh.cards_img(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))
     assert "?v=x" in none and "Nobody has broken it yet." in none
+
+
+def test_caption_sits_right_under_the_picture_and_the_long_text_is_folded():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert text.index("<!-- /auto:sun-img -->") < text.index("<!-- auto:sun-caption -->") < text.index("**CH**")
+    fold = text[text.index("<details>"):text.index("</details>")]
+    assert "10-adic" in fold and "can't see the end" in fold and "pip install bite-check" in fold

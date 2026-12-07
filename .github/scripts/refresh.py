@@ -103,7 +103,7 @@ def oeis_found():
 SUN = "https://raw.githubusercontent.com/connabyss/connabyss/wall"
 SUN_ALT = ("Black sun, a picture repainted every hour from real numbers: a black sun rising over a green grid, "
            "small lights for merged pull requests, stars for new OEIS terms, and a floor of digits. "
-           "What each part means is written out below.")
+           "What each part means is written right under it.")
 PF = "https://github.com/connabyss/past-forever"
 
 
@@ -123,10 +123,10 @@ def sun_img(data):
 
 
 def sun_caption(data):
-    """One small line under the projects saying what the picture shows (the numbers are in the picture)."""
+    """One small line right under the picture saying what it shows (the numbers are in the picture)."""
     sun_numbers(data)  # same input as the picture; fails the same way if wall.json is broken
-    return ("<sub>The picture repaints hourly: the sun rises each day nobody breaks Past Forever, each light is a "
-            "merged pull request, each star is a new OEIS term.</sub>")
+    return ("<sub>Repainted hourly: the sun rises each day nobody breaks Past Forever, each light is a merged pull "
+            "request, each star is a new OEIS term.</sub>")
 
 
 def merged_line(prs, names=5):
@@ -138,15 +138,33 @@ def merged_line(prs, names=5):
             f"[Every one, with what it fixed](CONTRIBUTIONS.md)")
 
 
-def proof_img(data):
-    """The small Past Forever proof under the title, linked to the dare. Its alt text says the same, live."""
+CARDS = [  # (picture name, where the card goes, alt text); {streak} is filled in live
+    ("bite", "https://github.com/connabyss/bite",
+     "Bite: did your fix really fix it? Two fixes from bite --demo: a test noticed the negative-price fix, no test "
+     "noticed the 0.30000000000000004 fix. pip install bite-check."),
+    ("pf", "https://connabyss.github.io/past-forever/",
+     "Past Forever: forever x = x × x gives …918212890625, and x × x = x is yes (proved). 5,596 random checks, "
+     "0 wrong. {streak} Try to break it in your browser."),
+    ("trawl", "https://github.com/connabyss/trawl#where-it-came-from-erdős-problem-727",
+     "Trawl: three new terms of OEIS A343507, a(10) = 19295451536, a(11) = 91328826321, a(12) = 1490709825264."),
+]
+
+
+def cards_img(data):
+    """The three project cards, each linked to its own try-it page, on one line. Desktops see the three side by side
+    (width 33% each); phones get blank.png in their place and the stacked picture instead, which desktops see as
+    blank.png. The ?v= carries the streak so phones fetch a fresh Past Forever card."""
     _, _, days, _ = sun_numbers(data)
     v = "x" if days is None else days
     streak = "Nobody has broken it yet." if days is None else f"Unbroken {days} day{'' if days == 1 else 's'}."
-    alt = (f"Past Forever: x = 5, forever: x = x × x, prints …918212890625, and show x × x = x prints yes (proved). "
-           f"{streak} Try to break it.")
-    return (f'<a href="{PF}/blob/main/BREAK_IT.md"><picture><source media="(max-width: 600px)" '
-            f'srcset="{SUN}/proof-phone.png?v={v}"><img src="{SUN}/proof.png?v={v}" width="100%" alt="{alt}"></picture></a>')
+    phone = '<source media="(max-width: 600px)" srcset="{src}">'
+    desk = "".join(
+        f'<a href="{url}"><picture>{phone.format(src=f"{SUN}/blank.png")}'
+        f'<img src="{SUN}/card-{key}.png?v={v}" width="33%" alt="{alt.format(streak=streak)}"></picture></a>'
+        for key, url, alt in CARDS)
+    stacked = (f'<picture>{phone.format(src=f"{SUN}/cards-phone.png?v={v}")}'
+               f'<img src="{SUN}/blank.png" width="100%" alt=""></picture>')
+    return desk + stacked
 
 
 def merged_list(prs):
@@ -186,8 +204,8 @@ def prs():
 WALL_JSON = f"{RAW}/connabyss/wall/wall.json"
 PARTS = {
     "sun-img": ("README.md", lambda: sun_img(fetch(WALL_JSON))),
-    "proof-img": ("README.md", lambda: proof_img(fetch(WALL_JSON))),
     "sun-caption": ("README.md", lambda: sun_caption(fetch(WALL_JSON))),
+    "cards-img": ("README.md", lambda: cards_img(fetch(WALL_JSON))),
     "merged-line": ("README.md", lambda: merged_line(prs())),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),
     "merged-all": ("CONTRIBUTIONS.md", lambda: merged_list(prs())),

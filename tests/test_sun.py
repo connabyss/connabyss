@@ -52,10 +52,34 @@ def test_tears_do_not_wrap_round_the_edge():
     assert out[:, :3].max() == 0  # the bright right edge did not come back on the left
 
 
-@pytest.mark.parametrize("layout", ["wide", "phone"])
-def test_proof_strip_paints_and_follows_the_streak(layout):
-    a = paint.paint_proof(16, layout)
-    assert a.width == (1680 if layout == "wide" else 820)
-    assert paint.paint_proof(16, layout).tobytes() == a.tobytes()
-    assert paint.paint_proof(17, layout).tobytes() != a.tobytes()
-    assert paint.paint_proof(None, layout).mode == "RGBA"
+def test_cards_are_the_same_size_and_only_past_forever_follows_the_streak():
+    a, b = paint.projects(16), paint.projects(17)
+    tiles = [paint.paint_card(c) for c in a]
+    assert len({t.size for t in tiles}) == 1  # equal cards, so the three line up at 33% each
+    assert [c[0] for c in a] == ["bite", "pf", "trawl"]
+    for old, new in zip(a, b):
+        same = paint.paint_card(old).tobytes() == paint.paint_card(new).tobytes()
+        assert same == (old[0] != "pf")
+    assert paint.paint_card(paint.projects(None)[1]).mode == "RGBA"
+
+
+def test_bite_card_shows_what_each_fix_claimed_next_to_its_verdict():
+    rows = [t for row in paint.projects(16)[0][3] for t, _ in row]
+    assert rows.index("fix: negative prices") < rows.index("  ✓ a test noticed")
+    assert rows.index("fix: 0.30000000000000004") < rows.index("  ⚠ NO TEST NOTICED")
+
+
+def test_phone_cards_stack_and_main_writes_every_picture(tmp_path):
+    phone = paint.paint_projects(16, "phone")
+    card = paint.paint_card(paint.projects(16)[0], "phone")
+    assert phone.width == card.width == 820 and phone.height > card.height * 3
+    wall = tmp_path / "wall.json"
+    wall.write_text('{"merged": 47, "projects": 25, "oeis_terms": 3, "pf": {"days": 16}}', encoding="utf-8")
+    argv, sys.argv = sys.argv, ["paint.py", str(wall), str(tmp_path / "out")]
+    try:
+        paint.main()
+    finally:
+        sys.argv = argv
+    names = sorted(p.name for p in (tmp_path / "out").iterdir())
+    assert names == ["blank.png", "card-bite.png", "card-pf.png", "card-trawl.png", "cards-phone.png",
+                     "sun-phone.png", "sun.png"]

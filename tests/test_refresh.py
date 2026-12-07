@@ -16,25 +16,6 @@ def prs(names):
              "closed": f"2026-12-{30 - i:02d}"} for i, n in enumerate(names)]
 
 
-def test_merged_wall_is_one_short_line_with_the_count_a_few_names_and_one_link():
-    line = refresh.merged_wall(prs(["A", "A", "B", "C", "D", "E", "F", "G"]))
-    assert line.startswith("**8 pull requests merged into 7 other projects**: A, B, C, D, E and 2 more.")
-    assert line.count("](") == 1 and "(CONTRIBUTIONS.md)" in line and "\n" not in line
-
-
-def test_merged_wall_with_few_projects_names_them_all():
-    assert "and" not in refresh.merged_wall(prs(["A", "B"])).split("**")[2].split("[")[0]
-
-
-def test_sign_line_reads_the_days_and_the_count():
-    s = refresh.sign_line(json.dumps({"days": 14, "record": 2, "count": 8, "last": "X"}))
-    assert s.startswith("Past Forever has gone 14 days without anyone breaking it, and has been broken 8 times in all.")
-    assert "BREAK_IT.md" in s
-    one = refresh.sign_line(json.dumps({"days": 1, "record": None, "count": 1, "last": "X"}))
-    assert "1 day without" in one and "broken once" in one
-    assert refresh.sign_line(json.dumps({"days": None, "record": None, "count": 0})).startswith("Nobody has broken")
-
-
 @pytest.mark.parametrize("name,file", [(n, f) for n, (f, _) in refresh.PARTS.items()])
 def test_every_part_has_its_markers_once_in_its_file(name, file):
     text = (ROOT / file).read_text(encoding="utf-8")
@@ -63,15 +44,21 @@ def test_oeis_terms_counts_from_our_first_index_on():
         refresh.oeis_terms("A343507", 10, oeis_json(twelve, number=1))
 
 
-def test_oeis_line_says_the_number_in_words():
-    assert "found three new terms of [OEIS A343507](https://oeis.org/A343507)." in refresh.oeis_line(3)
-    assert "found one new term of" in refresh.oeis_line(1)
-    assert "found 14 new terms" in refresh.oeis_line(14)
+WALL = {"merged": 47, "projects": 25, "oeis_terms": 3, "pf": {"days": 16, "count": 8}}
 
 
-def test_wall_img_address_changes_with_the_numbers():
-    d = {"merged": 47, "projects": 25, "oeis_terms": 3, "pf": {"days": 16, "count": 8}}
-    tag = refresh.wall_img(json.dumps(d))
-    assert "wall.jpg?v=47-25-16-3" in tag and "\n" not in tag
-    assert refresh.wall_img(json.dumps({**d, "merged": 48})) != tag
-    assert "?v=47-25-x-3" in refresh.wall_img(json.dumps({k: v for k, v in d.items() if k != "pf"}))
+def test_sun_img_is_one_line_and_its_address_changes_with_the_numbers():
+    tag = refresh.sun_img(json.dumps(WALL))
+    assert "\n" not in tag and tag.count("?v=47-25-16-3") == 2
+    assert 'media="(max-width: 600px)"' in tag and "sun-phone.png" in tag and "sun.png" in tag
+    assert refresh.sun_img(json.dumps({**WALL, "merged": 48})) != tag
+    assert "?v=47-25-x-3" in refresh.sun_img(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))
+
+
+def test_sun_caption_says_todays_numbers():
+    cap = refresh.sun_caption(json.dumps(WALL))
+    assert "16 days now" in cap and "[47 in 25 projects](CONTRIBUTIONS.md)" in cap and "The stars are" in cap
+    assert "1 day now" in refresh.sun_caption(json.dumps({**WALL, "pf": {"days": 1}}))
+    assert "The star is" in refresh.sun_caption(json.dumps({**WALL, "oeis_terms": 1}))
+    no_sign = refresh.sun_caption(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))
+    assert "now" not in no_sign.split("Each light")[0] and "BREAK_IT.md" in no_sign

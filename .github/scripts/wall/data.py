@@ -1,4 +1,4 @@
-"""Gathers the three numbers the profile wall shows and writes them as wall.json for paint.py.
+"""Gathers the numbers the profile picture shows and writes them as wall.json for ../sun/paint.py.
 
     python data.py wall.json
 

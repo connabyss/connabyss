@@ -23,11 +23,6 @@ def fetch(url, token=False):
         return r.read().decode("utf-8")
 
 
-def bite_version(data):
-    v = json.loads(data)["info"]["version"]
-    return f"[v{v} on PyPI](https://pypi.org/project/bite-check/)"
-
-
 def sponsors(text):
     """Monthly sponsors listed in Bite's README go on this page too (the $10 tier promises it)."""
     m = re.search(r"^Monthly sponsors:(.*)$", text, re.M)
@@ -36,16 +31,8 @@ def sponsors(text):
     names = m.group(1).strip()
     link = "https://github.com/sponsors/connabyss"
     if not names or "none yet" in names.lower():
-        return ""  # nothing to thank yet; the Bite section already links Sponsor
+        return ""  # nothing to thank yet
     return f"Bite is kept going by {names.rstrip('.')}. Thank you. [Sponsor it]({link})."
-
-
-def latest_post(data):
-    """The newest DEV post, so the profile always points at it."""
-    posts = json.loads(data)
-    if not posts:
-        raise ValueError("no DEV posts found")
-    return f"Latest post: [{posts[0]['title']}]({posts[0]['url']})"
 
 
 # A friendlier name where the bare repo name says too little.
@@ -77,30 +64,9 @@ def by_project(prs):
     return list(groups.values())
 
 
-def merged_wall(prs, names=5):
-    """The profile's short version: the count, the newest few projects by name, and one link to the full list."""
-    groups = by_project(prs)
-    shown = ", ".join(g[0]["name"] for g in groups[:names])
-    more = f" and {len(groups) - names} more" if len(groups) > names else ""
-    return (f"**{len(prs)} pull requests merged into {len(groups)} other projects**: {shown}{more}. "
-            f"[Every one, with what it fixed](CONTRIBUTIONS.md)")
-
-
-def sign_line(data):
-    """One plain line about Past Forever's sign, read from the stats its sign workflow publishes."""
-    s = json.loads(data)
-    dare = "[Try to break it](https://github.com/connabyss/past-forever/blob/main/BREAK_IT.md)"
-    if s.get("days") is None:
-        return f"Nobody has broken Past Forever yet. {dare}."
-    days = "1 day" if s["days"] == 1 else f"{s['days']} days"
-    times = "once" if s["count"] == 1 else f"{s['count']} times"
-    return f"Past Forever has gone {days} without anyone breaking it, and has been broken {times} in all. {dare}."
-
-
 # OEIS terms Trawl's searches found: the sequence and the first index that was ours. a(10) onward of A343507 came
 # from Trawl (OEIS edit approved 2026-11-15). Read live from the OEIS, so a new approved term shows up by itself.
 OEIS_FINDS = {"A343507": 10}
-WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
 
 
 def oeis_url(anum):
@@ -134,27 +100,44 @@ def oeis_found():
     return _oeis
 
 
-def oeis_line(count):
-    word = WORDS[count] if count < len(WORDS) else str(count)
-    terms = "term" if count == 1 else "terms"
-    links = ", ".join(f"[OEIS {a}](https://oeis.org/{a})" for a in OEIS_FINDS)
-    return (f"**[Trawl](https://github.com/connabyss/trawl)** is a stack language for hunting patterns in the integers. "
-            f"Its searches found {word} new {terms} of {links}.")
+SUN = "https://raw.githubusercontent.com/connabyss/connabyss/wall"
+SUN_ALT = ("Black sun, a picture repainted every hour from real numbers: a black sun rising over a green grid, "
+           "small lights for merged pull requests, stars for new OEIS terms, and a floor of digits. "
+           "What each part means is written out below.")
+PF = "https://github.com/connabyss/past-forever"
 
 
-WALL_URL = "https://raw.githubusercontent.com/connabyss/connabyss/wall/wall.jpg"
-WALL_ALT = ("A machine room wall with three numbers on it, repainted by GitHub Actions: pull requests merged "
-            "into other people's projects, the days since anyone broke Past Forever, and the new OEIS terms Trawl found. "
-            "The same numbers are written out below.")
-
-
-def wall_img(data):
-    """The wall picture's tag. GitHub's phone app keeps a picture by its address, so the address carries the numbers
-    (?v=47-25-16-3): when a number changes, the address changes and the app fetches the new picture."""
+def sun_numbers(data):
     d = json.loads(data)
-    days = (d.get("pf") or {}).get("days")
-    v = f"{d['merged']}-{d['projects']}-{'x' if days is None else days}-{d['oeis_terms']}"
-    return f'<p align="center"><img src="{WALL_URL}?v={v}" width="100%" alt="{WALL_ALT}"></p>'
+    return d["merged"], d["projects"], (d.get("pf") or {}).get("days"), d["oeis_terms"]
+
+
+def sun_img(data):
+    """The picture's tag, on one line (GitHub breaks a <picture> split over lines). Phones get the tall version.
+    GitHub's phone app keeps a picture by its address, so the address carries the numbers (?v=47-25-16-3): when a
+    number changes, the address changes and the app fetches the new picture."""
+    merged, projects, days, terms = sun_numbers(data)
+    v = f"{merged}-{projects}-{'x' if days is None else days}-{terms}"
+    return (f'<picture><source media="(max-width: 600px)" srcset="{SUN}/sun-phone.png?v={v}">'
+            f'<img src="{SUN}/sun.png?v={v}" width="100%" alt="{SUN_ALT}"></picture>')
+
+
+def sun_caption(data):
+    """What the picture shows, in words, with today's numbers."""
+    merged, projects, days, terms = sun_numbers(data)
+    dare = f"[try to break it]({PF}/blob/main/BREAK_IT.md)"
+    if days is None:
+        sun = f"The sun rises a little each day nobody breaks [Past Forever]({PF}), and sets when someone does ({dare})."
+    else:
+        n = "1 day" if days == 1 else f"{days} days"
+        sun = (f"The sun rises a little each day nobody breaks [Past Forever]({PF}), and sets when someone does: "
+               f"{n} now, {dare}.")
+    stars = "The star is the new term" if terms == 1 else "The stars are the new terms"
+    return (f"*Black sun*, repainted every hour from real numbers. {sun} "
+            f"Each light is a pull request merged into someone else's project, [{merged} in {projects} projects]"
+            f"(CONTRIBUTIONS.md), and the moth is the newest. {stars} of [OEIS A343507](https://oeis.org/A343507) "
+            f"that [Trawl](https://github.com/connabyss/trawl) hunts. The floor is …918212890625, a number that is "
+            f"its own square. [Bite](https://github.com/connabyss/bite) checks that \"fixed\" really means fixed.")
 
 
 def merged_list(prs):
@@ -191,15 +174,12 @@ def prs():
     return _prs
 
 
+WALL_JSON = f"{RAW}/connabyss/wall/wall.json"
 PARTS = {
-    "latest-post": ("README.md", lambda: latest_post(fetch("https://dev.to/api/articles?username=connabyss&per_page=1"))),
-    "bite-version": ("README.md", lambda: bite_version(fetch("https://pypi.org/pypi/bite-check/json"))),
+    "sun-img": ("README.md", lambda: sun_img(fetch(WALL_JSON))),
+    "sun-caption": ("README.md", lambda: sun_caption(fetch(WALL_JSON))),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),
-    "merged-wall": ("README.md", lambda: merged_wall(prs())),
-    "sign-line": ("README.md", lambda: sign_line(fetch(f"{RAW}/past-forever/sign/stats.json"))),
     "merged-all": ("CONTRIBUTIONS.md", lambda: merged_list(prs())),
-    "oeis-line": ("README.md", lambda: oeis_line(oeis_found())),
-    "wall-img": ("README.md", lambda: wall_img(fetch(f"{RAW}/connabyss/wall/wall.json"))),
 }
 
 

@@ -103,7 +103,7 @@ def oeis_found():
 SUN = "https://raw.githubusercontent.com/connabyss/connabyss/wall"
 SUN_ALT = ("Black sun, a picture repainted every hour from real numbers: a black sun rising over a green grid, "
            "small lights for merged pull requests, stars for new OEIS terms, and a floor of digits. "
-           "What each part means is written out below.")
+           "What each part means is written right under it.")
 PF = "https://github.com/connabyss/past-forever"
 
 
@@ -123,21 +123,48 @@ def sun_img(data):
 
 
 def sun_caption(data):
-    """What the picture shows, in words, with today's numbers."""
-    merged, projects, days, terms = sun_numbers(data)
-    dare = f"[try to break it]({PF}/blob/main/BREAK_IT.md)"
-    if days is None:
-        sun = f"The sun rises a little each day nobody breaks [Past Forever]({PF}), and sets when someone does ({dare})."
-    else:
-        n = "1 day" if days == 1 else f"{days} days"
-        sun = (f"The sun rises a little each day nobody breaks [Past Forever]({PF}), and sets when someone does: "
-               f"{n} now, {dare}.")
-    stars = "The star is the new term" if terms == 1 else "The stars are the new terms"
-    return (f"*Black sun*, repainted every hour from real numbers. {sun} "
-            f"Each light is a pull request merged into someone else's project, [{merged} in {projects} projects]"
-            f"(CONTRIBUTIONS.md), and the moth is the newest. {stars} of [OEIS A343507](https://oeis.org/A343507) "
-            f"that [Trawl](https://github.com/connabyss/trawl) hunts. The floor is …918212890625, a number that is "
-            f"its own square. [Bite](https://github.com/connabyss/bite) checks that \"fixed\" really means fixed.")
+    """One small line right under the picture saying what it shows (the numbers are in the picture)."""
+    sun_numbers(data)  # same input as the picture; fails the same way if wall.json is broken
+    return ("<sub>Repainted hourly: the sun rises each day nobody breaks Past Forever, each light is a merged pull "
+            "request, each star is a new OEIS term.</sub>")
+
+
+def merged_line(prs, names=5):
+    """The upstream count, up top: how many pull requests, into how many projects, the newest few by name."""
+    groups = by_project(prs)
+    shown = ", ".join(g[0]["name"] for g in groups[:names])
+    more = f" and {len(groups) - names} more" if len(groups) > names else ""
+    return (f"**{len(prs)} pull requests merged into {len(groups)} other people's projects**: {shown}{more}. "
+            f"[Every one, with what it fixed](CONTRIBUTIONS.md)")
+
+
+CARDS = [  # (picture name, where the card goes, alt text); {streak} is filled in live
+    ("bite", "https://github.com/connabyss/bite",
+     "Bite: did your fix really fix it? Two fixes from bite --demo: a test noticed the negative-price fix, no test "
+     "noticed the 0.30000000000000004 fix. pip install bite-check."),
+    ("pf", "https://connabyss.github.io/past-forever/",
+     "Past Forever: forever x = x × x gives …918212890625, and x × x = x is yes (proved). 5,596 random checks, "
+     "0 wrong. {streak} Try to break it in your browser."),
+    ("trawl", "https://github.com/connabyss/trawl#where-it-came-from-erdős-problem-727",
+     "Trawl: three new terms of OEIS A343507, a(10) = 19295451536, a(11) = 91328826321, a(12) = 1490709825264."),
+]
+
+
+def cards_img(data):
+    """The three project cards, each linked to its own try-it page, on one line. Desktops see the three side by side
+    (width 33% each); phones get blank.png in their place and the stacked picture instead, which desktops see as
+    blank.png. The ?v= carries the streak so phones fetch a fresh Past Forever card."""
+    _, _, days, _ = sun_numbers(data)
+    v = "x" if days is None else days
+    streak = "Nobody has broken it yet." if days is None else f"Unbroken {days} day{'' if days == 1 else 's'}."
+    phone = '<source media="(max-width: 600px)" srcset="{src}">'
+    desk = "".join(
+        f'<a href="{url}"><picture>{phone.format(src=f"{SUN}/blank.png")}'
+        f'<img src="{SUN}/card-{key}.png?v={v}" width="33%" alt="{alt.format(streak=streak)}"></picture></a>'
+        for key, url, alt in CARDS)
+    stacked = (f'<picture>{phone.format(src=f"{SUN}/cards-phone.png?v={v}")}'
+               f'<img src="{SUN}/blank.png" width="100%" alt=""></picture>')
+    return desk + stacked
 
 
 def merged_list(prs):
@@ -178,6 +205,8 @@ WALL_JSON = f"{RAW}/connabyss/wall/wall.json"
 PARTS = {
     "sun-img": ("README.md", lambda: sun_img(fetch(WALL_JSON))),
     "sun-caption": ("README.md", lambda: sun_caption(fetch(WALL_JSON))),
+    "cards-img": ("README.md", lambda: cards_img(fetch(WALL_JSON))),
+    "merged-line": ("README.md", lambda: merged_line(prs())),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),
     "merged-all": ("CONTRIBUTIONS.md", lambda: merged_list(prs())),
 }

@@ -66,6 +66,11 @@ jobs:
           path: |
             ${{ runner.temp }}/sun.png
             ${{ runner.temp }}/sun-phone.png
+            ${{ runner.temp }}/card-bite.png
+            ${{ runner.temp }}/card-pf.png
+            ${{ runner.temp }}/card-trawl.png
+            ${{ runner.temp }}/cards-phone.png
+            ${{ runner.temp }}/blank.png
             ${{ runner.temp }}/wall.json
 
   publish:
@@ -89,15 +94,18 @@ jobs:
           cd "$RUNNER_TEMP"
           git init -q pub && cd pub
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
-          if git fetch -q --depth 1 origin wall 2>/dev/null \
-            && git show FETCH_HEAD:sun.png 2>/dev/null | cmp -s - ../sun.png \
-            && git show FETCH_HEAD:sun-phone.png 2>/dev/null | cmp -s - ../sun-phone.png \
-            && git show FETCH_HEAD:wall.json 2>/dev/null | cmp -s - ../wall.json; then
-            echo "The picture hasn't changed."; exit 0
+          FILES="sun.png sun-phone.png card-bite.png card-pf.png card-trawl.png cards-phone.png blank.png wall.json"
+          same=0
+          if git fetch -q --depth 1 origin wall 2>/dev/null; then
+            same=1
+            for f in $FILES; do
+              git show "FETCH_HEAD:$f" 2>/dev/null | cmp -s - "../$f" || same=0
+            done
           fi
+          if [ "$same" = 1 ]; then echo "The picture hasn't changed."; exit 0; fi
           git checkout -q --orphan wall
-          cp ../sun.png ../sun-phone.png ../wall.json .
-          git add sun.png sun-phone.png wall.json
+          for f in $FILES; do cp "../$f" .; done
+          git add $FILES
           git -c user.name="github-actions[bot]" -c user.email="41898828+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Repaint Black sun"
           git push -q -f origin wall

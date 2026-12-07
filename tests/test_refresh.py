@@ -55,10 +55,33 @@ def test_sun_img_is_one_line_and_its_address_changes_with_the_numbers():
     assert "?v=47-25-x-3" in refresh.sun_img(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))
 
 
-def test_sun_caption_says_todays_numbers():
+def test_sun_caption_is_one_small_line():
     cap = refresh.sun_caption(json.dumps(WALL))
-    assert "16 days now" in cap and "[47 in 25 projects](CONTRIBUTIONS.md)" in cap and "The stars are" in cap
-    assert "1 day now" in refresh.sun_caption(json.dumps({**WALL, "pf": {"days": 1}}))
-    assert "The star is" in refresh.sun_caption(json.dumps({**WALL, "oeis_terms": 1}))
-    no_sign = refresh.sun_caption(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))
-    assert "now" not in no_sign.split("Each light")[0] and "BREAK_IT.md" in no_sign
+    assert cap.startswith("<sub>") and cap.endswith("</sub>") and "\n" not in cap and len(cap) < 200
+
+
+def test_merged_line_is_bold_count_a_few_names_and_one_link():
+    line = refresh.merged_line(prs(["A", "A", "B", "C", "D", "E", "F", "G"]))
+    assert line.startswith("**8 pull requests merged into 7 other people's projects**: A, B, C, D, E and 2 more.")
+    assert line.count("](") == 1 and "(CONTRIBUTIONS.md)" in line and "\n" not in line
+    assert " and " not in refresh.merged_line(prs(["A", "B"])).split("**")[2].split("[")[0]
+
+
+def test_cards_are_one_line_each_linked_to_its_own_page_with_a_phone_swap():
+    tag = refresh.cards_img(json.dumps(WALL))
+    assert "\n" not in tag and tag.count("<a href=") == 3 and tag.count("<picture>") == 4
+    for key, url, _ in refresh.CARDS:
+        assert f'<a href="{url}"><picture>' in tag and f"card-{key}.png?v=16" in tag
+    assert tag.count('width="33%"') == 3 and tag.count('media="(max-width: 600px)"') == 4
+    assert tag.count("blank.png") == 4 and "cards-phone.png?v=16" in tag  # phones swap both ways
+    assert "Unbroken 16 days." in tag and "…918212890625" in tag and "0.30000000000000004" in tag
+    assert "Unbroken 1 day." in refresh.cards_img(json.dumps({**WALL, "pf": {"days": 1}}))
+    none = refresh.cards_img(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))
+    assert "?v=x" in none and "Nobody has broken it yet." in none
+
+
+def test_caption_sits_right_under_the_picture_and_the_long_text_is_folded():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert text.index("<!-- /auto:sun-img -->") < text.index("<!-- auto:sun-caption -->") < text.index("**CH**")
+    fold = text[text.index("<details>"):text.index("</details>")]
+    assert "10-adic" in fold and "can't see the end" in fold and "pip install bite-check" in fold

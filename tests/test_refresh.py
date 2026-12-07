@@ -55,10 +55,17 @@ def test_sun_img_is_one_line_and_its_address_changes_with_the_numbers():
     assert "?v=47-25-x-3" in refresh.sun_img(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))
 
 
-def test_sun_caption_says_todays_numbers():
+def test_sun_caption_is_small_and_says_todays_numbers():
     cap = refresh.sun_caption(json.dumps(WALL))
-    assert "16 days now" in cap and "[47 in 25 projects](CONTRIBUTIONS.md)" in cap and "The stars are" in cap
-    assert "1 day now" in refresh.sun_caption(json.dumps({**WALL, "pf": {"days": 1}}))
-    assert "The star is" in refresh.sun_caption(json.dumps({**WALL, "oeis_terms": 1}))
-    no_sign = refresh.sun_caption(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))
-    assert "now" not in no_sign.split("Each light")[0] and "BREAK_IT.md" in no_sign
+    assert cap.startswith("<sub>") and cap.endswith("</sub>") and "\n" not in cap
+    assert '<a href="CONTRIBUTIONS.md">47 in 25 projects</a>' in cap and "the stars are" in cap and "](" not in cap
+    assert "the star is" in refresh.sun_caption(json.dumps({**WALL, "oeis_terms": 1}))
+
+
+def test_proof_img_links_the_dare_and_carries_the_streak():
+    tag = refresh.proof_img(json.dumps(WALL))
+    assert "\n" not in tag and "BREAK_IT.md" in tag and tag.count("?v=16") == 2
+    assert "proof-phone.png" in tag and "Unbroken 16 days." in tag and "…918212890625" in tag
+    assert "Unbroken 1 day." in refresh.proof_img(json.dumps({**WALL, "pf": {"days": 1}}))
+    none = refresh.proof_img(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))
+    assert "?v=x" in none and "Nobody has broken it yet." in none

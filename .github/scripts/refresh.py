@@ -123,21 +123,26 @@ def sun_img(data):
 
 
 def sun_caption(data):
-    """What the picture shows, in words, with today's numbers."""
+    """The small legend under the projects: what the picture shows, with today's numbers. HTML links, because
+    GitHub doesn't read markdown inside <sub>."""
     merged, projects, days, terms = sun_numbers(data)
-    dare = f"[try to break it]({PF}/blob/main/BREAK_IT.md)"
-    if days is None:
-        sun = f"The sun rises a little each day nobody breaks [Past Forever]({PF}), and sets when someone does ({dare})."
-    else:
-        n = "1 day" if days == 1 else f"{days} days"
-        sun = (f"The sun rises a little each day nobody breaks [Past Forever]({PF}), and sets when someone does: "
-               f"{n} now, {dare}.")
-    stars = "The star is the new term" if terms == 1 else "The stars are the new terms"
-    return (f"*Black sun*, repainted every hour from real numbers. {sun} "
-            f"Each light is a pull request merged into someone else's project, [{merged} in {projects} projects]"
-            f"(CONTRIBUTIONS.md), and the moth is the newest. {stars} of [OEIS A343507](https://oeis.org/A343507) "
-            f"that [Trawl](https://github.com/connabyss/trawl) hunts. The floor is …918212890625, a number that is "
-            f"its own square. [Bite](https://github.com/connabyss/bite) checks that \"fixed\" really means fixed.")
+    stars = "the star is a new term" if terms == 1 else "the stars are new terms"
+    return ("<sub>The picture repaints every hour from real numbers. The sun rises each day nobody breaks Past Forever "
+            "and sets when someone does. Each light is a pull request merged into someone else's project "
+            f'(<a href="CONTRIBUTIONS.md">{merged} in {projects} projects</a>), the moth is the newest, {stars} of '
+            '<a href="https://oeis.org/A343507">OEIS A343507</a>, and the floor is …918212890625, the number that is '
+            "its own square.</sub>")
+
+
+def proof_img(data):
+    """The small Past Forever proof under the title, linked to the dare. Its alt text says the same, live."""
+    _, _, days, _ = sun_numbers(data)
+    v = "x" if days is None else days
+    streak = "Nobody has broken it yet." if days is None else f"Unbroken {days} day{'' if days == 1 else 's'}."
+    alt = (f"Past Forever: x = 5, forever: x = x × x, prints …918212890625, and show x × x = x prints yes (proved). "
+           f"{streak} Try to break it.")
+    return (f'<a href="{PF}/blob/main/BREAK_IT.md"><picture><source media="(max-width: 600px)" '
+            f'srcset="{SUN}/proof-phone.png?v={v}"><img src="{SUN}/proof.png?v={v}" width="100%" alt="{alt}"></picture></a>')
 
 
 def merged_list(prs):
@@ -177,6 +182,7 @@ def prs():
 WALL_JSON = f"{RAW}/connabyss/wall/wall.json"
 PARTS = {
     "sun-img": ("README.md", lambda: sun_img(fetch(WALL_JSON))),
+    "proof-img": ("README.md", lambda: proof_img(fetch(WALL_JSON))),
     "sun-caption": ("README.md", lambda: sun_caption(fetch(WALL_JSON))),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),
     "merged-all": ("CONTRIBUTIONS.md", lambda: merged_list(prs())),

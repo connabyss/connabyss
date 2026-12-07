@@ -50,3 +50,12 @@ def test_tears_do_not_wrap_round_the_edge():
     a[:, 9] = 255
     out = paint.tears(a.copy(), [(0, 4, 3)])
     assert out[:, :3].max() == 0  # the bright right edge did not come back on the left
+
+
+@pytest.mark.parametrize("layout", ["wide", "phone"])
+def test_proof_strip_paints_and_follows_the_streak(layout):
+    a = paint.paint_proof(16, layout)
+    assert a.width == (1680 if layout == "wide" else 820)
+    assert paint.paint_proof(16, layout).tobytes() == a.tobytes()
+    assert paint.paint_proof(17, layout).tobytes() != a.tobytes()
+    assert paint.paint_proof(None, layout).mode == "RGBA"

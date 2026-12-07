@@ -66,6 +66,8 @@ jobs:
           path: |
             ${{ runner.temp }}/sun.png
             ${{ runner.temp }}/sun-phone.png
+            ${{ runner.temp }}/proof.png
+            ${{ runner.temp }}/proof-phone.png
             ${{ runner.temp }}/wall.json
 
   publish:
@@ -92,12 +94,14 @@ jobs:
           if git fetch -q --depth 1 origin wall 2>/dev/null \
             && git show FETCH_HEAD:sun.png 2>/dev/null | cmp -s - ../sun.png \
             && git show FETCH_HEAD:sun-phone.png 2>/dev/null | cmp -s - ../sun-phone.png \
+            && git show FETCH_HEAD:proof.png 2>/dev/null | cmp -s - ../proof.png \
+            && git show FETCH_HEAD:proof-phone.png 2>/dev/null | cmp -s - ../proof-phone.png \
             && git show FETCH_HEAD:wall.json 2>/dev/null | cmp -s - ../wall.json; then
             echo "The picture hasn't changed."; exit 0
           fi
           git checkout -q --orphan wall
-          cp ../sun.png ../sun-phone.png ../wall.json .
-          git add sun.png sun-phone.png wall.json
+          cp ../sun.png ../sun-phone.png ../proof.png ../proof-phone.png ../wall.json .
+          git add sun.png sun-phone.png proof.png proof-phone.png wall.json
           git -c user.name="github-actions[bot]" -c user.email="41898828+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Repaint Black sun"
           git push -q -f origin wall

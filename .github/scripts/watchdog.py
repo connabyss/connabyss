@@ -256,6 +256,19 @@ def act(gh, actions, now, dry_run=False):
     return log
 
 
+def fresh_lines(old_text, log):
+    """Log lines not already in the log. A miss it can't restart shows up every hour until it ages out; it
+    goes in once, so the log (and the repo's history) doesn't grow a line an hour."""
+    seen = set()
+    for line in old_text.splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        seen.add((e.get("repo"), e.get("workflow"), e.get("why"), e.get("result")))
+    return [json.dumps(e) + "\n" for e in log if (e["repo"], e["workflow"], e["why"], e["result"]) not in seen]
+
+
 def summary(rows, log):
     lines = ["# Missed-run watchdog", "", "| repo | workflow | last due (UTC) | state |", "|---|---|---|---|"]
     for r in rows:
@@ -287,9 +300,11 @@ def main(argv):
         with open(out, "a", encoding="utf-8") as f:
             f.write(text)
     if log and not dry:
-        with open(ROOT / "watchdog" / "log.jsonl", "a", encoding="utf-8") as f:
-            for e in log:
-                f.write(json.dumps(e) + "\n")
+        path = ROOT / "watchdog" / "log.jsonl"
+        new = fresh_lines(path.read_text(encoding="utf-8") if path.exists() else "", log)
+        if new:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write("".join(new))
     return 0
 
 

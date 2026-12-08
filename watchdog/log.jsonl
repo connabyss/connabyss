@@ -11,3 +11,6 @@
 {"at": "2026-12-08T15:25Z", "repo": "connabyss/bite", "workflow": "links", "why": "missed the Mon 09:17 UTC run", "result": "restarted"}
 {"at": "2026-12-08T15:25Z", "repo": "connabyss/trawl", "workflow": "codeql", "why": "missed the Mon 07:41 UTC run", "result": "restarted"}
 {"at": "2026-12-08T15:25Z", "repo": "connabyss/trawl", "workflow": "Findability", "why": "missed the Mon 14:41 UTC run", "result": "restarted"}
+{"at": "2026-12-08T18:51Z", "repo": "connabyss/past-forever", "workflow": "stale-claims", "why": "missed the Tue 15:23 UTC run", "result": "restarted"}
+{"at": "2026-12-08T18:51Z", "repo": "connabyss/bite", "workflow": "stale-claims", "why": "missed the Tue 15:23 UTC run", "result": "restarted"}
+{"at": "2026-12-08T18:51Z", "repo": "connabyss/trawl", "workflow": "stale-claims", "why": "missed the Tue 15:23 UTC run", "result": "restarted"}

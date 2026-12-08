@@ -65,8 +65,8 @@ def test_cards_are_the_same_size_and_only_past_forever_follows_the_streak():
 
 def test_bite_card_shows_what_each_fix_claimed_next_to_its_verdict():
     rows = [t for row in paint.projects(16)[0][3] for t, _ in row]
-    assert rows.index("fix: negative prices") < rows.index("  ✓ a test noticed")
-    assert rows.index("fix: 0.30000000000000004") < rows.index("  ⚠ NO TEST NOTICED")
+    assert rows.index("fix: no negative prices") < rows.index("  ✓ undo it: a test fails")
+    assert rows.index("fix: no 0.30000000000000004") < rows.index("  ⚠ UNDO IT: NO TEST FAILS")
 
 
 def test_phone_cards_stack_and_main_writes_every_picture(tmp_path):
@@ -83,3 +83,13 @@ def test_phone_cards_stack_and_main_writes_every_picture(tmp_path):
     names = sorted(p.name for p in (tmp_path / "out").iterdir())
     assert names == ["blank.png", "card-bite.png", "card-pf.png", "card-trawl.png", "cards-phone.png",
                      "sun-phone.png", "sun.png"]
+
+
+@pytest.mark.parametrize("layout", ["wide", "phone"])
+def test_the_past_forever_card_says_where_the_loop_starts(layout):
+    """…918212890625 only comes from a start like x = 5 (x = 3 never settles), so the card must say it, and fit."""
+    _, _, _, rows, _ = next(c for c in paint.projects(17) if c[0] == "pf")
+    program = rows[0][0][0]
+    assert program.startswith("x = 5") and "forever: x = x × x" in program
+    width, fs, pad = (540, 26, 32) if layout == "wide" else (820, 36, 40)
+    assert paint.font("Medium", fs).getlength(program) <= width - 2 * pad

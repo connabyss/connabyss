@@ -210,7 +210,7 @@ def paint(merged, days, terms, layout="wide"):
     return out
 
 
-REFEREE = "5,596 random checks, 0 wrong"  # tests/referee.js 3000 on past-forever ec20a04, 2026-12-07
+REFEREE = "4,311 random loops, 0 wrong"  # tests/referee.js 3000 on past-forever 049b7fc, 2026-12-08: 4311 loops, 5596 answers, 0 wrong
 
 
 def projects(days):
@@ -218,15 +218,15 @@ def projects(days):
     streak = "nobody broke it yet" if days is None else f"unbroken {days} day{'' if days == 1 else 's'}"
     return [
         ("bite", "Bite", "did your \"fix\" really fix it?",
-         [[("fix: negative prices", "code")],  # two of `bite --demo`'s commits, their messages shortened
-          [("  ✓ a test noticed", "good")],
-          [("fix: 0.30000000000000004", "code")],
-          [("  ⚠ NO TEST NOTICED", "bad")]],
+         [[("fix: no negative prices", "code")],  # two of `bite --demo`'s commits, their messages shortened
+          [("  ✓ undo it: a test fails", "good")],  # what Bite does: take the fix out, run the tests
+          [("fix: no 0.30000000000000004", "code")],
+          [("  ⚠ UNDO IT: NO TEST FAILS", "bad")]],
          [("→ pip install bite-check", "cta")]),
         ("pf", "Past Forever", "infinite loops, run to the end",
          [[("x = 5; forever: x = x × x", "code")],  # examples/own_square.txt; the start matters (x = 3 never settles)
           [("→ ", "arrow"), ("…918212890625", "out")],
-          [("x × x = x  ", "code"), ("→ ", "arrow"), ("yes (proved)", "good")],
+          [("show x × x = x  ", "code"), ("→ ", "arrow"), ("yes (proved)", "good")],  # a check on the answer, not on every x
           [(REFEREE, "dim")]],
          [(streak, "out"), (" · ", "dim"), ("break it →", "cta")]),
         ("trawl", "Trawl", "hunts patterns in numbers",
@@ -234,7 +234,7 @@ def projects(days):
           [("a(11) = ", "code"), ("91328826321", "out")],
           [("a(12) = ", "code"), ("1490709825264", "out")],
           [("new terms of OEIS A343507", "dim")]],
-         [("→ how it found them", "cta")]),
+         [("→ how they were found", "cta")]),  # C searches found them first; Trawl redid them
     ]
 
 

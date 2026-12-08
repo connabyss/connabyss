@@ -65,8 +65,8 @@ def test_cards_are_the_same_size_and_only_past_forever_follows_the_streak():
 
 def test_bite_card_shows_what_each_fix_claimed_next_to_its_verdict():
     rows = [t for row in paint.projects(16)[0][3] for t, _ in row]
-    assert rows.index("fix: negative prices") < rows.index("  ✓ a test noticed")
-    assert rows.index("fix: 0.30000000000000004") < rows.index("  ⚠ NO TEST NOTICED")
+    assert rows.index("fix: no negative prices") < rows.index("  ✓ undo it: a test fails")
+    assert rows.index("fix: no 0.30000000000000004") < rows.index("  ⚠ UNDO IT: NO TEST FAILS")
 
 
 def test_phone_cards_stack_and_main_writes_every_picture(tmp_path):

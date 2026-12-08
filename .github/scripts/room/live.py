@@ -6,6 +6,7 @@ The page at connabyss.github.io/room/ draws it:
 - runs: every GitHub Actions run in the watched repos that started in the last 24 hours, one mark each.
 - siege: the newest attacks on Past Forever from its Siege log (the `siege` branch of past-forever).
 - bite: Bite's verdicts on the newest pull requests, read from its own comment ("<!-- bite-check -->").
+- commits: every commit on each watched repo's default branch in the last 24 hours, as [repo index, seconds].
 - hunt: the Trawl a(13) hunt's progress, from the issue Night Clerk keeps up to date from CH's PC. Only a
   comment or issue body written by Night Clerk counts, so nobody else can move the counter.
 No AI, no API key, no packages.
@@ -69,6 +70,19 @@ def run_marks(runs_by_repo, now, names=None):
                           ri, r.get("id", 0), names.index(name)])
     marks.sort(key=lambda m: m[1])
     return marks
+
+
+def commit_marks(commits_by_repo, repos, now):
+    """[[repo index, seconds after the window opened]] for each commit in the window, oldest first."""
+    start = now - WINDOW
+    out = []
+    for repo, commits in commits_by_repo.items():
+        for c in commits:
+            t = w.when(((c.get("commit") or {}).get("committer") or {}).get("date") or "1970-01-01T00:00:00Z")
+            if start <= t <= now:
+                out.append([repos.index(repo), int((t - start).total_seconds())])
+    out.sort(key=lambda m: m[1])
+    return out
 
 
 def siege_view(attacks_text, stats, looks):
@@ -137,6 +151,9 @@ class Reader:
                 break
         return out
 
+    def commits(self, repo, since):
+        return self.gh.get(f"/repos/{repo}/commits?per_page=100&since={since:%Y-%m-%dT%H:%M:%SZ}")
+
     def file(self, repo, path, ref):
         got = self.gh.get(f"/repos/{repo}/contents/{path}?ref={ref}")
         return base64.b64decode(got["content"]).decode("utf-8")
@@ -163,6 +180,13 @@ def gather(rd, watch, now):
     data["repos"] = list(runs)
     data["names"] = []
     data["runs"] = run_marks(runs, now, data["names"])
+    commits = {}
+    for repo in data["repos"]:
+        try:
+            commits[repo] = rd.commits(repo, now - WINDOW)
+        except (urllib.error.URLError, KeyError) as e:
+            print(f"couldn't read commits of {repo}: {e}")
+    data["commits"] = commit_marks(commits, data["repos"], now)
     data["count"] = {"runs": len(data["runs"]), "failed": sum(1 for m in data["runs"] if m[3] == "f")}
 
     try:

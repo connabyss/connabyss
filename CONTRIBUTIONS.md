@@ -7,6 +7,8 @@ Fixes and tests I've sent to other projects, most found with [Bite](https://gith
 Every pull request of mine merged into another project, newest first. This list updates itself every day.
 
 <!-- auto:merged-all -->
+- **pldb**
+  - Add Trawl and Past Forever ([#700](https://github.com/breck7/pldb/pull/700))
 - **lumibot**
   - Pin the clock for the daily gap marker age check ([#1344](https://github.com/Lumiwealth/lumibot/pull/1344))
 - **PraisonAI**

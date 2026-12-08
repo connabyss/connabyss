@@ -1,5 +1,5 @@
 <!-- auto:sun-img -->
-<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/sun-phone.png?v=47-25-18-3"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/sun.png?v=47-25-18-3" width="100%" alt="Black sun, a picture repainted every hour from real numbers: a black sun rising over a green grid, small lights for merged pull requests, stars for new OEIS terms, and a floor of digits. What each part means is written right under it."></picture>
+<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/sun-phone.png?v=48-26-18-3"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/sun.png?v=48-26-18-3" width="100%" alt="Black sun, a picture repainted every hour from real numbers: a black sun rising over a green grid, small lights for merged pull requests, stars for new OEIS terms, and a floor of digits. What each part means is written right under it."></picture>
 <!-- /auto:sun-img -->
 <!-- auto:sun-caption -->
 <sub>Repainted hourly: the sun rises each day nobody breaks Past Forever, each light is a merged pull request, each star is a new OEIS term.</sub>
@@ -8,7 +8,7 @@
 **CH** · builds languages that finish infinite loops
 
 <!-- auto:merged-line -->
-**47 pull requests merged into 25 other people's projects**: lumibot, PraisonAI, z88dk, pr-agent, LightRAG and 20 more. [Every one, with what it fixed](CONTRIBUTIONS.md)
+**48 pull requests merged into 26 other people's projects**: pldb, lumibot, PraisonAI, z88dk, pr-agent and 21 more. [Every one, with what it fixed](CONTRIBUTIONS.md)
 <!-- /auto:merged-line -->
 
 <!-- auto:cards-img -->

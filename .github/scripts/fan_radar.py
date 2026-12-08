@@ -110,10 +110,11 @@ def week_report(history, now):
         moved += [f"- {r}: {n} -> 0 ({-n:+d})" for r, n in before.items() if r not in stars]
         lines += moved or ["- none"]
     lines += ["", "## New followers"]
-    if history["first_run"] >= day_cut:
+    if history["first_run"] >= f"{now:%Y-%m-%d}":
         lines.append("- first week of tracking: everyone counts as seen today, so no list yet")
     else:
-        fresh = [u for u, d in history["followers"].items() if d >= day_cut]
+        # everyone seen on the first run was already there, so only later dates are new
+        fresh = [u for u, d in history["followers"].items() if d >= day_cut and d > history["first_run"]]
         lines.append("- " + (", ".join(fresh) if fresh else "none"))
         left = [u for u, d in history["unfollowed"].items() if d >= day_cut]
         if left:

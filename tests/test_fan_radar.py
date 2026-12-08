@@ -131,3 +131,15 @@ def test_week_report_shows_star_changes_and_the_last_7_days():
 def test_first_week_has_no_changes_yet():
     r = f.week_report(f.merge({}, {"bite": 7}, ["a"], [], NOW), NOW)
     assert "changes start next week" in r and "first week of tracking: everyone" in r
+
+
+def test_second_run_six_days_later_lists_the_new_follower():
+    # 12-08: the scheduled run was dropped, a manual run came 6 days after the first, and the report still said
+    # "first week of tracking", hiding a real new follower.
+    now = datetime(2026, 12, 8, 0, 48, tzinfo=timezone.utc)
+    h = {"first_run": "2026-12-02", "unfollowed": {}, "posts": [],
+         "followers": {"old": "2026-12-02", "harshita": "2026-12-08"},
+         "star_weeks": {"2026-12-02": {"trawl": 0}, "2026-12-08": {"trawl": 1}}}
+    r = f.week_report(h, now)
+    assert "first week of tracking: everyone" not in r
+    assert "- harshita" in r and "old" not in r.split("## New followers")[1].split("##")[0]

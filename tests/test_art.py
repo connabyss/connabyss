@@ -98,3 +98,18 @@ def test_main_writes_every_file(tmp_path):
     for name in ("art.png", "art-phone.png", "art-pulse.webp", "art.json"):
         assert (tmp_path / name).stat().st_size > 0
     assert json.loads((tmp_path / "art.json").read_text(encoding="utf-8"))["runs"] == 2
+
+
+def test_a_failed_run_never_gets_the_widest_ribbon():
+    # 22 failures in 1,268 runs painted the whole picture pink when the day's longest run failed (audit 12-08)
+    assert A.widest_ribbon([{"fail": True}, {"fail": False}, {"fail": False}]) == 1
+    assert A.widest_ribbon([{"fail": False}, {"fail": True}]) == 0
+    assert A.widest_ribbon([{"fail": True}]) is None
+
+
+def test_the_day_so_far_fills_the_frame():
+    # at 3 pm ET the bottom of the picture is 3 pm, not midnight, so the phone picture isn't two thirds empty
+    now, today, before, commits = A.events(live([run(10, run_id=1)]))
+    assert A.compose(now, today, before, commits)["span"] == 15.0
+    early = live([run(23.5, run_id=1)], at="2026-12-08T06:00:00Z", start="2026-12-07T06:00:00Z")  # 1 am ET
+    assert A.compose(*A.events(early))["span"] == 6.0

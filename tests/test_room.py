@@ -144,6 +144,24 @@ def test_filing_is_capped_at_one_per_run_and_goes_to_the_robots_own_repo():
     assert asked[0][2]["robot"] == "me/pf/.github/workflows/a.yml" and len(out) == 1
 
 
+def test_a_chained_run_counts_as_a_run():
+    # the profile art runs right after the Machine Room (workflow_run), not on its own timer
+    r = fuzz(gather({".github/workflows/fuzz.yml": DAILY}, FakeReader(runs={0: [run("success", 1, event="workflow_run")]})))
+    assert r["note"] == "ran 1 h ago"
+
+
+def test_every_named_robot_says_what_it_does_in_plain_words():
+    robots = json.loads((Path(R.HERE) / "robots.json").read_text(encoding="utf-8"))
+    rows = list(robots["robots"].values()) + robots["pc"]
+    assert all(name and what for name, what in rows)
+    # in-house nicknames confused first-time visitors (clarity audit, 12-08)
+    for gone in ("house", "Claim keeper", "Starter shelf", "Fan radar", "Black sun"):
+        assert not any(gone.lower() in name.lower() for name, _ in rows), gone
+    for repo in ("past-forever", "bite", "trawl"):
+        for wf in ("findability.yml", "docs-keeper.yml"):
+            assert f"connabyss/{repo}/.github/workflows/{wf}" in robots["robots"]
+
+
 def test_real_robots_file_parses_and_names_known_groups():
     robots = json.loads((Path(R.HERE) / "robots.json").read_text(encoding="utf-8"))
     assert set(robots["repo_group"].values()) <= set(robots["groups"])

@@ -46,8 +46,9 @@ def ago(then, now):
 
 
 def newest_finished(runs):
-    """The newest scheduled or by-hand run that finished with a verdict (cancelled and skipped runs say nothing)."""
-    done = [r for r in runs if r.get("event") in ("schedule", "workflow_dispatch") and r.get("status") == "completed"
+    """The newest scheduled, by-hand or chained run that finished with a verdict (cancelled and skipped runs say
+    nothing). Chained (workflow_run) counts too: the profile art mostly runs right after the Machine Room."""
+    done = [r for r in runs if r.get("event") in ("schedule", "workflow_dispatch", "workflow_run") and r.get("status") == "completed"
             and r.get("conclusion") not in ("cancelled", "skipped", "neutral", None)]
     return max(done, key=lambda r: r["created_at"], default=None)
 
@@ -60,7 +61,7 @@ class Reader:
 
     def runs(self, repo, wf_id):
         out = []
-        for event in ("schedule", "workflow_dispatch"):
+        for event in ("schedule", "workflow_dispatch", "workflow_run"):
             out += self.gh.get(f"/repos/{repo}/actions/workflows/{wf_id}/runs?event={event}&per_page=10")["workflow_runs"]
         return out
 
@@ -97,7 +98,7 @@ def gather(gh, watch, robots, now, reader=None):
     names = robots.get("robots", {})
     rows = []
     for repo in watch["repos"]:
-        group = robots.get("repo_group", {}).get(repo, "The house")
+        group = robots.get("repo_group", {}).get(repo, "Profile & site")
         try:
             ref = gh.default_branch(repo)
             listed = gh.workflows(repo)
@@ -126,7 +127,8 @@ def gather(gh, watch, robots, now, reader=None):
                 row.update(state="late", note="GitHub switched it off; the watchdog turns it back on")
             elif last and last["conclusion"] in FAILED:
                 row.update(state="broken", run=last.get("html_url"), note=f"failed {ago(w.when(last['created_at']), now)}")
-            elif slot and not frequent and now - slot <= w.TOO_OLD and not w.covered(runs, slot):
+            elif slot and not frequent and now - slot <= w.TOO_OLD and not w.covered(runs, slot) \
+                    and not any(r.get("event") == "workflow_run" and w.when(r["created_at"]) >= slot for r in runs):
                 row.update(state="late", note=f"missed its {slot:%a %H:%M} UTC run")
             else:
                 row.update(state="running",

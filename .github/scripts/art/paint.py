@@ -3,10 +3,12 @@
 Reads the Machine Room's live.json (every Actions run and commit of the last 24 h) and paints one picture.
 Nothing in it is decoration: every thread of light is a real run.
 
-  today's runs      bundles of light threads, born in the band of the hour they ran (top = midnight, ET)
+  today's runs      bundles of light threads, born in the band of the hour they ran (top = midnight ET,
+                    bottom = now, so the day so far always fills the frame)
   yesterday's runs  a dim, blurred layer behind, fading out
-  long runs         the day's longest runs become wide glowing ribbons; the longest is three times wider
-  failed runs       magenta and cyan fringes, and a magenta ribbon when a long run failed
+  long runs         the day's longest runs become wide glowing ribbons; the longest passing one is three times wider
+  failed runs       magenta and cyan fringes, and a thin magenta ribbon when a long run failed (never the widest,
+                    so a rare failure can't take over the picture)
   commits           bright white threads
   composition       the activity sets it on every redraw: which repos were busy turns the currents, failures
                     make them rougher, the busiest hour moves the black sun, a long quiet stretch makes it bigger
@@ -98,7 +100,14 @@ def compose(now, today, before, commits):
         "sun": sun, "heroes": [{"hour": e["hour"], "dur": e["dur"], "fail": e["fail"]} for e in long_runs],
         "runs": len(today), "fails": fails, "commits": len(commits), "peak_hour": peak, "quiet_hours": quiet,
         "now": now.strftime("%Y-%m-%d %H:%M"), "label": f"{MONTHS[now.month - 1]} {now.day}",
+        # top = midnight, bottom = now: the day so far fills the frame instead of leaving the evening blank
+        "span": round(max(6.0, now.hour + now.minute / 60), 2),
     }
+
+
+def widest_ribbon(heroes):
+    """Which of the long runs gets the ribbon three times wider: the longest one that passed, never a failure."""
+    return next((j for j, e in enumerate(heroes) if not e["fail"]), None)
 
 
 class Field:
@@ -166,13 +175,13 @@ def trace(field, X, Y, steps, deposit, max_turn):
             deposit(x, y, ang, alive, s / steps, s * direction)
 
 
-def paint(c, today, before, commits, size, phase=None, ss=2):
+def paint(c, today, before, commits, size, phase=None, ss=2, labels=True):
     W, H = size
     w, h = W * ss, H * ss
     rng = np.random.default_rng(c["seed"])
 
-    def band(hour, spread=0.012):
-        return (hour / 24) * h * 0.9 + h * 0.05 + rng.normal(0, h * spread)
+    def band(hour, spread=0.012, span=None):
+        return min(1.0, hour / (span or c.get("span", 24))) * h * 0.9 + h * 0.05 + rng.normal(0, h * spread)
 
     layers = []
     specs = [  # (events, colour key, gain, field salt, scale, turbulence)
@@ -180,7 +189,7 @@ def paint(c, today, before, commits, size, phase=None, ss=2):
     groups = {"far": [], "mid": [], "near": []}
     for e in before:  # yesterday: dim, behind everything, placed by its own clock hour
         for _ in range(3):
-            groups["far"].append((rng.uniform(-0.05 * w, w), band((e["hour"] + 24) % 24), "p"))
+            groups["far"].append((rng.uniform(-0.05 * w, w), band((e["hour"] + 24) % 24, span=24), "p"))
     for e in today:
         n = 3 + int(3 * math.log2(1 + e["dur"] / 30))
         n = max(n, 8) if e["fail"] else n
@@ -219,9 +228,11 @@ def paint(c, today, before, commits, size, phase=None, ss=2):
     hero = np.zeros((h, w, 3), np.float32)
     if c["heroes"]:
         field = Field(c, w, h, 14, 1.25, 1.15)
+        # a failed run never gets the widest ribbon, so a rare failure can't take over the picture
+        widest = widest_ribbon(c["heroes"])
         for j, e in enumerate(c["heroes"]):
             col = MAG if e["fail"] else WHITE
-            half = 6 * ss * (3 if j == 0 else 1)
+            half = 6 * ss * (3 if j == widest else 1)
             X = np.array([rng.uniform(-0.05 * w, 0.4 * w)]); Y = np.array([band(e["hour"], 0)])
 
             def dep(x, y, ang, alive, frac, sidx, col=col, half=half):
@@ -275,12 +286,37 @@ def paint(c, today, before, commits, size, phase=None, ss=2):
         a = 255 - (255 - a) * (255 - b * k) / 255
     a += np.random.default_rng(2).normal(0, 4.5, (h, w, 1))
     im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).resize((W, H), Image.LANCZOS)
-    s = W / 1680 if W > H else W / 1000
+    return label(c, im) if labels else im
+
+
+def label(c, im):
+    """The key and the counts, drawn last so the motion never smears the words."""
+    W, H = im.size
+    phone = W < H
+    s = W / 1000 if phone else W / 1680
     d = ImageDraw.Draw(im)
-    font = ImageFont.truetype(str(FONT), max(11, int(17 * s)))
-    d.text((int(40 * s), H - int(46 * s)), "CH", font=font, fill=(170, 220, 196))
-    cap = f"{c['label']} · {c['runs']:,} runs today · {c['fails']} failed"
-    d.text((W - int(40 * s) - d.textlength(cap, font=font), H - int(46 * s)), cap, font=font, fill=(120, 170, 148))
+    font = ImageFont.truetype(str(FONT), int((30 if phone else 26) * s))
+    soft, pink = (196, 232, 214), tuple(int(v) for v in (MAG + 255) / 2)
+    pad, line = int(40 * s), int((44 if phone else 40) * s)
+    key = [("bot runs, painted live · ", soft), ("white passed", soft), (" · ", soft), ("pink failed", pink)]
+    count = f"{c['label']} · {c['runs']:,} runs today · {c['fails']} failed"
+    shade = Image.new("L", (W, H), 0)  # a soft dark band so the words read on any picture
+    ImageDraw.Draw(shade).rectangle([0, H - (2 if phone else 1) * line - pad, W, H], fill=150)
+    shade = shade.filter(ImageFilter.GaussianBlur(int(30 * s)))
+    im.paste(Image.new("RGB", (W, H), tuple(int(v) for v in BASE)), (0, 0), shade)
+    y = H - pad - line
+    if phone:  # two lines: the key above, the counts below
+        x = pad
+        for text, col in key:
+            d.text((x, y - line), text, font=font, fill=col)
+            x += d.textlength(text, font=font)
+        d.text((pad, y), count, font=font, fill=soft)
+    else:
+        x = pad
+        for text, col in key:
+            d.text((x, y), text, font=font, fill=col)
+            x += d.textlength(text, font=font)
+        d.text((W - pad - d.textlength(count, font=font), y), count, font=font, fill=soft)
     mask = Image.new("L", (W, H), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, W - 1, H - 1], int(18 * s), fill=255)
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))

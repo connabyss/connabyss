@@ -23,7 +23,14 @@ def run(hours_ago, minutes=2, conclusion="success", status="completed"):
 def test_runs_land_in_their_lane_and_old_ones_drop_out():
     marks = L.run_marks({"connabyss/bite": [run(1), run(30)], "connabyss/connabyss": [run(2, conclusion="failure")]},
                         NOW)
-    assert marks == [[3, 22 * 3600, 120, "f"], [1, 23 * 3600, 120, "p"]]
+    assert [m[:5] for m in marks] == [[3, 22 * 3600, 120, "f", 1], [1, 23 * 3600, 120, "p", 0]]
+
+
+def test_each_mark_carries_its_run_id_and_workflow_name():
+    names = []
+    r = dict(run(1), id=555, name="tests")
+    assert L.run_marks({"connabyss/trawl": [r]}, NOW, names) == [[2, 23 * 3600, 120, "p", 0, 555, 0]]
+    assert names == ["tests"]
 
 
 def test_codes_for_each_kind_of_run():
@@ -34,7 +41,7 @@ def test_codes_for_each_kind_of_run():
 
 def test_a_running_run_lasts_until_now():
     m = L.run_marks({"connabyss/trawl": [run(1, status="in_progress", conclusion=None)]}, NOW)
-    assert m == [[2, 23 * 3600, 3600, "r"]]
+    assert m[0][:4] == [2, 23 * 3600, 3600, "r"]
 
 
 def test_bite_marks_in_order():

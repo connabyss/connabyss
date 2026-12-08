@@ -49,18 +49,24 @@ def code_of(run):
     return "s"
 
 
-def run_marks(runs_by_repo, now):
-    """[[lane, seconds after the window opened, seconds it took, code]], oldest first."""
+def run_marks(runs_by_repo, now, names=None):
+    """[[lane, seconds after the window opened, seconds it took, code, repo index, run id, name index]], oldest
+    first. The page links each mark to github.com/<repos[i]>/actions/runs/<id>; names holds workflow names."""
     start = now - WINDOW
     marks = []
-    for repo, runs in runs_by_repo.items():
+    names = [] if names is None else names
+    for ri, (repo, runs) in enumerate(runs_by_repo.items()):
         lane = LANE_OF.get(repo, 3)
         for r in runs:
             t = w.when(r.get("run_started_at") or r["created_at"])
             if not start <= t <= now:
                 continue
             end = w.when(r["updated_at"]) if r.get("status") == "completed" else now
-            marks.append([lane, int((t - start).total_seconds()), max(1, int((end - t).total_seconds())), code_of(r)])
+            name = r.get("name") or "run"
+            if name not in names:
+                names.append(name)
+            marks.append([lane, int((t - start).total_seconds()), max(1, int((end - t).total_seconds())), code_of(r),
+                          ri, r.get("id", 0), names.index(name)])
     marks.sort(key=lambda m: m[1])
     return marks
 
@@ -154,7 +160,9 @@ def gather(rd, watch, now):
             runs[repo] = rd.runs(repo, now - WINDOW)
         except (urllib.error.URLError, KeyError) as e:
             print(f"couldn't read runs of {repo}: {e}")
-    data["runs"] = run_marks(runs, now)
+    data["repos"] = list(runs)
+    data["names"] = []
+    data["runs"] = run_marks(runs, now, data["names"])
     data["count"] = {"runs": len(data["runs"]), "failed": sum(1 for m in data["runs"] if m[3] == "f")}
 
     try:

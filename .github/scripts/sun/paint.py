@@ -224,7 +224,7 @@ def projects(days):
           [("  ⚠ NO TEST NOTICED", "bad")]],
          [("→ pip install bite-check", "cta")]),
         ("pf", "Past Forever", "infinite loops, run to the end",
-         [[("forever: x = x × x", "code")],
+         [[("x = 5; forever: x = x × x", "code")],  # examples/own_square.txt; the start matters (x = 3 never settles)
           [("→ ", "arrow"), ("…918212890625", "out")],
           [("x × x = x  ", "code"), ("→ ", "arrow"), ("yes (proved)", "good")],
           [(REFEREE, "dim")]],

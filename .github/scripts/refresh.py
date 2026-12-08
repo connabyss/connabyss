@@ -143,7 +143,7 @@ CARDS = [  # (picture name, where the card goes, alt text); {streak} is filled i
      "Bite: did your fix really fix it? Two fixes from bite --demo: a test noticed the negative-price fix, no test "
      "noticed the 0.30000000000000004 fix. pip install bite-check."),
     ("pf", "https://connabyss.github.io/past-forever/",
-     "Past Forever: forever x = x × x gives …918212890625, and x × x = x is yes (proved). 5,596 random checks, "
+     "Past Forever: start at x = 5, forever x = x × x gives …918212890625, and x × x = x is yes (proved). 5,596 random checks, "
      "0 wrong. {streak} Try to break it in your browser."),
     ("trawl", "https://github.com/connabyss/trawl#where-it-came-from-erdős-problem-727",
      "Trawl: three new terms of OEIS A343507, a(10) = 19295451536, a(11) = 91328826321, a(12) = 1490709825264."),

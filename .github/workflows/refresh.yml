@@ -2,9 +2,10 @@ name: Refresh profile
 
 on:
   # Right after each wall repaint, so the text and the picture show the same numbers (and the picture's address
-  # changes with them, which makes GitHub's phone app fetch the new one). The daily run is a backup.
+  # changes with them, which makes GitHub's phone app fetch the new one). After each profile art repaint too, so
+  # the art's address changes once a day. The daily run is a backup.
   workflow_run:
-    workflows: ["Machine room wall"]
+    workflows: ["Machine room wall", "Profile art"]
     types: [completed]
     branches: [main]
   schedule:

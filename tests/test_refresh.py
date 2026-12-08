@@ -86,3 +86,11 @@ def test_art_comes_first_links_to_the_room_and_the_long_text_is_folded():
     assert "art/art-phone.png" in text and 'media="(max-width: 600px)"' in text.split("**CH**")[0]
     fold = text[text.index("<details>"):text.index("</details>")]
     assert "10-adic" in fold and "can't see the end" in fold and "pip install bite-check" in fold
+
+
+def test_art_img_is_one_line_and_its_address_changes_each_day():
+    # GitHub's phone app kept showing an old art picture (with a clipped caption) after the fix went live, 12-08
+    tag = refresh.art_img(json.dumps({"now": "2026-12-08 18:30"}))
+    assert "\n" not in tag and tag.count("?v=2026-12-08") == 2
+    assert refresh.art_img(json.dumps({"now": "2026-12-09 00:30"})) != tag
+    assert "top = midnight" not in tag and "11 pm" not in tag

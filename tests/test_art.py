@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".github" / "scripts" / "art"))
-import paint as A  # noqa: E402
+import paint as A
 
 REPOS = ["connabyss/connabyss", "connabyss/connabyss.github.io", "connabyss/past-forever", "connabyss/bite",
          "connabyss/trawl"]
@@ -82,34 +82,80 @@ def test_it_paints_a_small_picture_with_the_label(tmp_path):
     assert c["label"] == "dec 8" and c["runs"] == 20
 
 
-def test_main_writes_every_file(tmp_path):
+def test_main_writes_every_file_and_the_next_repaint_builds_on_it(tmp_path, monkeypatch):
+    monkeypatch.setattr(A, "SIZES", {"art.png": (84, 38), "art-phone.png": (50, 58)})
+    first, second = tmp_path / "1", tmp_path / "2"
+    first.mkdir(); second.mkdir()
     src = tmp_path / "live.json"
     src.write_text(json.dumps(live([run(10, run_id=1), run(10.5, dur=900, run_id=2)])), encoding="utf-8")
-    old = A.paint
+    assert A.main(["paint.py", str(src), str(first)]) == 0
+    for name in ("art.png", "art-phone.png", "art.json", "canvas.png", "canvas-phone.png", "genome.json",
+                 "lineage.json", "DNA.md"):
+        assert (first / name).stat().st_size > 0
+    art = json.loads((first / "art.json").read_text(encoding="utf-8"))
+    assert art["runs"] == 2 and art["painted"] == [1, 2]
+    genome = json.loads((first / "genome.json").read_text(encoding="utf-8"))
+    assert genome["generation"] > 0  # the history was replayed before the first picture
 
-    def tiny(c, today, before, commits, size, phase=None, ss=2):
-        return old(c, today, before, commits, (84, 38), phase=phase, ss=1)
-
-    A.paint = tiny
-    try:
-        assert A.main(["paint.py", str(src), str(tmp_path), "--frames", "2"]) == 0
-    finally:
-        A.paint = old
-    for name in ("art.png", "art-phone.png", "art-pulse.webp", "art.json"):
-        assert (tmp_path / name).stat().st_size > 0
-    assert json.loads((tmp_path / "art.json").read_text(encoding="utf-8"))["runs"] == 2
-
-
-def test_a_failed_run_never_gets_the_widest_ribbon():
-    # 22 failures in 1,268 runs painted the whole picture pink when the day's longest run failed (audit 12-08)
-    assert A.widest_ribbon([{"fail": True}, {"fail": False}, {"fail": False}]) == 1
-    assert A.widest_ribbon([{"fail": False}, {"fail": True}]) == 0
-    assert A.widest_ribbon([{"fail": True}]) is None
+    # the next day (the real dec 8 already used up its mutations): one more run, a failure, laid on the saved canvas
+    src.write_text(json.dumps(live([run(10, run_id=1), run(10.5, dur=900, run_id=2), run(30, run_id=3, state="f")],
+                                   at="2026-12-09T20:30:00Z", start="2026-12-08T20:00:00Z")), encoding="utf-8")
+    assert A.main(["paint.py", str(src), str(second), "--genome", str(first / "genome.json"),
+                   "--lineage", str(first / "lineage.json"), "--last", str(first / "art.json"),
+                   "--canvas-dir", str(first)]) == 0
+    again = json.loads((second / "genome.json").read_text(encoding="utf-8"))
+    lineage = json.loads((second / "lineage.json").read_text(encoding="utf-8"))
+    assert again["generation"] == genome["generation"] + 1  # the failure mutated it, once
+    assert lineage[-1]["url"].endswith("/actions/runs/3")
+    assert json.loads((second / "art.json").read_text(encoding="utf-8"))["painted"] == [1, 2, 3]
 
 
-def test_the_day_so_far_fills_the_frame():
-    # at 3 pm ET the bottom of the picture is 3 pm, not midnight, so the phone picture isn't two thirds empty
+def test_old_marks_fade_and_new_ones_add():
+    old = np.full((10, 20, 3), 2.0, np.float32)
+    faded = A.weather(old, A.HALF_LIFE, 1)
+    assert 0.6 < faded.mean() < 1.4  # about half left after one half-life (some patches wear faster)
+    assert A.weather(old, 24 * 10, 1).max() < 0.2  # ten days on, nearly gone
+    assert np.allclose(A.lay(faded, np.ones_like(old)), np.minimum(faded + 1, A.EMAX))
+
+
+def test_the_saved_canvas_comes_back_the_same():
+    e = np.random.default_rng(0).uniform(0, 6, (20, 30, 3)).astype(np.float32)
+    back = A.decode(A.encode(e))
+    assert np.allclose(back, e, rtol=0.03, atol=0.002)
+
+
+def test_weeks_of_repaints_level_off_instead_of_piling_up_into_mush():
+    # the same busy day, every day for 20 days, laid on the canvas a day at a time: the light must level off
+    # within days and stay there, with dark ground left between threads (the first try blew out to white)
+    rng = np.random.default_rng(4)
+    light = None
+    lit = []
+    for day in range(20):
+        data = live([run(9 + rng.uniform(0, 24), dur=int(rng.uniform(10, 900)), run_id=day * 1000 + i,
+                         state="f" if rng.random() < 0.03 else "p") for i in range(60)])
+        now, today, before, commits = A.events(data)
+        c = A.compose(now, today, before, commits)
+        new = A.marks(c, today + before, [], (210, 95), ss=1, salt=day)
+        light = new * (A.TAU / 24 * 0.75) if light is None else A.lay(A.weather(light, 24, day), new)
+        tone = (1 - np.exp(-light * 24 / A.TAU)) ** 1.6
+        lit.append(((tone > 0.95).mean(), (tone < 0.1).mean()))
+    white = [w for w, _ in lit[5:]]
+    assert max(white) - min(white) < 0.12  # level, not climbing
+    assert max(white) < 0.35 and min(d for _, d in lit[5:]) > 0.08
+
+
+def test_the_caption_counts_generations_and_sleeping_milestones():
     now, today, before, commits = A.events(live([run(10, run_id=1)]))
-    assert A.compose(now, today, before, commits)["span"] == 15.0
-    early = live([run(23.5, run_id=1)], at="2026-12-08T06:00:00Z", start="2026-12-07T06:00:00Z")  # 1 am ET
-    assert A.compose(*A.events(early))["span"] == 6.0
+    g = A.dna.plant(A.dna.genesis(1), A.MILESTONES)
+    c = A.compose(now, today, before, commits, g)
+    assert c["generation"] == 0 and c["dormant"] == len(A.MILESTONES)
+
+
+def test_only_other_peoples_merged_prs_are_gifts():
+    gifts = [{"repo": "connabyss/bite", "number": 1, "login": "someone", "merged_at": "2026-12-08T10:00:00Z", "title": "t"},
+             {"repo": "connabyss/bite", "number": 2, "login": "connabyss", "merged_at": "2026-12-08T10:00:00Z"},
+             {"repo": "connabyss/trawl", "number": 3, "login": "claude[bot]", "merged_at": "2026-12-08T10:00:00Z"},
+             {"repo": "elsewhere/x", "number": 4, "login": "someone", "merged_at": "2026-12-08T10:00:00Z"}]
+    evs = A.dna_events(live([run(10, run_id=7, state="f")]), gifts)
+    assert [e["key"] for e in evs] == ["run:7", "pr:connabyss/bite#1"]
+    assert evs[1]["url"] == "https://github.com/connabyss/bite/pull/1" and evs[1]["shape"] == "knot"

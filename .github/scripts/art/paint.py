@@ -1,43 +1,57 @@
-"""Black Sun currents: the profile picture, painted from the last day of real GitHub activity.
+"""Black Sun currents: the profile picture, an evolving painting of real GitHub activity.
 
-Reads the Machine Room's live.json (every Actions run and commit of the last 24 h) and paints one picture.
-Nothing in it is decoration: every thread of light is a real run.
+Reads the Machine Room's live.json (every Actions run and commit of the last 24 h). Nothing in it is decoration:
+every thread of light is a real run. The picture is a canvas that keeps its past: each repaint ages it and lays
+only the newest runs on top, and the threads flow the way a genome of painting rules says (dna.py).
 
-  today's runs      bundles of light threads, born in the band of the hour they ran (top = midnight ET,
-                    bottom = now, so the day so far always fills the frame)
-  yesterday's runs  a dim, blurred layer behind, fading out
-  long runs         the day's longest runs become wide glowing ribbons; the longest passing one is three times wider
-  failed runs       magenta and cyan fringes, and a thin magenta ribbon when a long run failed (never the widest,
-                    so a rare failure can't take over the picture)
+  runs              bundles of light threads, born in the band of the hour they ran (top = midnight ET, bottom = 11 pm)
+  older days        fade (half gone in HALF_LIFE hours) and wear away faster in some patches than others
+  long runs         wide glowing ribbons; the longest passing one is three times wider (a failure never is, so a
+                    rare failure can't take over the picture)
+  failed runs       magenta and cyan fringes, and they mutate the genome (one change each, at most 8 a day)
   commits           bright white threads
-  composition       the activity sets it on every redraw: which repos were busy turns the currents, failures
-                    make them rougher, the busiest hour moves the black sun, a long quiet stretch makes it bigger
-                    (and with no quiet stretch there is no sun at all)
+  gifts             every merged pull request from someone else adds a permanent gene (a knot, ring or lens in the
+                    currents, by repo), credited in DNA.md
+  milestones        sleeping genes that wake once, for good, at big moments (MILESTONES)
+  composition       which repos were busy turns the currents, failures make them rougher, the busiest hour moves
+                    the black sun, a long quiet stretch makes it bigger (and with no quiet stretch there is no sun)
 
-Usage: paint.py live.json out_dir [--frames N]
-Writes art.png (desktop), art-phone.png, art-pulse.webp (a slow five-second loop of light swelling along the currents) and
-art.json (the numbers behind the picture).
+Usage: paint.py live.json out_dir [--genome genome.json --lineage lineage.json --last art.json --canvas-dir DIR]
+                [--gifts gifts.json] [--stars stars.json]
+Writes art.png (desktop), art-phone.png, art-pulse.webp (the same still, for the Machine Room page), art.json (the
+numbers behind the picture), canvas.png and canvas-phone.png (the saved canvases), genome.json, lineage.json and
+DNA.md (every gene and every change, linked to its cause).
 """
+import copy
 import hashlib
 import json
 import math
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import dna
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ET = ZoneInfo("America/New_York")
-BASE = np.array([3, 14, 10.0])
-MINT = np.array([196, 238, 214.0])
-WHITE = np.array([244, 255, 250.0])
-MAG = np.array([222, 40, 120.0])
-CYA = np.array([40, 214, 226.0])
+# this profile's settings for the DNA (dna.py itself knows nothing about anyone)
+SCHEME = "black-sun"        # a preset in dna.SCHEMES, five hex colours, or {"image": "avatar.png"}
+SEED = 340279802            # the genome's first draw
+GIFT_SHAPES = {"connabyss/bite": "knot", "connabyss/trawl": "ring", "connabyss/past-forever": "dipole"}
+NOT_GIFTS = {"connabyss"}   # the owner's own pull requests are work, not gifts (bots are left out too)
+MILESTONES = [  # sleeping genes; each wakes once, for good, when its moment comes (see milestone_events)
+    {"key": "a13", "label": "Trawl finds a(13) of A343507", "shape": "spiral"},
+    {"key": "stars10:connabyss/past-forever", "label": "Past Forever reaches 10 stars", "shape": "ring"},
+    {"key": "stars10:connabyss/trawl", "label": "Trawl reaches 10 stars", "shape": "ring"},
+    {"key": "stars10:connabyss/bite", "label": "Bite reaches 10 stars", "shape": "ring"},
+    {"key": "gifts100", "label": "the 100th merged pull request from someone else", "shape": "knot"},
+    {"key": "year1", "label": "the art's first birthday", "shape": "spiral"},
+]
 FONT = Path(__file__).resolve().parent.parent / "sun" / "fonts" / "JetBrainsMono-Medium.ttf"
 LIGHT = -2.2  # where the light comes from, for the silk sheen
-MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 
 
 def when(s):
@@ -54,7 +68,7 @@ def events(live):
         t = (start + timedelta(seconds=off)).astimezone(ET)
         hour = (t - midnight).total_seconds() / 3600
         ev = {"hour": hour, "dur": max(1, dur), "fail": state == "f", "repo": live["repos"][repo],
-              "id": run_id, "name": name}
+              "id": run_id, "name": name, "start": t, "done": state != "r"}
         (today if hour >= 0 else before).append(ev)
     commits = []
     for repo, off in live.get("commits", []):
@@ -65,8 +79,18 @@ def events(live):
     return now, today, before, commits
 
 
-def compose(now, today, before, commits):
-    """Turn the activity into the picture's composition. Same data, same picture."""
+def commits_at(live):
+    """Every commit as (ET clock hour, time), for adding only the ones newer than the saved canvas."""
+    start = when(live["from"])
+    out = []
+    for repo, off in live.get("commits", []):
+        t = (start + timedelta(seconds=off)).astimezone(ET)
+        out.append((t.hour + t.minute / 60, t))
+    return out
+
+
+def compose(now, today, before, commits, genome=None):
+    """Turn the activity and the genome into the picture's composition. Same data, same picture."""
     seed = int(hashlib.sha256(",".join(str(e["id"]) for e in today).encode()).hexdigest()[:12], 16)
     fails = sum(e["fail"] for e in today)
     share = {}
@@ -86,23 +110,80 @@ def compose(now, today, before, commits):
     if quiet >= 2:
         sun = {"x": 0.18 + 0.64 * peak / 23, "y": 0.32 + 0.36 * min(1, fails / max(1, n) * 12),
                "r": min(0.20, 0.09 + 0.012 * quiet)}
-    long_runs, seen = [], set()
-    for e in sorted((e for e in today if e["dur"] >= 300), key=lambda e: -e["dur"]):
-        spot = round(e["hour"] * 4)  # matrix jobs start together: one ribbon per quarter hour
-        if spot not in seen:
-            seen.add(spot)
-            long_runs.append(e)
-        if len(long_runs) == 6:
-            break
+    long_runs = longest(today)
+    threads = sum(max(3 + int(3 * math.log2(1 + e["dur"] / 30)), 8 if e["fail"] else 0) for e in today)
     return {
         "seed": seed, "tilt": round(tilt, 3), "turb": round(0.85 + 0.13 * math.sqrt(fails), 3),
         "scale": round(0.8 + 0.6 * min(1, len({e["name"] for e in today}) / 40), 3),
         "sun": sun, "heroes": [{"hour": e["hour"], "dur": e["dur"], "fail": e["fail"]} for e in long_runs],
         "runs": len(today), "fails": fails, "commits": len(commits), "peak_hour": peak, "quiet_hours": quiet,
         "now": now.strftime("%Y-%m-%d %H:%M"), "label": f"{MONTHS[now.month - 1]} {now.day}",
-        # top = midnight, bottom = now: the day so far fills the frame instead of leaving the evening blank
-        "span": round(max(6.0, now.hour + now.minute / 60), 2),
+        "colors": dna.colours(dna.scheme(SCHEME), dna.express(genome or dna.genesis(SEED))),
+        "dna": _jsonable(dna.express(genome or dna.genesis(SEED), {"fails": fails, "hour": now.hour,
+                                                                  "weekday": now.weekday()})),
+        "threads": max(4000, threads), "generation": (genome or {}).get("generation", 0),
+        "dormant": len([m for m in (genome or {}).get("milestones", []) if not m.get("woke")]),
     }
+
+
+def _jsonable(p):
+    return json.loads(json.dumps(p))
+
+
+def dna_events(live, gifts=()):
+    """The events that change the genome: every failed run in live.json, and every merged pull request from
+    someone else (gifts: [{"repo", "number", "login", "merged_at", "title"}])."""
+    start = when(live["from"])
+    out = []
+    for lane, off, dur, state, repo, run_id, name in live.get("runs", []):
+        if state == "f":
+            t = (start + timedelta(seconds=off)).astimezone(ET)
+            r = live["repos"][repo]
+            out.append({"kind": "fail", "key": f"run:{run_id}", "at": t.isoformat(),
+                        "url": f"https://github.com/{r}/actions/runs/{run_id}"})
+    for pr in gifts:
+        who = pr["login"]
+        if who in NOT_GIFTS or who.endswith("[bot]") or pr["repo"] not in GIFT_SHAPES:
+            continue
+        out.append({"kind": "gift", "key": f"pr:{pr['repo']}#{pr['number']}", "who": who, "anchor": who,
+                    "at": when(pr["merged_at"]).astimezone(ET).isoformat(), "title": pr.get("title"),
+                    "shape": GIFT_SHAPES[pr["repo"]], "url": f"https://github.com/{pr['repo']}/pull/{pr['number']}"})
+    return out
+
+
+def milestone_events(genome, live, stars=None):
+    """Which planted milestones have arrived (dna.step ignores ones already awake)."""
+    at = when(live["at"]).astimezone(ET).isoformat()
+    out = []
+    hunt = live.get("hunt") or {}
+    if hunt.get("state") == "found" or hunt.get("found"):
+        out.append({"kind": "milestone", "key": "a13", "at": at,
+                    "url": f"https://github.com/connabyss/trawl/issues/{live.get('hunt_issue', '')}"})
+    for repo, n in (stars or {}).items():
+        if n >= 10:
+            out.append({"kind": "milestone", "key": f"stars10:{repo}", "at": at,
+                        "url": f"https://github.com/{repo}/stargazers"})
+    if sum(1 for x in genome["genes"] if x["origin"].get("kind") == "gift") >= 100:
+        out.append({"kind": "milestone", "key": "gifts100", "at": at})
+    born = genome.get("born")
+    if born and (when(live["at"]).astimezone(ET).date() - datetime.fromisoformat(born).date()).days >= 365:
+        out.append({"kind": "milestone", "key": "year1", "at": at})
+    return out
+
+
+def grow(genome, lineage, live, gifts=(), history=None, stars=None):
+    """Inherit last repaint's genome and mutate it with what happened since. With no genome yet, start one and
+    replay the history (failed runs and gifts from before the art had DNA) so the lineage starts at the start."""
+    now = when(live["at"]).astimezone(ET)
+    if genome is None:
+        genome, lineage = dna.genesis(SEED), []
+        if history:
+            genome, log = dna.step(genome, history["events"])
+            lineage += log
+    genome = dna.plant(genome, MILESTONES)
+    genome, log = dna.step(genome, dna_events(live, gifts), today=now.date().isoformat())
+    genome, log2 = dna.step(genome, milestone_events(genome, live, stars))
+    return genome, lineage + log + log2
 
 
 def widest_ribbon(heroes):
@@ -111,37 +192,53 @@ def widest_ribbon(heroes):
 
 
 class Field:
+    """The currents: the genome's flow (dna.velocity) turned by the day's activity, parting around the sun."""
+
     def __init__(self, c, w, h, salt, scale_k=1.0, turb_k=1.0):
-        rng = np.random.default_rng(c["seed"] + salt)
-        self.w, self.h = w, h
-        self.waves = [(rng.normal(0, 1, 2) * rng.uniform(1.2, 5) * c["scale"] * scale_k, rng.uniform(0, 6.28),
-                       rng.uniform(0.4, 1)) for _ in range(9)]
-        self.turb = c["turb"] * turb_k
-        self.ux, self.uy = math.cos(c["tilt"]), math.sin(c["tilt"])
+        p = copy.deepcopy(c["dna"])
+        p["frame"]["tilt"] = p["frame"]["tilt"] + c["tilt"]
+        p["frame"]["scale"] = p["frame"]["scale"] * c["scale"] * scale_k
+        rough = c["turb"] * turb_k
+        p["waves"] = [(kx, ky, ph + salt * 0.9, amp * rough) for kx, ky, ph, amp in p["waves"]]  # depth layers drift
+        self.p, self.w, self.h = p, w, h
+        tilt = p["frame"]["tilt"]
+        self.ux, self.uy = math.cos(tilt), math.sin(tilt)
         s = c["sun"]
         self.sun = None if s is None else (s["x"] * w, s["y"] * h, s["r"] * h)
+        # the flow is smooth, so it's worked out once on a coarse grid and looked up while tracing: the cost no
+        # longer grows with the number of genes
+        self.step = 4
+        gy, gx = np.mgrid[0:h // self.step + 2, 0:w // self.step + 2] * self.step
+        self.gx, self.gy = self.exact(gx.astype(float), gy.astype(float))[:2]
 
     def __call__(self, x, y):
-        vx = np.full_like(x, self.ux)
-        vy = np.full_like(y, self.uy)
-        calm = 1.0
+        s = self.step
+        fx, fy = np.clip(x / s, 0, self.gx.shape[1] - 1.001), np.clip(y / s, 0, self.gx.shape[0] - 1.001)
+        ix, iy = fx.astype(int), fy.astype(int)
+        tx, ty = fx - ix, fy - iy
+
+        def look(g):
+            return ((g[iy, ix] * (1 - tx) + g[iy, ix + 1] * tx) * (1 - ty)
+                    + (g[iy + 1, ix] * (1 - tx) + g[iy + 1, ix + 1] * tx) * ty)
+
+        inside = np.zeros(x.shape, bool)
         if self.sun:
             cx, cy, r = self.sun
-            calm = np.clip((np.sqrt((x - cx) ** 2 + (y - cy) ** 2) / r - 1.0) / 1.6, 0, 1) ** 1.5
-        for k, ph, a in self.waves:
-            arg = (k[0] * x + k[1] * y) / self.w * 6.283 + ph
-            nk = math.hypot(*k)
-            cw = np.cos(arg) * a * self.turb * calm
-            vx = vx + cw * k[1] / nk * 0.55
-            vy = vy - cw * k[0] / nk * 0.55
+            inside = (x - cx) ** 2 + (y - cy) ** 2 < r * r * 1.02
+        return look(self.gx), look(self.gy), inside
+
+    def exact(self, x, y):
+        vx, vy = dna.velocity(self.p, x / self.w, y / self.h, aspect=self.w / self.h)
         inside = np.zeros(x.shape, bool)
-        if self.sun:  # potential flow around a cylinder: the currents part around the sun
+        if self.sun:  # calm near the sun, then potential flow around a cylinder: the currents part around it
             cx, cy, r = self.sun
+            calm = np.clip((np.sqrt((x - cx) ** 2 + (y - cy) ** 2) / r - 1.0) / 1.6, 0, 1) ** 1.5
+            vx = self.ux + (vx - self.ux) * calm
+            vy = self.uy + (vy - self.uy) * calm
             dx, dy = x - cx, y - cy
             r2 = dx * dx + dy * dy + 1e-6
             R2 = r * r
             ux, uy = self.ux, self.uy
-            # rotate into the stream's frame, apply, rotate back
             px, py = dx * ux + dy * uy, -dx * uy + dy * ux
             fx = -R2 * (px * px - py * py) / (r2 * r2)
             fy = -R2 * (2 * px * py) / (r2 * r2)
@@ -175,22 +272,31 @@ def trace(field, X, Y, steps, deposit, max_turn):
             deposit(x, y, ang, alive, s / steps, s * direction)
 
 
-def paint(c, today, before, commits, size, phase=None, ss=2, labels=True):
+SIZES = {"art.png": (1680, 760), "art-phone.png": (1000, 1150)}
+HALF_LIFE = 30.0   # hours until a mark has faded to half; marks older than about a week are gone
+
+
+def colours(c):
+    return (np.array(c["colors"][k], float) for k in ("base", "thread", "bright", "fail", "fringe"))
+
+
+def marks(c, runs, commits, size, ss=2, salt=0):
+    """New light for the canvas: one bundle of threads per run, white threads for commits, wide ribbons for the
+    batch's longest runs. Returns a light layer (H x W x 3, 0..1) to lay over what's already there.
+    runs: events() dicts with "hour" (ET clock hour, so top = midnight, bottom = 11 pm); commits: hours."""
     W, H = size
     w, h = W * ss, H * ss
-    rng = np.random.default_rng(c["seed"])
+    rng = np.random.default_rng([c["seed"], salt, len(runs)])
+    _, MINT, WHITE, MAG, CYA = colours(c)
+    st = c["dna"]["stroke"]
+    pal = c["dna"]["palette"]
 
-    def band(hour, spread=0.012, span=None):
-        return min(1.0, hour / (span or c.get("span", 24))) * h * 0.9 + h * 0.05 + rng.normal(0, h * spread)
+    def band(hour, spread=0.012):
+        return (hour % 24) / 24 * h * 0.9 + h * 0.05 + rng.normal(0, h * spread)
 
-    layers = []
-    specs = [  # (events, colour key, gain, field salt, scale, turbulence)
-        ("far", 0.022), ("mid", 0.016), ("near", 0.024)]
-    groups = {"far": [], "mid": [], "near": []}
-    for e in before:  # yesterday: dim, behind everything, placed by its own clock hour
-        for _ in range(3):
-            groups["far"].append((rng.uniform(-0.05 * w, w), band((e["hour"] + 24) % 24, span=24), "p"))
-    for e in today:
+    off = max(1, round(5 * w / 3360))  # the magenta and cyan fringe sits this far either side of a failed thread
+    groups = {"mid": [], "near": []}
+    for e in runs:
         n = 3 + int(3 * math.log2(1 + e["dur"] / 30))
         n = max(n, 8) if e["fail"] else n
         key = "mid" if e["dur"] < 300 else "near"
@@ -198,20 +304,18 @@ def paint(c, today, before, commits, size, phase=None, ss=2, labels=True):
             groups[key].append((rng.uniform(-0.05 * w, w), band(e["hour"]), "f" if e["fail"] else "p"))
     for hour in commits:
         groups["near"].append((rng.uniform(-0.05 * w, w), band(hour, 0.02), "c"))
-    for i, (key, gain) in enumerate(specs):
+    layers = []
+    for i, (key, gain) in enumerate((("mid", 0.016), ("near", 0.024))):
         acc = np.zeros((h, w, 3), np.float32)
         pts = groups[key]
         if pts:
-            field = Field(c, w, h, i * 7, (0.6, 1.0, 1.25)[i], (0.7, 1.0, 1.15)[i])
-            X = np.array([p[0] for p in pts]); Y = np.array([p[1] for p in pts]); C = np.array([p[2] for p in pts])
-            idx = np.arange(len(pts))
+            field = Field(c, w, h, (i + 1) * 7, (1.0, 1.25)[i], (1.0, 1.15)[i])
+            X = np.array([q[0] for q in pts]); Y = np.array([q[1] for q in pts]); C = np.array([q[2] for q in pts])
 
-            def dep(x, y, ang, alive, frac, sidx, C=C, acc=acc, gain=gain, wide=(key == "near"), idx=idx):
-                wgt = (1 - frac) ** 1.3 * (0.35 + 0.65 * np.abs(np.cos(ang - LIGHT)) ** 3)
-                if phase is not None:
-                    wgt = wgt * (0.7 + 0.5 * np.cos(sidx * 0.012 - phase * 6.283 + idx * 1.7) ** 2)  # slow, soft swells
+            def dep(x, y, ang, alive, frac, sidx, C=C, acc=acc, gain=gain, wide=(key == "near")):
+                wgt = (1 - frac) ** st["taper"] * (1 - st["sheen"] + st["sheen"] * np.abs(np.cos(ang - LIGHT)) ** 3)
                 ix = np.clip(x.astype(int), 0, w - 1); iy = np.clip(y.astype(int), 0, h - 1)
-                for k, col, g in (("p", MINT, gain), ("c", WHITE, gain * 2.2)):
+                for k, col, g in (("p", MINT, gain * st["gain"]), ("c", WHITE, gain * 2.2 * st["gain"] * pal["white"])):
                     m = alive & (C == k)
                     np.add.at(acc, (iy[m], ix[m]), (col * g)[None, :] * wgt[m][:, None])
                     if wide:
@@ -219,28 +323,25 @@ def paint(c, today, before, commits, size, phase=None, ss=2, labels=True):
                 m = alive & (C == "f")
                 for oy in (-1, 0, 1):
                     yy = np.clip(iy[m] + oy, 0, h - 1)
-                    np.add.at(acc, (yy, np.clip(ix[m] - 5, 0, w - 1)), (MAG * 0.11)[None, :] * wgt[m][:, None])
-                    np.add.at(acc, (yy, np.clip(ix[m] + 5, 0, w - 1)), (CYA * 0.09)[None, :] * wgt[m][:, None])
+                    np.add.at(acc, (yy, np.clip(ix[m] - off, 0, w - 1)), (MAG * 0.11 * pal["fail"])[None, :] * wgt[m][:, None])
+                    np.add.at(acc, (yy, np.clip(ix[m] + off, 0, w - 1)), (CYA * 0.09 * pal["fail"])[None, :] * wgt[m][:, None])
 
             trace(field, X, Y, 900, dep, 3 * math.pi)
         layers.append(acc)
-    # the day's longest runs: wide ribbons, the longest one three times wider
     hero = np.zeros((h, w, 3), np.float32)
-    if c["heroes"]:
+    heroes = longest(runs)
+    if heroes:
         field = Field(c, w, h, 14, 1.25, 1.15)
-        # a failed run never gets the widest ribbon, so a rare failure can't take over the picture
-        widest = widest_ribbon(c["heroes"])
-        for j, e in enumerate(c["heroes"]):
+        widest = widest_ribbon(heroes)  # a failed run never gets the widest ribbon
+        for j, e in enumerate(heroes):
             col = MAG if e["fail"] else WHITE
-            half = 6 * ss * (3 if j == widest else 1)
+            half = max(2, int(6 * ss * W / 1680)) * (3 if j == widest else 1)
             X = np.array([rng.uniform(-0.05 * w, 0.4 * w)]); Y = np.array([band(e["hour"], 0)])
 
             def dep(x, y, ang, alive, frac, sidx, col=col, half=half):
                 if not alive[0]:
                     return
-                wgt = (1 - frac) ** 1.1 * (0.35 + 0.65 * abs(math.cos(ang[0] - LIGHT)) ** 3)
-                if phase is not None:
-                    wgt *= 0.75 + 0.4 * math.cos(sidx * 0.008 - phase * 6.283) ** 2
+                wgt = (1 - frac) ** (st["taper"] * 0.85) * (1 - st["sheen"] + st["sheen"] * abs(math.cos(ang[0] - LIGHT)) ** 3)
                 ix = int(min(max(x[0], 0), w - 1)); iy = int(y[0])
                 ys = np.arange(iy - half, iy + half + 1)
                 ok = (ys >= 0) & (ys < h)
@@ -249,21 +350,91 @@ def paint(c, today, before, commits, size, phase=None, ss=2, labels=True):
 
             trace(field, X, Y, 1400, dep, 2.5 * math.pi)
 
-    def tone(a, k):
-        return (1 - np.exp(-a / k)) ** 1.6
+    # linear light, each layer scaled by its own exposure, so batches simply add up and the tone comes at the end
+    dense = max(1.0, math.sqrt(c.get("threads", 4000) / 4000)) * 3360 / w  # busy days don't blow out
+    mid = _blur(layers[0] / (14 * dense), 0.7 * ss) * 0.9
+    near = layers[1] / (24 * dense)
+    hero_l = _blur(hero / (60 * (3360 / w) ** 0.5), 1.6 * ss)
+    energy = mid + near + hero_l + _blur(hero_l, 10 * ss) * 0.5
+    if ss > 1:
+        energy = energy.reshape(H, ss, W, ss, 3).mean(axis=(1, 3))
+    return energy.astype(np.float32)
 
-    def img8(a):
-        return Image.fromarray((np.clip(a, 0, 1) * 255).astype("uint8"))
 
-    dense = max(1.0, math.sqrt(sum(len(g) for g in groups.values()) / 4000))  # busy days don't blow out
-    dense *= 3360 / w  # smaller pictures pack the same threads into fewer pixels
-    far = np.asarray(img8(tone(layers[0], 5 * 3360 / w)).filter(ImageFilter.GaussianBlur(3 * ss)), float) / 255
-    mid = np.asarray(img8(tone(layers[1], 14 * dense)).filter(ImageFilter.GaussianBlur(0.7 * ss)), float) / 255
-    near = np.clip(tone(layers[2], 24 * dense), 0, 1)
-    hero_im = img8(tone(hero, 60 * (3360 / w) ** 0.5)).filter(ImageFilter.GaussianBlur(1.6 * ss))
-    hero_glow = np.asarray(hero_im.filter(ImageFilter.GaussianBlur(10 * ss)), float) / 255
-    hero_a = np.asarray(hero_im, float) / 255
+def _blur(a, radius):
+    """Gaussian blur of a float image (separable, edge-clamped)."""
+    if radius <= 0:
+        return a
+    r = int(radius * 3) + 1
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / radius) ** 2)
+    k /= k.sum()
+    out = a
+    for axis in (0, 1):
+        pad = [(0, 0)] * a.ndim
+        pad[axis] = (r, r)
+        b = np.pad(out, pad, mode="edge")
+        out = sum(k[i] * np.take(b, range(i, i + a.shape[axis]), axis=axis) for i in range(2 * r + 1))
+    return out
 
+
+def longest(runs):
+    """The batch's long runs (5 min or more) that get ribbons: at most six, one per quarter hour."""
+    out, seen = [], set()
+    for e in sorted((e for e in runs if e["dur"] >= 300), key=lambda e: -e["dur"]):
+        spot = round(e["hour"] * 4)  # matrix jobs start together: one ribbon per quarter hour
+        if spot not in seen:
+            seen.add(spot)
+            out.append(e)
+        if len(out) == 6:
+            break
+    return out
+
+
+TAU = HALF_LIFE / math.log(2)  # average life of a mark, in hours
+EMAX = 12.0                     # the most light the saved canvas can hold per pixel
+
+
+def weather(energy, hours, seed):
+    """Age the canvas by some hours: every mark fades (half gone after HALF_LIFE hours), softens a little, and
+    wears away faster in some patches than others, so old days erode instead of just dimming."""
+    if hours <= 0:
+        return energy
+    H, W = energy.shape[:2]
+    rng = np.random.default_rng(seed)
+    coarse = rng.uniform(0, 1, (6, 12))
+    patch = np.asarray(Image.fromarray((coarse * 255).astype("uint8")).resize((W, H), Image.BICUBIC), float) / 255
+    rate = (0.6 + 0.8 * patch) / TAU  # some patches wear almost twice as fast as others
+    out = energy * np.exp(-rate * hours)[..., None]
+    soft = min(0.5, hours / 48)
+    return (out * (1 - soft) + _blur(out, 1.0) * soft).astype(np.float32)
+
+
+def lay(energy, new):
+    """New marks go on top of the old ones: light adds up (the tone at the end keeps it from blowing out)."""
+    return np.minimum(energy + new, EMAX).astype(np.float32)
+
+
+def encode(energy):
+    """The canvas as an 8-bit picture (log scale, so faint old marks keep their detail)."""
+    v = np.log1p(np.clip(energy, 0, EMAX) * 40) / math.log1p(EMAX * 40)
+    return Image.fromarray(np.round(v * 255).astype("uint8"))
+
+
+def decode(im, seed=0):
+    """Back from the saved picture. A little random dither, so fading never sticks on a rounding step."""
+    v = np.asarray(im.convert("RGB"), float)
+    v = np.where(v > 0, v + np.random.default_rng(seed).uniform(-0.5, 0.5, v.shape), 0) / 255
+    return (np.expm1(np.clip(v, 0, 1) * math.log1p(EMAX * 40)) / 40).astype(np.float32)
+
+
+def _img8(a):
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype("uint8"))
+
+
+def finish(c, light, labels=True):
+    """The finished picture: dark ground, the canvas of marks (linear light), the black sun, bloom and grain, the key."""
+    BASE, _, _, MAG, CYA = colours(c)
+    h, w = light.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w]
     img = np.ones((h, w, 3)) * BASE / 255
     img *= (1 - 0.55 * (((xx / w - 0.55) ** 2) * 1.6 + ((yy / h - 0.5) ** 2) * 1.2))[..., None]
@@ -272,21 +443,34 @@ def paint(c, today, before, commits, size, phase=None, ss=2, labels=True):
         rr = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / r
         img += (np.exp(-np.clip(rr - 1, 0, None) * 0.8) * np.clip((rr - 0.9) / 0.15, 0, 1))[..., None] \
             * np.array([26, 84, 60.0]) / 255 * 0.22
-    for layer, k in ((far, 0.75), (mid, 0.9), (near, 1.0), (hero_glow, 0.8), (hero_a, 1.0)):
-        img = 1 - (1 - img) * (1 - layer * k)
+    light = (1 - np.exp(-light * 24 / TAU)) ** 1.6  # the tone: a steady stream of marks looks like one full day
+    img = 1 - (1 - img) * (1 - light)
     if c["sun"]:
         void = np.clip((1.10 - rr) / 0.55, 0, 1) ** 1.6 * 0.92
-        img = img * (1 - void[..., None]) + np.array([1, 5, 4.0]) / 255 * void[..., None]
+        img = img * (1 - void[..., None]) + BASE / 255 * 0.3 * void[..., None]
         rim = np.exp(-((rr - 1.04) / 0.035) ** 2)
         img += rim[..., None] * np.where((xx < cx)[..., None], MAG, CYA) / 255 * 0.10
-    im = img8(img)
+    im = _img8(img)
     a = np.asarray(im, float)
+    s = w / 1680 if w > h else w / 1000
     for radius, k in ((18, 0.5), (4, 0.25)):
-        b = np.asarray(im.filter(ImageFilter.GaussianBlur(radius * ss)), float)
+        b = np.asarray(im.filter(ImageFilter.GaussianBlur(radius * s)), float)
         a = 255 - (255 - a) * (255 - b * k) / 255
-    a += np.random.default_rng(2).normal(0, 4.5, (h, w, 1))
-    im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).resize((W, H), Image.LANCZOS)
+    a += np.random.default_rng(2).normal(0, c["dna"]["stroke"]["grain"], (h, w, 1))
+    im = Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
     return label(c, im) if labels else im
+
+
+def start_canvas(c, today, before, commits, size, ss=2):
+    """A first canvas from the last 24 hours (yesterday already weathered), lifted to look like a canvas that has
+    been collecting marks for days."""
+    light = weather(marks(c, before, [], size, ss, salt=1), 18, c["seed"])
+    return lay(light, marks(c, today, commits, size, ss, salt=2)) * (TAU / 24 * 0.75)
+
+
+def paint(c, today, before, commits, size, ss=2, labels=True):
+    """A finished picture from a first canvas (used by the tests and when there's nothing saved)."""
+    return finish(c, start_canvas(c, today, before, commits, size, ss), labels)
 
 
 def label(c, im):
@@ -295,11 +479,15 @@ def label(c, im):
     phone = W < H
     s = W / 1000 if phone else W / 1680
     d = ImageDraw.Draw(im)
-    font = ImageFont.truetype(str(FONT), int((30 if phone else 26) * s))
-    soft, pink = (196, 232, 214), tuple(int(v) for v in (MAG + 255) / 2)
+    font = ImageFont.truetype(str(FONT), int((28 if phone else 23) * s))
+    MAG, BASE = np.array(c["colors"]["fail"], float), np.array(c["colors"]["base"], float)
+    soft = tuple(int(v * 0.6 + 214 * 0.4) for v in c["colors"]["thread"])
+    pink = tuple(int(v) for v in (MAG + 255) / 2)
     pad, line = int(40 * s), int((44 if phone else 40) * s)
-    key = [("bot runs, painted live · ", soft), ("white passed", soft), (" · ", soft), ("pink failed", pink)]
-    count = f"{c['label']} · {c['runs']:,} runs today · {c['fails']} failed"
+    key = [("white passed", soft), (" · ", soft), ("pink failed", pink), (" · older days fade", soft)]
+    count = f"{c['label']} · {c['runs']:,} runs today · {c['fails']} failed · gen {c.get('generation', 0)}"
+    if c.get("dormant"):
+        count += f" · {c['dormant']} dormant"
     shade = Image.new("L", (W, H), 0)  # a soft dark band so the words read on any picture
     ImageDraw.Draw(shade).rectangle([0, H - (2 if phone else 1) * line - pad, W, H], fill=150)
     shade = shade.filter(ImageFilter.GaussianBlur(int(30 * s)))
@@ -324,20 +512,90 @@ def label(c, im):
     return out
 
 
+def _read(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _arg(argv, name, default=None):
+    return argv[argv.index(name) + 1] if name in argv else default
+
+
+def dna_page(genome, lineage):
+    """DNA.md: every gene alive now, every gift with its giver, and the newest changes, each linked to its cause."""
+    gifts = [x for x in genome["genes"] if x.get("permanent")]
+    awake = [x for x in genome["genes"] if x["kind"] in dna.FIELD_KINDS and not x.get("permanent") and x["on"]]
+    asleep = sum(1 for x in genome["genes"] if x["kind"] in dna.FIELD_KINDS and not x["on"])
+    intro = ("The profile picture is painted by a genome of painting rules. Each repaint inherits it from the last "
+             "one. A failed run mutates it (one change, kept only if the picture stays alive). A merged pull request "
+             "from someone else adds a permanent gene: their mark stays in the art for good. A day with nothing broken "
+             "puts one gene to sleep, and milestone genes sleep until their big day. Code: "
+             "[paint.py](https://github.com/connabyss/connabyss/blob/main/.github/scripts/art/paint.py), "
+             "[dna.py](https://github.com/connabyss/connabyss/blob/main/.github/scripts/art/dna.py).")
+    stats = (f"Generation {genome['generation']} · {len(awake)} genes awake, {asleep} asleep · {len(gifts)} gifts "
+             f"from {len({x['origin'].get('who') for x in gifts})} people · "
+             f"{len(dna.dormant(genome))} milestone genes still dormant")
+    lines = ["# The art's DNA", "", intro, "", stats, "", "## Gifts (permanent)", ""]
+    for x in reversed(gifts):
+        o = x["origin"]
+        lines.append(f"- {x['kind']} #{x['id']} from [@{o.get('who')}](https://github.com/{o.get('who')}): "
+                     f"[{(o.get('title') or 'pull request').replace('[', '(').replace(']', ')')}]({o.get('url')})")
+    sleeping = dna.dormant(genome)
+    if sleeping:
+        lines += ["", "## Still dormant", ""] + [f"- {m['label']} (wakes a {m['shape']})" for m in sleeping]
+    lines += ["", "## Newest changes", ""]
+    for e in reversed(lineage[-60:]):
+        why = {"fail": "a run failed", "gift": "a gift", "quiet": "a quiet day"}.get(e["event"], e["event"])
+        cause = f"[{why}]({e['url']})" if e.get("url") else why
+        lines.append(f"- gen {e['gen']} · {str(e.get('at') or '')[:10]} · {cause}: {e['note']}")
+    return "\n".join(lines) + "\n"
+
+
 def main(argv):
     live = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
     out = Path(argv[2])
-    frames = int(argv[argv.index("--frames") + 1]) if "--frames" in argv else 24
+    genome = _read(_arg(argv, "--genome", "")) if "--genome" in argv else None
+    lineage = (_read(_arg(argv, "--lineage", "")) or []) if "--lineage" in argv else []
+    gifts = (_read(_arg(argv, "--gifts", "")) or []) if "--gifts" in argv else []
+    stars = (_read(_arg(argv, "--stars", "")) or {}) if "--stars" in argv else {}
+    history = _read(Path(__file__).resolve().parent / "history.json")
+    genome, lineage = grow(genome, lineage if genome else [], live, gifts, history, stars)
     now, today, before, commits = events(live)
-    c = compose(now, today, before, commits)
-    paint(c, today, before, commits, (1680, 760)).save(out / "art.png", optimize=True)
-    paint(c, today, before, commits, (1000, 1150)).save(out / "art-phone.png", optimize=True)
-    if frames:
-        pics = [paint(c, today, before, commits, (1000, 452), phase=i / frames, ss=2) for i in range(frames)]
-        pics[0].save(out / "art-pulse.webp", save_all=True, append_images=pics[1:], duration=220, loop=0,
-                     quality=82, method=4)
+    c = compose(now, today, before, commits, genome)
+    prev = (_read(_arg(argv, "--last", "")) or {}) if "--last" in argv else {}  # last repaint's art.json
+    since = when(prev["canvas_at"]) if prev.get("canvas_at") else None
+    c["canvas_at"] = live["at"]
+    c["painted"] = sorted(e["id"] for e in today + before if e["done"])
+    for name, size in SIZES.items():
+        saved = out / ("canvas.png" if name == "art.png" else "canvas-phone.png")
+        old = _arg(argv, "--canvas-dir")
+        light = None
+        if since and old and (Path(old) / saved.name).exists():
+            im = Image.open(Path(old) / saved.name)
+            if im.size == size:
+                light = decode(im, int(since.timestamp()))
+        if light is not None:
+            hours = (when(live["at"]) - since).total_seconds() / 3600
+            painted = set(prev.get("painted", []))  # runs already on the canvas; a run still going waits
+            fresh = [e for e in today + before if e["done"] and e["id"] not in painted]
+            fresh_commits = [h for h, t in commits_at(live) if t > since]
+            light = weather(light, hours, [c["seed"], int(since.timestamp())])
+            light = lay(light, marks(c, fresh, fresh_commits, size, salt=int(since.timestamp())))
+        else:  # no saved canvas yet: start from the last 24 hours, as if it had been running all along
+            light = start_canvas(c, today, before, commits, size)
+        encode(light).save(saved, optimize=True)
+        pic = finish(c, light)
+        pic.save(out / name, optimize=True)
+        if name == "art.png":  # the Machine Room page still asks for this name; it's a still now (motion was dropped)
+            pic.save(out / "art-pulse.webp", quality=88, method=4)
     (out / "art.json").write_text(json.dumps(c, indent=1) + "\n", encoding="utf-8")
-    print(f"{c['runs']} runs, {c['fails']} failed, {c['commits']} commits, sun {'yes' if c['sun'] else 'no'}")
+    (out / "genome.json").write_text(json.dumps(genome, indent=1) + "\n", encoding="utf-8")
+    (out / "lineage.json").write_text(json.dumps(lineage, separators=(",", ":")) + "\n", encoding="utf-8")
+    (out / "DNA.md").write_text(dna_page(genome, lineage), encoding="utf-8")
+    print(f"{c['runs']} runs, {c['fails']} failed, {c['commits']} commits, sun {'yes' if c['sun'] else 'no'}, "
+          f"generation {genome['generation']}")
     return 0
 
 

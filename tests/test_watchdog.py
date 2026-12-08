@@ -192,3 +192,18 @@ def test_a_miss_it_cant_restart_is_logged_once_not_every_hour():
     assert w.fresh_lines("".join(first), [later]) == []
     restarted = dict(later, result="restarted")  # once the token exists, the restart itself is news
     assert len(w.fresh_lines("".join(first), [restarted])) == 1
+
+
+def test_token_report_names_each_repo_and_never_the_token():
+    import urllib.error
+    watch = {"repos": ["me/a", "me/b", "me/c"]}
+    assert w.token_report(watch, "me/a", None) == ["WATCHDOG_TOKEN: not set, so other repos are only reported"]
+
+    def fetch(url, token=None, data=None):
+        if "/me/c/" in url:
+            raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
+        return {}
+
+    lines = w.token_report(watch, "me/a", "secret-value", fetch=fetch)
+    assert lines == ["WATCHDOG_TOKEN: reaches me/b", "WATCHDOG_TOKEN: can't reach me/c (404)"]
+    assert not any("secret-value" in x for x in lines)

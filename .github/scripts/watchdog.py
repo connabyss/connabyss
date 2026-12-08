@@ -269,6 +269,22 @@ def fresh_lines(old_text, log):
     return [json.dumps(e) + "\n" for e in log if (e["repo"], e["workflow"], e["why"], e["result"]) not in seen]
 
 
+def token_report(watch, own, extra, fetch=fetch):
+    """One line per other repo: can WATCHDOG_TOKEN see its workflows? Never prints the token."""
+    if not extra:
+        return ["WATCHDOG_TOKEN: not set, so other repos are only reported"]
+    out = []
+    for repo in watch["repos"]:
+        if repo == own:
+            continue
+        try:
+            fetch(f"{API}/repos/{repo}/actions/workflows?per_page=1", extra)
+            out.append(f"WATCHDOG_TOKEN: reaches {repo}")
+        except urllib.error.URLError as e:
+            out.append(f"WATCHDOG_TOKEN: can't reach {repo} ({getattr(e, 'code', e)})")
+    return out
+
+
 def summary(rows, log):
     lines = ["# Missed-run watchdog", "", "| repo | workflow | last due (UTC) | state |", "|---|---|---|---|"]
     for r in rows:
@@ -292,6 +308,8 @@ def main(argv):
     gh = GitHub(read, write)
     now = datetime.now(timezone.utc)
     rows, actions = check(gh, watch, now)
+    for line in token_report(watch, own, extra):
+        print(line)
     log = act(gh, actions, now, dry_run=dry)
     text = summary(rows, log)
     print(text)

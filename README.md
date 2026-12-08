@@ -1,9 +1,5 @@
-<!-- auto:sun-img -->
-<picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/sun-phone.png?v=48-26-18-3"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/sun.png?v=48-26-18-3" width="100%" alt="Black sun, a picture repainted every hour from real numbers: a black sun rising over a green grid, small lights for merged pull requests, stars for new OEIS terms, and a floor of digits. What each part means is written right under it."></picture>
-<!-- /auto:sun-img -->
-<!-- auto:sun-caption -->
-<sub>Repainted hourly: the sun rises each day nobody breaks Past Forever, each light is a merged pull request, each star is a new OEIS term.</sub>
-<!-- /auto:sun-caption -->
+<a href="https://connabyss.github.io/room/"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/art/art-phone.png"><img src="https://raw.githubusercontent.com/connabyss/connabyss/art/art-pulse.webp" width="100%" alt="Black Sun currents: abstract light on dark green, repainted about every half hour from the last day of real GitHub activity. Every thread is one real automated run, born in the band of the hour it ran; the longest runs are wide ribbons, failed runs glow magenta, commits are white threads, and yesterday fades behind. The label gives today's date, run count and failures. Opens the Machine Room, where each run links to its log."></picture></a>
+<p align="right"><sub><a href="https://connabyss.github.io/room/">Machine Room →</a></sub></p>
 
 **CH** · builds languages that finish infinite loops
 
@@ -15,7 +11,6 @@
 <a href="https://github.com/connabyss/bite"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/blank.png"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/card-bite.png?v=18" width="33%" alt="Bite: did your fix really fix it? Two fixes from bite --demo, each taken back out: the tests fail without the no-negative-prices fix, and no test fails without the no-0.30000000000000004 fix. pip install bite-check."></picture></a><a href="https://connabyss.github.io/past-forever/"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/blank.png"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/card-pf.png?v=18" width="33%" alt="Past Forever: start at x = 5, forever x = x × x gives …918212890625, and show x × x = x says yes (proved). 4,311 random loops checked against plain arithmetic, 0 wrong. Unbroken 18 days. Try to break it in your browser."></picture></a><a href="https://github.com/connabyss/trawl#where-it-came-from-erdős-problem-727"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/blank.png"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/card-trawl.png?v=18" width="33%" alt="Trawl: three new terms of OEIS A343507, a(10) = 19295451536, a(11) = 91328826321, a(12) = 1490709825264."></picture></a><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/wall/cards-phone.png?v=18"><img src="https://raw.githubusercontent.com/connabyss/connabyss/wall/blank.png" width="100%" alt=""></picture>
 <!-- /auto:cards-img -->
 
-<a href="https://connabyss.github.io/room/"><img src="https://raw.githubusercontent.com/connabyss/connabyss/room/room-strip.png" width="100%" alt="Machine Room: how many of the robots that keep these projects running are running, late, broken or asleep right now, redrawn every hour. Opens the full list."></a>
 
 <details><summary>How they work, and how sure they are</summary>
 

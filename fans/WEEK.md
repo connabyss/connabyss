@@ -1,12 +1,12 @@
-# Fan radar, week ending 2026-12-02
+# Fan radar, week ending 2026-12-08
 
-Stars on all repos: 3. Followers: 4.
+Stars on all repos: 4. Followers: 5.
 
 ## Star changes
-- first week of tracking: counts saved, changes start next week
+- trawl: 0 -> 1 (+1)
 
 ## New followers
 - first week of tracking: everyone counts as seen today, so no list yet
 
 ## DEV posts this week
-- 2026-11-27 I asked for a realistic young planet. My storms were spinning the wrong way. (1 reactions) https://dev.to/connabyss/i-asked-for-a-realistic-young-planet-my-storms-were-spinning-the-wrong-way-5eg2
+- 2026-12-01 Claude said it fixed a memory leak. 20,000 documents later, the cache still had all 20,000. (1 reactions) https://dev.to/connabyss/claude-said-it-fixed-a-memory-leak-20000-documents-later-the-cache-still-had-all-20000-4g37

@@ -1,24 +1,35 @@
 {
- "checked_at": "2026-12-02T05:39:02Z",
+ "checked_at": "2026-12-08T00:48:08Z",
  "first_run": "2026-12-02",
  "star_weeks": {
   "2026-12-02": {
    "bite": 3
+  },
+  "2026-12-08": {
+   "bite": 3,
+   "trawl": 1
   }
  },
  "followers": {
   "AneesFathima-A": "2026-12-02",
   "S4IL21": "2026-12-02",
   "SajjadPSavoji": "2026-12-02",
-  "chrikrah": "2026-12-02"
+  "chrikrah": "2026-12-02",
+  "harshita-aggarwal": "2026-12-08"
  },
  "unfollowed": {},
  "posts": [
   {
+   "title": "Claude said it fixed a memory leak. 20,000 documents later, the cache still had all 20,000.",
+   "url": "https://dev.to/connabyss/claude-said-it-fixed-a-memory-leak-20000-documents-later-the-cache-still-had-all-20000-4g37",
+   "at": "2026-12-01T14:17:48Z",
+   "reactions": 1
+  },
+  {
    "title": "I asked for a realistic young planet. My storms were spinning the wrong way.",
    "url": "https://dev.to/connabyss/i-asked-for-a-realistic-young-planet-my-storms-were-spinning-the-wrong-way-5eg2",
    "at": "2026-11-27T19:20:52Z",
-   "reactions": 1
+   "reactions": 2
   },
   {
    "title": "I checked 100 \"fixed\" commits from Claude, Copilot, Cursor and humans. 7 had no test guarding the fix.",

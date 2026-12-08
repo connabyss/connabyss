@@ -1,0 +1,90 @@
+name: Profile art
+
+# Black Sun currents: the profile picture, repainted from the last day of real activity
+# (.github/scripts/art/paint.py). It reads the Machine Room's live.json, so it redraws right after every Machine
+# Room run (about every half hour) and when the painter changes. The pictures live alone on the `art` branch
+# (one commit, replaced each time). No AI, no API key, nothing but the default token.
+on:
+  workflow_run:
+    workflows: ["Machine Room"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "23 */3 * * *"  # backup line, in case a Machine Room run is dropped
+  push:
+    branches: [main]
+    paths:
+      - ".github/scripts/art/**"
+      - ".github/workflows/art.yml"
+  pull_request:
+    paths:
+      - ".github/scripts/art/**"
+      - ".github/workflows/art.yml"
+      - "tests/test_art.py"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: art-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  paint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: { python-version: "3.12" }
+      - run: python -m pip install --require-hashes -r .github/requirements/wall.txt
+      - name: Test
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest -q tests/test_art.py
+      - name: Paint
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/live.json" \
+            "https://raw.githubusercontent.com/${{ github.repository }}/room/live.json"
+          python .github/scripts/art/paint.py "$RUNNER_TEMP/live.json" "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: art
+          path: |
+            ${{ runner.temp }}/art.png
+            ${{ runner.temp }}/art-phone.png
+            ${{ runner.temp }}/art-pulse.webp
+            ${{ runner.temp }}/art.json
+
+  publish:
+    # Only this job can write, and it runs none of the repo's code: it takes what the other job painted.
+    needs: paint
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write  # push the pictures to the art branch (never main)
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: art
+          path: ${{ runner.temp }}
+      - name: Put it on the art branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd "$RUNNER_TEMP"
+          git init -q pub && cd pub
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          FILES="art.png art-phone.png art-pulse.webp art.json"
+          git checkout -q --orphan art
+          for f in $FILES; do cp "../$f" .; done
+          git add $FILES
+          git -c user.name="github-actions[bot]" -c user.email="41898828+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Repaint the profile art"
+          git push -q -f origin art

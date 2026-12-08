@@ -80,8 +80,9 @@ def test_cards_are_one_line_each_linked_to_its_own_page_with_a_phone_swap():
     assert "?v=x" in none and "Nobody has broken it yet." in none
 
 
-def test_caption_sits_right_under_the_picture_and_the_long_text_is_folded():
+def test_art_comes_first_links_to_the_room_and_the_long_text_is_folded():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert text.index("<!-- /auto:sun-img -->") < text.index("<!-- auto:sun-caption -->") < text.index("**CH**")
+    assert text.index("art/art-pulse.webp") < text.index("Machine Room →") < text.index("**CH**")
+    assert "art/art-phone.png" in text and 'media="(max-width: 600px)"' in text.split("**CH**")[0]
     fold = text[text.index("<details>"):text.index("</details>")]
     assert "10-adic" in fold and "can't see the end" in fold and "pip install bite-check" in fold

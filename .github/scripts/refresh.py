@@ -203,8 +203,6 @@ def prs():
 
 WALL_JSON = f"{RAW}/connabyss/wall/wall.json"
 PARTS = {
-    "sun-img": ("README.md", lambda: sun_img(fetch(WALL_JSON))),
-    "sun-caption": ("README.md", lambda: sun_caption(fetch(WALL_JSON))),
     "cards-img": ("README.md", lambda: cards_img(fetch(WALL_JSON))),
     "merged-line": ("README.md", lambda: merged_line(prs())),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),

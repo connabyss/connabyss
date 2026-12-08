@@ -1,0 +1,60 @@
+name: Missed-run watchdog
+# GitHub sometimes skips scheduled runs when it's busy and tells nobody. Every hour this
+# checks each scheduled workflow in the repos in watchdog/watch.json (plus Past Forever's
+# demo recorder after a release), restarts any that missed their last run, and logs each
+# restart to watchdog/log.jsonl. Other repos need a WATCHDOG_TOKEN secret to be restarted;
+# without it they're only reported. No AI, no API key.
+
+on:
+  schedule:
+    - cron: "11 * * * *"  # hourly at :11
+    - cron: "41 */3 * * *"  # backup line, in case GitHub drops the hourly one too
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/scripts/watchdog.py"
+      - ".github/workflows/watchdog.yml"
+      - "tests/test_watchdog.py"
+      - "watchdog/watch.json"
+
+permissions:
+  actions: write  # to restart this repo's own workflows
+  contents: write  # to commit the log
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test the watchdog (offline)
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest -q tests/test_watchdog.py
+      - name: Dry run on pull requests (restarts nothing)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python .github/scripts/watchdog.py --dry-run
+      - name: Check and restart
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WATCHDOG_TOKEN: ${{ secrets.WATCHDOG_TOKEN }}
+        run: python .github/scripts/watchdog.py
+      - name: Commit the log if anything was restarted
+        if: github.event_name != 'pull_request'
+        run: |
+          git add watchdog/log.jsonl
+          git diff --cached --quiet && { echo "Nothing restarted."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Watchdog: log restarted runs"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

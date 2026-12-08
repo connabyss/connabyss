@@ -1,0 +1,1693 @@
+{
+"note": "Failed runs and merged outside pull requests from before the art had DNA (fetched 2026-12-08 from the GitHub API). A new genome replays these first, so the lineage starts where the repos started.",
+"events": [
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#18",
+"who": "snehaapratap",
+"anchor": "snehaapratap",
+"at": "2026-10-29T22:23:52-04:00",
+"title": "fix: replace nonexistent setup instructions in errors",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/18"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#19",
+"who": "gauravjangra3165",
+"anchor": "gauravjangra3165",
+"at": "2026-10-29T22:27:25-04:00",
+"title": "ci:run tests on macos too",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/19"
+},
+{
+"kind": "fail",
+"key": "run:41012077675",
+"at": "2026-10-30T02:05:47-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41012077675"
+},
+{
+"kind": "fail",
+"key": "run:41101495269",
+"at": "2026-10-30T13:47:08-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41101495269"
+},
+{
+"kind": "fail",
+"key": "run:41102211755",
+"at": "2026-10-30T13:53:26-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41102211755"
+},
+{
+"kind": "fail",
+"key": "run:41108970033",
+"at": "2026-10-30T14:40:53-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41108970033"
+},
+{
+"kind": "fail",
+"key": "run:41109197019",
+"at": "2026-10-30T14:42:32-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41109197019"
+},
+{
+"kind": "fail",
+"key": "run:41109359126",
+"at": "2026-10-30T14:43:41-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41109359126"
+},
+{
+"kind": "fail",
+"key": "run:41109384185",
+"at": "2026-10-30T14:43:51-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41109384185"
+},
+{
+"kind": "fail",
+"key": "run:41110059416",
+"at": "2026-10-30T14:48:39-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41110059416"
+},
+{
+"kind": "fail",
+"key": "run:41113262542",
+"at": "2026-10-30T15:11:59-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41113262542"
+},
+{
+"kind": "fail",
+"key": "run:41162054916",
+"at": "2026-10-30T22:54:39-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41162054916"
+},
+{
+"kind": "fail",
+"key": "run:41163640214",
+"at": "2026-10-30T23:16:18-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41163640214"
+},
+{
+"kind": "fail",
+"key": "run:41166434640",
+"at": "2026-10-30T23:55:51-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41166434640"
+},
+{
+"kind": "fail",
+"key": "run:41166434676",
+"at": "2026-10-30T23:55:51-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41166434676"
+},
+{
+"kind": "fail",
+"key": "run:41166604296",
+"at": "2026-10-30T23:58:29-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41166604296"
+},
+{
+"kind": "fail",
+"key": "run:41173456893",
+"at": "2026-10-31T01:39:18-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41173456893"
+},
+{
+"kind": "fail",
+"key": "run:41224066323",
+"at": "2026-10-31T13:20:36-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41224066323"
+},
+{
+"kind": "fail",
+"key": "run:41224256682",
+"at": "2026-10-31T13:22:55-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41224256682"
+},
+{
+"kind": "fail",
+"key": "run:41254933340",
+"at": "2026-10-31T20:01:44-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41254933340"
+},
+{
+"kind": "fail",
+"key": "run:41275457639",
+"at": "2026-11-01T01:04:02-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41275457639"
+},
+{
+"kind": "fail",
+"key": "run:41275677939",
+"at": "2026-11-01T01:07:22-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41275677939"
+},
+{
+"kind": "fail",
+"key": "run:41279648805",
+"at": "2026-11-01T01:09:10-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41279648805"
+},
+{
+"kind": "fail",
+"key": "run:41278240490",
+"at": "2026-11-01T01:46:53-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41278240490"
+},
+{
+"kind": "fail",
+"key": "run:41278611940",
+"at": "2026-11-01T01:53:00-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41278611940"
+},
+{
+"kind": "fail",
+"key": "run:41278646125",
+"at": "2026-11-01T01:53:34-04:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41278646125"
+},
+{
+"kind": "fail",
+"key": "run:41361225153",
+"at": "2026-11-01T18:15:38-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41361225153"
+},
+{
+"kind": "fail",
+"key": "run:41361801262",
+"at": "2026-11-01T18:22:32-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41361801262"
+},
+{
+"kind": "fail",
+"key": "run:41387705355",
+"at": "2026-11-01T23:18:20-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41387705355"
+},
+{
+"kind": "fail",
+"key": "run:41388431428",
+"at": "2026-11-01T23:26:00-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41388431428"
+},
+{
+"kind": "fail",
+"key": "run:41397070807",
+"at": "2026-11-02T00:58:19-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41397070807"
+},
+{
+"kind": "fail",
+"key": "run:41500411256",
+"at": "2026-11-02T13:25:20-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41500411256"
+},
+{
+"kind": "fail",
+"key": "run:41542958189",
+"at": "2026-11-02T18:07:51-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41542958189"
+},
+{
+"kind": "fail",
+"key": "run:41545142475",
+"at": "2026-11-02T18:24:08-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41545142475"
+},
+{
+"kind": "fail",
+"key": "run:41545533284",
+"at": "2026-11-02T18:27:09-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41545533284"
+},
+{
+"kind": "fail",
+"key": "run:41576983728",
+"at": "2026-11-02T23:14:51-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41576983728"
+},
+{
+"kind": "fail",
+"key": "run:41577582878",
+"at": "2026-11-02T23:20:49-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41577582878"
+},
+{
+"kind": "fail",
+"key": "run:41780451766",
+"at": "2026-11-04T00:38:08-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41780451766"
+},
+{
+"kind": "fail",
+"key": "run:41791093908",
+"at": "2026-11-04T02:16:15-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41791093908"
+},
+{
+"kind": "fail",
+"key": "run:41791093984",
+"at": "2026-11-04T02:16:15-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41791093984"
+},
+{
+"kind": "fail",
+"key": "run:41791135382",
+"at": "2026-11-04T02:16:38-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41791135382"
+},
+{
+"kind": "fail",
+"key": "run:41791135384",
+"at": "2026-11-04T02:16:38-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41791135384"
+},
+{
+"kind": "fail",
+"key": "run:41794030260",
+"at": "2026-11-04T02:41:33-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41794030260"
+},
+{
+"kind": "fail",
+"key": "run:41794030196",
+"at": "2026-11-04T02:41:33-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41794030196"
+},
+{
+"kind": "fail",
+"key": "run:41794030189",
+"at": "2026-11-04T02:41:33-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41794030189"
+},
+{
+"kind": "fail",
+"key": "run:41796290493",
+"at": "2026-11-04T03:01:05-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41796290493"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#165",
+"who": "hrithiksaini99",
+"anchor": "hrithiksaini99",
+"at": "2026-11-04T03:01:26-05:00",
+"title": "fix(recent): say \"under 1 sec\" instead of \"0 sec\"",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/165"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#163",
+"who": "hrithiksaini99",
+"anchor": "hrithiksaini99",
+"at": "2026-11-04T03:19:10-05:00",
+"title": "fix(recent): say \"1 commit\", not \"1 commits\"",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/163"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#164",
+"who": "hrithiksaini99",
+"anchor": "hrithiksaini99",
+"at": "2026-11-04T03:19:22-05:00",
+"title": "fix(recent): refuse --last 0, which can never find a commit",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/164"
+},
+{
+"kind": "fail",
+"key": "run:41799340244",
+"at": "2026-11-04T03:25:07-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41799340244"
+},
+{
+"kind": "fail",
+"key": "run:41803099587",
+"at": "2026-11-04T03:54:23-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41803099587"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#180",
+"who": "hrithiksaini99",
+"anchor": "hrithiksaini99",
+"at": "2026-11-04T04:01:36-05:00",
+"title": "Suggest the closest option when an option is misspelled",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/180"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#181",
+"who": "hrithiksaini99",
+"anchor": "hrithiksaini99",
+"at": "2026-11-04T04:02:08-05:00",
+"title": "Say a repository has no commits instead of naming --since HEAD",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/181"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#182",
+"who": "hrithiksaini99",
+"anchor": "hrithiksaini99",
+"at": "2026-11-04T04:02:47-05:00",
+"title": "Say \"1 matching commit\" instead of \"1 matching commit(s)\" in bite ask",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/182"
+},
+{
+"kind": "fail",
+"key": "run:41805594187",
+"at": "2026-11-04T04:12:48-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41805594187"
+},
+{
+"kind": "fail",
+"key": "run:41866793313",
+"at": "2026-11-04T11:23:47-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41866793313"
+},
+{
+"kind": "fail",
+"key": "run:41879526406",
+"at": "2026-11-04T12:41:15-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41879526406"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#192",
+"who": "The-Aizen-404",
+"anchor": "The-Aizen-404",
+"at": "2026-11-04T12:41:59-05:00",
+"title": "Reject unknown commit IDs passed to --only",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/192"
+},
+{
+"kind": "fail",
+"key": "run:41964415195",
+"at": "2026-11-04T22:53:52-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41964415195"
+},
+{
+"kind": "fail",
+"key": "run:41964769737",
+"at": "2026-11-04T22:57:23-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/41964769737"
+},
+{
+"kind": "fail",
+"key": "run:42094430294",
+"at": "2026-11-05T14:29:52-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42094430294"
+},
+{
+"kind": "fail",
+"key": "run:42142728899",
+"at": "2026-11-05T20:16:35-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42142728899"
+},
+{
+"kind": "fail",
+"key": "run:42142728903",
+"at": "2026-11-05T20:16:35-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42142728903"
+},
+{
+"kind": "fail",
+"key": "run:42142728947",
+"at": "2026-11-05T20:16:35-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42142728947"
+},
+{
+"kind": "fail",
+"key": "run:42142728987",
+"at": "2026-11-05T20:16:35-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42142728987"
+},
+{
+"kind": "fail",
+"key": "run:42143866119",
+"at": "2026-11-05T20:26:33-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42143866119"
+},
+{
+"kind": "fail",
+"key": "run:42143866091",
+"at": "2026-11-05T20:26:33-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42143866091"
+},
+{
+"kind": "fail",
+"key": "run:42143866087",
+"at": "2026-11-05T20:26:33-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42143866087"
+},
+{
+"kind": "fail",
+"key": "run:42143866272",
+"at": "2026-11-05T20:26:33-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42143866272"
+},
+{
+"kind": "fail",
+"key": "run:42144269552",
+"at": "2026-11-05T20:30:20-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42144269552"
+},
+{
+"kind": "fail",
+"key": "run:42144269551",
+"at": "2026-11-05T20:30:20-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42144269551"
+},
+{
+"kind": "fail",
+"key": "run:42144269561",
+"at": "2026-11-05T20:30:20-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42144269561"
+},
+{
+"kind": "fail",
+"key": "run:42144269707",
+"at": "2026-11-05T20:30:20-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42144269707"
+},
+{
+"kind": "fail",
+"key": "run:42144407404",
+"at": "2026-11-05T20:31:30-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/42144407404"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#224",
+"who": "AneesFathima-A",
+"anchor": "AneesFathima-A",
+"at": "2026-11-11T18:28:36-05:00",
+"title": "Add copy buttons for report badges",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/224"
+},
+{
+"kind": "fail",
+"key": "run:43389275473",
+"at": "2026-11-13T02:55:47-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/43389275473"
+},
+{
+"kind": "fail",
+"key": "run:43390833234",
+"at": "2026-11-13T03:08:03-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/43390833234"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#234",
+"who": "abhishekrajv7-cmd",
+"anchor": "abhishekrajv7-cmd",
+"at": "2026-11-13T03:36:46-05:00",
+"title": "fix(recent): refuse --jobs 0 instead of quietly using 1",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/234"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#235",
+"who": "abhishekrajv7-cmd",
+"anchor": "abhishekrajv7-cmd",
+"at": "2026-11-13T03:39:54-05:00",
+"title": "fix(mcp): refuse unknown options with exit code 2 instead of starting server",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/235"
+},
+{
+"kind": "fail",
+"key": "run:43671485624",
+"at": "2026-11-14T22:15:00-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/43671485624"
+},
+{
+"kind": "fail",
+"key": "run:43671497715",
+"at": "2026-11-14T22:15:08-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/43671497715"
+},
+{
+"kind": "fail",
+"key": "run:43704863870",
+"at": "2026-11-15T05:36:01-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/43704863870"
+},
+{
+"kind": "fail",
+"key": "run:43706355439",
+"at": "2026-11-15T05:54:52-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/43706355439"
+},
+{
+"kind": "fail",
+"key": "run:43750785940",
+"at": "2026-11-15T14:09:01-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/43750785940"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#247",
+"who": "abhishekrajv7-cmd",
+"anchor": "abhishekrajv7-cmd",
+"at": "2026-11-16T03:51:31-05:00",
+"title": "fix(recent): refuse --suspects 0 instead of testing no claims",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/247"
+},
+{
+"kind": "fail",
+"key": "run:44428238438",
+"at": "2026-11-18T19:20:42-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/44428238438"
+},
+{
+"kind": "fail",
+"key": "run:44428767301",
+"at": "2026-11-18T19:24:40-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/44428767301"
+},
+{
+"kind": "fail",
+"key": "run:44447478207",
+"at": "2026-11-18T21:52:50-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/44447478207"
+},
+{
+"kind": "fail",
+"key": "run:44447901728",
+"at": "2026-11-18T21:56:33-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/44447901728"
+},
+{
+"kind": "fail",
+"key": "run:44452271650",
+"at": "2026-11-18T22:33:33-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/44452271650"
+},
+{
+"kind": "fail",
+"key": "run:44834555867",
+"at": "2026-11-20T18:08:33-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/44834555867"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#255",
+"who": "abhishekrajv7-cmd",
+"anchor": "abhishekrajv7-cmd",
+"at": "2026-11-21T10:48:44-05:00",
+"title": "fix(messages): use singular phrasing for single submodules, files, and changes",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/255"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#28",
+"who": "imshah-id",
+"anchor": "imshah-id",
+"at": "2026-11-21T12:42:49-05:00",
+"title": "fix(parser): explain how to wrap built-ins for sweep",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/28"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#256",
+"who": "abhishekrajv7-cmd",
+"anchor": "abhishekrajv7-cmd",
+"at": "2026-11-21T12:46:14-05:00",
+"title": "feat(report): add Bite cat SVG as browser tab favicon in report.html",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/256"
+},
+{
+"kind": "fail",
+"key": "run:44935325009",
+"at": "2026-11-21T13:24:11-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/44935325009"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#258",
+"who": "TheLioN25",
+"anchor": "TheLioN25",
+"at": "2026-11-21T17:25:44-05:00",
+"title": "feat(cli): show Bite cat in terminal on Bite-proof runs",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/258"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#30",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-11-22T23:01:46-05:00",
+"title": "fix(cli): say a missing program file or a folder in plain words",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/30"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#31",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-11-24T11:51:52-05:00",
+"title": "feat(lib): add totient and sigma to the numbers library",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/31"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#35",
+"who": "siddesh-nexus",
+"anchor": "siddesh-nexus",
+"at": "2026-11-24T17:26:13-05:00",
+"title": "fix(cli): give every command-line argument a line of --help",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/35"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#34",
+"who": "siddesh-nexus",
+"anchor": "siddesh-nexus",
+"at": "2026-11-24T17:39:39-05:00",
+"title": "feat(lib): add ndivisors and mobius to the numbers library",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/34"
+},
+{
+"kind": "fail",
+"key": "run:45922849619",
+"at": "2026-11-26T20:29:26-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/45922849619"
+},
+{
+"kind": "fail",
+"key": "run:45965144227",
+"at": "2026-11-27T03:22:20-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/45965144227"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#42",
+"who": "daocuong11",
+"anchor": "daocuong11",
+"at": "2026-11-27T11:24:52-05:00",
+"title": "feat(page): Ctrl+Enter runs the loop (#29)",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/42"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#272",
+"who": "ZiadtahaM",
+"anchor": "ZiadtahaM",
+"at": "2026-11-27T18:52:07-05:00",
+"title": "test: add an offline end-to-end npm project test (guarded and unguarded fix)",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/272"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#274",
+"who": "Mugunth007",
+"anchor": "Mugunth007",
+"at": "2026-11-27T22:46:12-05:00",
+"title": "fix: handle non-object package.json and scripts in guess_test_command",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/274"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#49",
+"who": "Mugunth007",
+"anchor": "Mugunth007",
+"at": "2026-11-27T22:46:16-05:00",
+"title": "test: add tests for trawl repl",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/49"
+},
+{
+"kind": "fail",
+"key": "run:46104428928",
+"at": "2026-11-27T22:46:19-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46104428928"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#44",
+"who": "Mugunth007",
+"anchor": "Mugunth007",
+"at": "2026-11-27T22:52:48-05:00",
+"title": "fix: reject 0 digits in show and sing",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/44"
+},
+{
+"kind": "fail",
+"key": "run:46226446353",
+"at": "2026-11-28T23:49:10-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46226446353"
+},
+{
+"kind": "fail",
+"key": "run:46227274451",
+"at": "2026-11-29T00:00:59-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46227274451"
+},
+{
+"kind": "fail",
+"key": "run:46227276809",
+"at": "2026-11-29T00:01:01-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46227276809"
+},
+{
+"kind": "fail",
+"key": "run:46231528427",
+"at": "2026-11-29T01:00:19-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46231528427"
+},
+{
+"kind": "fail",
+"key": "run:46231915314",
+"at": "2026-11-29T01:05:18-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46231915314"
+},
+{
+"kind": "fail",
+"key": "run:46233048811",
+"at": "2026-11-29T01:20:37-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46233048811"
+},
+{
+"kind": "fail",
+"key": "run:46233148183",
+"at": "2026-11-29T01:21:57-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46233148183"
+},
+{
+"kind": "fail",
+"key": "run:46233949193",
+"at": "2026-11-29T01:32:36-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46233949193"
+},
+{
+"kind": "fail",
+"key": "run:46234145618",
+"at": "2026-11-29T01:35:15-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46234145618"
+},
+{
+"kind": "fail",
+"key": "run:46234248257",
+"at": "2026-11-29T01:36:36-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46234248257"
+},
+{
+"kind": "fail",
+"key": "run:46234717211",
+"at": "2026-11-29T01:42:52-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46234717211"
+},
+{
+"kind": "fail",
+"key": "run:46237207347",
+"at": "2026-11-29T02:16:08-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46237207347"
+},
+{
+"kind": "fail",
+"key": "run:46237207417",
+"at": "2026-11-29T02:16:08-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46237207417"
+},
+{
+"kind": "fail",
+"key": "run:46237207383",
+"at": "2026-11-29T02:16:08-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46237207383"
+},
+{
+"kind": "fail",
+"key": "run:46237777222",
+"at": "2026-11-29T02:23:28-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46237777222"
+},
+{
+"kind": "fail",
+"key": "run:46237777216",
+"at": "2026-11-29T02:23:28-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46237777216"
+},
+{
+"kind": "fail",
+"key": "run:46237777218",
+"at": "2026-11-29T02:23:28-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46237777218"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#58",
+"who": "mamoun123121314",
+"anchor": "mamoun123121314",
+"at": "2026-11-29T02:27:02-05:00",
+"title": "docs: use a stable check-count placeholder (#31)",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/58"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#57",
+"who": "mamoun123121314",
+"anchor": "mamoun123121314",
+"at": "2026-11-29T02:27:51-05:00",
+"title": "fix(cli): send stopped errors to stderr (#47)",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/57"
+},
+{
+"kind": "fail",
+"key": "run:46238215262",
+"at": "2026-11-29T02:29:20-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46238215262"
+},
+{
+"kind": "fail",
+"key": "run:46238215247",
+"at": "2026-11-29T02:29:20-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46238215247"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#61",
+"who": "mamoun123121314",
+"anchor": "mamoun123121314",
+"at": "2026-11-29T02:46:54-05:00",
+"title": "fix(cli): plain error for a missing file or folder (#30)",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/61"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#62",
+"who": "mamoun123121314",
+"anchor": "mamoun123121314",
+"at": "2026-11-29T03:21:20-05:00",
+"title": "fix(errors): point five common slips at the right wording (#34)",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/62"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#60",
+"who": "mamoun123121314",
+"anchor": "mamoun123121314",
+"at": "2026-11-29T04:01:10-05:00",
+"title": "feat(editors): VS Code grammar for .trawl and .tide (#6)",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/60"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#63",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-11-29T09:57:07-05:00",
+"title": "fix(cli): read a program from a pipe, and stop on an unknown flag",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/63"
+},
+{
+"kind": "fail",
+"key": "run:46463422372",
+"at": "2026-11-30T11:34:18-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46463422372"
+},
+{
+"kind": "fail",
+"key": "run:46483672938",
+"at": "2026-11-30T13:23:00-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46483672938"
+},
+{
+"kind": "fail",
+"key": "run:46488307155",
+"at": "2026-11-30T13:48:20-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46488307155"
+},
+{
+"kind": "fail",
+"key": "run:46506458370",
+"at": "2026-11-30T15:28:16-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46506458370"
+},
+{
+"kind": "fail",
+"key": "run:46536070341",
+"at": "2026-11-30T18:22:45-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46536070341"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#70",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-11-30T21:51:03-05:00",
+"title": "feat(cli): add --json so programs can read the answers (#48)",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/70"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#67",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-11-30T21:51:08-05:00",
+"title": "fix(editors): highlight a word written right before a # comment (#61)",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/67"
+},
+{
+"kind": "fail",
+"key": "run:46817618422",
+"at": "2026-12-02T00:30:34-05:00",
+"url": "https://github.com/connabyss/connabyss/actions/runs/46817618422"
+},
+{
+"kind": "fail",
+"key": "run:46817725026",
+"at": "2026-12-02T00:31:24-05:00",
+"url": "https://github.com/connabyss/connabyss/actions/runs/46817725026"
+},
+{
+"kind": "fail",
+"key": "run:46818068944",
+"at": "2026-12-02T00:34:16-05:00",
+"url": "https://github.com/connabyss/connabyss/actions/runs/46818068944"
+},
+{
+"kind": "fail",
+"key": "run:46824239343",
+"at": "2026-12-02T01:23:21-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46824239343"
+},
+{
+"kind": "fail",
+"key": "run:46824563943",
+"at": "2026-12-02T01:25:50-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46824563943"
+},
+{
+"kind": "fail",
+"key": "run:46824603336",
+"at": "2026-12-02T01:26:08-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46824603336"
+},
+{
+"kind": "fail",
+"key": "run:46824663199",
+"at": "2026-12-02T01:26:36-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46824663199"
+},
+{
+"kind": "fail",
+"key": "run:46824727620",
+"at": "2026-12-02T01:27:06-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46824727620"
+},
+{
+"kind": "fail",
+"key": "run:46824831172",
+"at": "2026-12-02T01:27:55-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46824831172"
+},
+{
+"kind": "fail",
+"key": "run:46825623104",
+"at": "2026-12-02T01:33:50-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46825623104"
+},
+{
+"kind": "fail",
+"key": "run:46825632939",
+"at": "2026-12-02T01:33:54-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46825632939"
+},
+{
+"kind": "fail",
+"key": "run:46826372118",
+"at": "2026-12-02T01:39:38-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46826372118"
+},
+{
+"kind": "fail",
+"key": "run:46826527186",
+"at": "2026-12-02T01:40:45-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46826527186"
+},
+{
+"kind": "fail",
+"key": "run:46828476351",
+"at": "2026-12-02T01:55:34-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46828476351"
+},
+{
+"kind": "fail",
+"key": "run:46829523979",
+"at": "2026-12-02T02:03:22-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46829523979"
+},
+{
+"kind": "fail",
+"key": "run:46830261165",
+"at": "2026-12-02T02:08:45-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/46830261165"
+},
+{
+"kind": "fail",
+"key": "run:46831213709",
+"at": "2026-12-02T02:15:45-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46831213709"
+},
+{
+"kind": "fail",
+"key": "run:46831566339",
+"at": "2026-12-02T02:18:23-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/46831566339"
+},
+{
+"kind": "fail",
+"key": "run:46831904667",
+"at": "2026-12-02T02:20:55-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46831904667"
+},
+{
+"kind": "fail",
+"key": "run:46833951135",
+"at": "2026-12-02T02:35:48-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46833951135"
+},
+{
+"kind": "fail",
+"key": "run:46839745395",
+"at": "2026-12-02T03:16:14-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/46839745395"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#77",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-12-02T16:08:54-05:00",
+"title": "docs(examples): Kaprekar's routine reaches 6174",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/77"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#82",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-12-02T16:08:59-05:00",
+"title": "feat(playground): a calculator-checkable 1 \u00f7 13 example",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/82"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#93",
+"who": "baditra-ops",
+"anchor": "baditra-ops",
+"at": "2026-12-03T02:22:12-05:00",
+"title": "feat: add power towers example and comprehensive test suite",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/93"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#314",
+"who": "Beehtrix",
+"anchor": "Beehtrix",
+"at": "2026-12-03T02:55:31-05:00",
+"title": "fix(recent): suggest the subcommand when one is mistyped",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/314"
+},
+{
+"kind": "fail",
+"key": "run:47063585809",
+"at": "2026-12-03T03:06:35-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47063585809"
+},
+{
+"kind": "fail",
+"key": "run:47063809398",
+"at": "2026-12-03T03:08:03-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47063809398"
+},
+{
+"kind": "fail",
+"key": "run:47064275145",
+"at": "2026-12-03T03:11:14-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47064275145"
+},
+{
+"kind": "fail",
+"key": "run:47064614580",
+"at": "2026-12-03T03:13:33-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47064614580"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#93",
+"who": "Beehtrix",
+"anchor": "Beehtrix",
+"at": "2026-12-03T03:14:15-05:00",
+"title": "fix(lang): suggest the right word for CAPS LOCK and a missing space",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/93"
+},
+{
+"kind": "fail",
+"key": "run:47065172078",
+"at": "2026-12-03T03:17:17-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47065172078"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#313",
+"who": "Beehtrix",
+"anchor": "Beehtrix",
+"at": "2026-12-03T03:17:42-05:00",
+"title": "fix(recent): say so when a repo has no commits yet",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/313"
+},
+{
+"kind": "fail",
+"key": "run:47065375344",
+"at": "2026-12-03T03:18:42-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47065375344"
+},
+{
+"kind": "fail",
+"key": "run:47065503214",
+"at": "2026-12-03T03:19:35-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47065503214"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#100",
+"who": "baditra-ops",
+"anchor": "baditra-ops",
+"at": "2026-12-03T09:03:42-05:00",
+"title": "docs(examples): add repunits for 1 through 9",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/100"
+},
+{
+"kind": "fail",
+"key": "run:47192045837",
+"at": "2026-12-03T15:04:55-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47192045837"
+},
+{
+"kind": "fail",
+"key": "run:47192045977",
+"at": "2026-12-03T15:04:55-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47192045977"
+},
+{
+"kind": "fail",
+"key": "run:47192046072",
+"at": "2026-12-03T15:04:56-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47192046072"
+},
+{
+"kind": "fail",
+"key": "run:47192046351",
+"at": "2026-12-03T15:04:56-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47192046351"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#95",
+"who": "harshita-aggarwal",
+"anchor": "harshita-aggarwal",
+"at": "2026-12-03T21:01:26-05:00",
+"title": "feat(examples): amicable pairs",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/95"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#103",
+"who": "baditra-ops",
+"anchor": "baditra-ops",
+"at": "2026-12-04T00:43:50-05:00",
+"title": "feat: add test suite and non-settling loop example",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/103"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#104",
+"who": "baditra-ops",
+"anchor": "baditra-ops",
+"at": "2026-12-04T01:07:44-05:00",
+"title": "test: add sevenths example and test suite",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/104"
+},
+{
+"kind": "fail",
+"key": "run:47295244490",
+"at": "2026-12-04T03:10:32-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47295244490"
+},
+{
+"kind": "fail",
+"key": "run:47297227120",
+"at": "2026-12-04T03:24:14-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/47297227120"
+},
+{
+"kind": "fail",
+"key": "run:47298947768",
+"at": "2026-12-04T03:36:01-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47298947768"
+},
+{
+"kind": "fail",
+"key": "run:47301018375",
+"at": "2026-12-04T03:50:17-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47301018375"
+},
+{
+"kind": "fail",
+"key": "run:47467363533",
+"at": "2026-12-04T21:24:43-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/47467363533"
+},
+{
+"kind": "fail",
+"key": "run:47467363516",
+"at": "2026-12-04T21:24:43-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/47467363516"
+},
+{
+"kind": "fail",
+"key": "run:47467363522",
+"at": "2026-12-04T21:24:43-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/47467363522"
+},
+{
+"kind": "fail",
+"key": "run:47467363549",
+"at": "2026-12-04T21:24:43-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/47467363549"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#99",
+"who": "VENKATESH7569",
+"anchor": "VENKATESH7569",
+"at": "2026-12-05T03:02:21-05:00",
+"title": "perf(interp): speed up long counting loops",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/99"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#108",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-12-06T02:32:16-05:00",
+"title": "docs(examples): the nine numbers that are their own cube",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/108"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#100",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-12-06T02:32:20-05:00",
+"title": "docs(examples): Armstrong numbers below 100,000",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/100"
+},
+{
+"kind": "fail",
+"key": "run:47623931617",
+"at": "2026-12-06T02:39:26-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47623931617"
+},
+{
+"kind": "fail",
+"key": "run:47625242094",
+"at": "2026-12-06T02:55:39-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/47625242094"
+},
+{
+"kind": "fail",
+"key": "run:47641004048",
+"at": "2026-12-06T05:55:18-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47641004048"
+},
+{
+"kind": "fail",
+"key": "run:47644671939",
+"at": "2026-12-06T06:35:59-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47644671939"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#102",
+"who": "Mugunth007",
+"anchor": "Mugunth007",
+"at": "2026-12-06T09:03:23-05:00",
+"title": "feat(examples): add palindromic primes example",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/102"
+},
+{
+"kind": "fail",
+"key": "run:47658554712",
+"at": "2026-12-06T09:03:26-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/47658554712"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#327",
+"who": "Mugunth007",
+"anchor": "Mugunth007",
+"at": "2026-12-06T10:41:35-05:00",
+"title": "feat: guess deno test for Deno projects (#277)",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/327"
+},
+{
+"kind": "fail",
+"key": "run:47674157931",
+"at": "2026-12-06T11:37:21-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47674157931"
+},
+{
+"kind": "fail",
+"key": "run:47675021225",
+"at": "2026-12-06T11:45:58-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/47675021225"
+},
+{
+"kind": "fail",
+"key": "run:47675585939",
+"at": "2026-12-06T11:51:36-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47675585939"
+},
+{
+"kind": "fail",
+"key": "run:47677108911",
+"at": "2026-12-06T12:06:47-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47677108911"
+},
+{
+"kind": "fail",
+"key": "run:47684567811",
+"at": "2026-12-06T13:19:49-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47684567811"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#107",
+"who": "harshita-aggarwal",
+"anchor": "harshita-aggarwal",
+"at": "2026-12-06T17:14:36-05:00",
+"title": "feat(examples): happy numbers",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/107"
+},
+{
+"kind": "fail",
+"key": "run:47808587991",
+"at": "2026-12-07T06:17:23-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47808587991"
+},
+{
+"kind": "fail",
+"key": "run:47809308494",
+"at": "2026-12-07T06:21:38-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47809308494"
+},
+{
+"kind": "fail",
+"key": "run:47809350500",
+"at": "2026-12-07T06:21:54-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/47809350500"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#114",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-12-07T13:25:01-05:00",
+"title": "feat(examples): perfect numbers below 10,000",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/114"
+},
+{
+"kind": "fail",
+"key": "run:47904620483",
+"at": "2026-12-07T14:52:41-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/47904620483"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#328",
+"who": "8Ashwinee",
+"anchor": "8Ashwinee",
+"at": "2026-12-07T15:55:09-05:00",
+"title": "Fix detection of skipped Node.js tests",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/328"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#117",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-12-07T19:52:49-05:00",
+"title": "docs(guide): why two non-zero numbers can multiply to 0",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/117"
+},
+{
+"kind": "fail",
+"key": "run:47983370915",
+"at": "2026-12-07T23:01:58-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47983370915"
+},
+{
+"kind": "fail",
+"key": "run:47984964271",
+"at": "2026-12-07T23:14:07-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47984964271"
+},
+{
+"kind": "fail",
+"key": "run:47987981529",
+"at": "2026-12-07T23:37:26-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47987981529"
+},
+{
+"kind": "fail",
+"key": "run:47987981519",
+"at": "2026-12-07T23:37:26-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47987981519"
+},
+{
+"kind": "fail",
+"key": "run:47987981578",
+"at": "2026-12-07T23:37:26-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47987981578"
+},
+{
+"kind": "fail",
+"key": "run:47987981575",
+"at": "2026-12-07T23:37:26-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47987981575"
+},
+{
+"kind": "fail",
+"key": "run:47992529376",
+"at": "2026-12-08T00:13:08-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47992529376"
+},
+{
+"kind": "fail",
+"key": "run:47993172881",
+"at": "2026-12-08T00:17:59-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47993172881"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/bite#297",
+"who": "arpitgoswami",
+"anchor": "arpitgoswami",
+"at": "2026-12-08T01:04:02-05:00",
+"title": "fix(live): name the test that noticed when node writes TAP or spec output",
+"shape": "knot",
+"url": "https://github.com/connabyss/bite/pull/297"
+},
+{
+"kind": "fail",
+"key": "run:47999189256",
+"at": "2026-12-08T01:04:19-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/47999189256"
+},
+{
+"kind": "fail",
+"key": "run:47999721812",
+"at": "2026-12-08T01:08:13-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47999721812"
+},
+{
+"kind": "fail",
+"key": "run:47999721720",
+"at": "2026-12-08T01:08:13-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47999721720"
+},
+{
+"kind": "fail",
+"key": "run:47999721656",
+"at": "2026-12-08T01:08:13-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47999721656"
+},
+{
+"kind": "fail",
+"key": "run:47999721730",
+"at": "2026-12-08T01:08:13-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/47999721730"
+},
+{
+"kind": "fail",
+"key": "run:48001191533",
+"at": "2026-12-08T01:18:51-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/48001191533"
+},
+{
+"kind": "fail",
+"key": "run:48001444356",
+"at": "2026-12-08T01:20:41-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/48001444356"
+},
+{
+"kind": "fail",
+"key": "run:48001571580",
+"at": "2026-12-08T01:21:35-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/48001571580"
+},
+{
+"kind": "fail",
+"key": "run:48001571614",
+"at": "2026-12-08T01:21:35-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/48001571614"
+},
+{
+"kind": "fail",
+"key": "run:48003122185",
+"at": "2026-12-08T01:32:51-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/48003122185"
+},
+{
+"kind": "fail",
+"key": "run:48003962347",
+"at": "2026-12-08T01:39:01-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/48003962347"
+},
+{
+"kind": "fail",
+"key": "run:48013086837",
+"at": "2026-12-08T02:43:26-05:00",
+"url": "https://github.com/connabyss/past-forever/actions/runs/48013086837"
+},
+{
+"kind": "fail",
+"key": "run:48013610929",
+"at": "2026-12-08T02:47:00-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/48013610929"
+},
+{
+"kind": "fail",
+"key": "run:48013785387",
+"at": "2026-12-08T02:48:13-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/48013785387"
+},
+{
+"kind": "fail",
+"key": "run:48015119864",
+"at": "2026-12-08T02:57:30-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/48015119864"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/trawl#125",
+"who": "VENKATESH7569",
+"anchor": "VENKATESH7569",
+"at": "2026-12-08T03:01:39-05:00",
+"title": "feat: add longest Collatz chain example",
+"shape": "ring",
+"url": "https://github.com/connabyss/trawl/pull/125"
+},
+{
+"kind": "fail",
+"key": "run:48017430373",
+"at": "2026-12-08T03:12:40-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/48017430373"
+},
+{
+"kind": "fail",
+"key": "run:48019203543",
+"at": "2026-12-08T03:24:01-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/48019203543"
+},
+{
+"kind": "fail",
+"key": "run:48021865532",
+"at": "2026-12-08T03:40:42-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/48021865532"
+},
+{
+"kind": "fail",
+"key": "run:48025222055",
+"at": "2026-12-08T04:01:47-05:00",
+"url": "https://github.com/connabyss/trawl/actions/runs/48025222055"
+},
+{
+"kind": "fail",
+"key": "run:48026325428",
+"at": "2026-12-08T04:08:23-05:00",
+"url": "https://github.com/connabyss/bite/actions/runs/48026325428"
+},
+{
+"kind": "gift",
+"key": "pr:connabyss/past-forever#144",
+"who": "200msEthan",
+"anchor": "200msEthan",
+"at": "2026-12-08T12:47:11-05:00",
+"title": "docs(examples): add elevenths, 1/11 through 10/11 side by side",
+"shape": "dipole",
+"url": "https://github.com/connabyss/past-forever/pull/144"
+}
+]
+}

@@ -1,0 +1,3 @@
+{"at": "2026-12-08T03:50Z", "repo": "connabyss/past-forever", "workflow": "stale-claims", "why": "missed the Mon 15:23 UTC run", "result": "can't restart: needs WATCHDOG_TOKEN"}
+{"at": "2026-12-08T03:50Z", "repo": "connabyss/bite", "workflow": "stale-claims", "why": "missed the Mon 15:23 UTC run", "result": "can't restart: needs WATCHDOG_TOKEN"}
+{"at": "2026-12-08T03:50Z", "repo": "connabyss/trawl", "workflow": "stale-claims", "why": "missed the Mon 15:23 UTC run", "result": "can't restart: needs WATCHDOG_TOKEN"}

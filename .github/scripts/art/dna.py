@@ -37,7 +37,7 @@ MAX_PER_DAY = 8        # mutations from failures per day; a bad day can't scramb
 TRIES = 6
 
 # the vital signs a phenotype must keep (see vitals()); tests run years of random events against these
-BANDS = {"coherence": (0.90, 1.0), "spread": (0.11, 0.45), "stagnant": (0.0, 0.08), "dominance": (0.0, 0.2)}
+BANDS = {"coherence": (0.90, 1.0), "spread": (0.11, 0.65), "stagnant": (0.0, 0.08), "dominance": (0.0, 0.2)}
 
 OPS = [("point", 34), ("duplicate", 16), ("new", 12), ("regulate", 12), ("recombine", 8), ("invert", 6),
        ("delete", 6), ("wake", 6)]
@@ -487,8 +487,8 @@ def _entry(g, ev, op, gene, note, v=None):
 
 
 def _big_gene(g, ev, shape, rng, origin):
-    params = {"x": _r(rng.uniform(0.2, 0.8)), "y": _r(rng.uniform(0.2, 0.8)), "radius": _r(rng.uniform(0.12, 0.18)),
-              "spin": _r(rng.choice([-1, 1]) * rng.uniform(0.5, 0.7))}
+    params = {"x": _r(rng.uniform(0.25, 0.75)), "y": _r(rng.uniform(0.25, 0.75)), "radius": _r(rng.uniform(0.15, 0.2)),
+              "spin": _r(rng.choice([-1, 1]) * rng.uniform(1.3, 1.5))}  # strong enough to curl the threads into arms
     trial = copy.deepcopy(g)
     _add(trial, shape, params, origin, permanent=True)
     for _ in range(TRIES):  # big genes must keep the picture alive too: move it until it does
@@ -496,6 +496,7 @@ def _big_gene(g, ev, shape, rng, origin):
             break
         trial["genes"][-1]["params"]["x"] = _r(rng.uniform(0.15, 0.85))
         trial["genes"][-1]["params"]["radius"] = _r(trial["genes"][-1]["params"]["radius"] * 0.85)
+        trial["genes"][-1]["params"]["spin"] = _r(trial["genes"][-1]["params"]["spin"] * 0.9)
     g.clear()
     g.update(trial)
     return g["genes"][-1]
@@ -509,7 +510,10 @@ def _milestone(g, ev):
     rng = _rng(g["seed"], "milestone", ev["key"])
     gene = _big_gene(g, ev, m["shape"], rng, {"kind": "milestone", "label": m["label"], "url": ev.get("url"),
                                                "at": ev.get("at")})
-    return _entry(g, ev, "milestone", gene["id"], f"woke for good: {m['label']} ({m['shape']})")
+    pal = _single(g, "palette")["params"]  # and the colours shift for good: every milestone leaves a tint
+    pal["mint"] = _clamp("mint", pal["mint"] + 0.35)
+    pal["white"] = _clamp("white", pal["white"] + 0.1)
+    return _entry(g, ev, "milestone", gene["id"], f"woke for good: {m['label']} ({m['shape']}, and a lasting tint)")
 
 
 def _evolve(g, ev):

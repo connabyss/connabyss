@@ -1,0 +1,78 @@
+"""Offline tests for .github/scripts/room/live.py (the Machine Room's live data)."""
+import json
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".github" / "scripts" / "room"))
+import live as L  # noqa: E402
+
+NOW = datetime(2026, 12, 8, 8, 0, tzinfo=timezone.utc)
+
+
+def iso(t):
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def run(hours_ago, minutes=2, conclusion="success", status="completed"):
+    t = NOW - timedelta(hours=hours_ago)
+    return {"run_started_at": iso(t), "created_at": iso(t), "updated_at": iso(t + timedelta(minutes=minutes)),
+            "status": status, "conclusion": conclusion}
+
+
+def test_runs_land_in_their_lane_and_old_ones_drop_out():
+    marks = L.run_marks({"connabyss/bite": [run(1), run(30)], "connabyss/connabyss": [run(2, conclusion="failure")]},
+                        NOW)
+    assert [m[:5] for m in marks] == [[3, 22 * 3600, 120, "f", 1], [1, 23 * 3600, 120, "p", 0]]
+
+
+def test_each_mark_carries_its_run_id_and_workflow_name():
+    names = []
+    r = dict(run(1), id=555, name="tests")
+    assert L.run_marks({"connabyss/trawl": [r]}, NOW, names) == [[2, 23 * 3600, 120, "p", 0, 555, 0]]
+    assert names == ["tests"]
+
+
+def test_codes_for_each_kind_of_run():
+    assert L.code_of(run(1, conclusion="cancelled")) == "s"
+    assert L.code_of(run(1, conclusion="timed_out")) == "f"
+    assert L.code_of(run(1, status="in_progress", conclusion=None)) == "r"
+
+
+def test_a_running_run_lasts_until_now():
+    m = L.run_marks({"connabyss/trawl": [run(1, status="in_progress", conclusion=None)]}, NOW)
+    assert m[0][:4] == [2, 23 * 3600, 3600, "r"]
+
+
+def test_bite_marks_in_order():
+    body = ("<!-- bite-check -->\n### Bite\n\n- ✅ The tests noticed\n- ⚠️ Your tests noticed part\n"
+            "- ➖ Your tests failed at this commit\n- ❌ Your tests fail before\nnot a line - ✅\n")
+    assert L.bite_marks(body) == "yhsx"
+
+
+def test_siege_keeps_the_newest_12_and_links_the_open_look():
+    lines = [json.dumps({"n": i, "src": "x", "verdict": "held"}) for i in range(1, 15)]
+    lines[9] = json.dumps({"n": 10, "src": "x", "verdict": "see"})
+    view = L.siege_view("\n".join(lines) + "\n", {"days": 18}, [{"number": 128, "body": "Attack 10: it can't see"}])
+    assert [a["n"] for a in view["attacks"]] == list(range(3, 15))
+    assert next(a for a in view["attacks"] if a["n"] == 10)["issue"] == 128
+    assert view["stats"] == {"days": 18}
+
+
+def status_body(**s):
+    return "The hunt so far.\n<!-- hunt-status:" + json.dumps(s) + " -->"
+
+
+def test_hunt_takes_only_night_clerks_newest_status():
+    items = [
+        {"user": {"login": L.CLERK}, "updated_at": "2026-12-08T07:00:00Z", "body": status_body(chunks_done=40)},
+        {"user": {"login": L.CLERK}, "updated_at": "2026-12-08T07:30:00Z", "body": status_body(chunks_done=42)},
+        {"user": {"login": "someone"}, "updated_at": "2026-12-08T07:59:00Z", "body": status_body(chunks_done=2463)},
+        {"user": {"login": L.CLERK}, "updated_at": "2026-12-08T07:58:00Z", "body": "<!-- hunt-status:{broken -->"},
+    ]
+    s = L.hunt_status(items)
+    assert s["chunks_done"] == 42 and s["seen"] == "2026-12-08T07:30:00Z"
+
+
+def test_no_hunt_status_is_none():
+    assert L.hunt_status([{"user": {"login": "someone"}, "body": status_body(chunks_done=1)}]) is None

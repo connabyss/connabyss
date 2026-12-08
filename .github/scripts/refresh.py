@@ -201,8 +201,28 @@ def prs():
     return _prs
 
 
+ART = "https://raw.githubusercontent.com/connabyss/connabyss/art"
+ART_ALT = ("Black Sun currents: abstract light on dark green, an evolving painting of my bots' real GitHub activity. "
+           "Every thread is one real automated run; every half hour the newest are laid on top while older days fade "
+           "and wear away. White passed, pink failed. The way the threads flow comes from a genome of painting rules: "
+           "failed runs mutate it, and every merged pull request from someone else adds a permanent gene. The key in "
+           "the corner gives today's run count, failures, the generation and how many milestone genes still sleep. "
+           "Opens the Machine Room, where each run links to its log.")
+
+
+def art_img(data):
+    """The profile art's tag, on one line. GitHub's phone app keeps a picture by its address, and the art keeps its
+    file names, so the address carries the day (?v=2026-12-08): phones fetch a fresh picture at least once a day
+    (once a phone had it cached, a fix to the picture never reached it)."""
+    day = json.loads(data)["now"][:10]
+    return (f'<a href="https://connabyss.github.io/room/"><picture><source media="(max-width: 600px)" '
+            f'srcset="{ART}/art-phone.png?v={day}"><img src="{ART}/art.png?v={day}" width="100%" alt="{ART_ALT}">'
+            f'</picture></a>')
+
+
 WALL_JSON = f"{RAW}/connabyss/wall/wall.json"
 PARTS = {
+    "art-img": ("README.md", lambda: art_img(fetch(f"{ART}/art.json"))),
     "cards-img": ("README.md", lambda: cards_img(fetch(WALL_JSON))),
     "merged-line": ("README.md", lambda: merged_line(prs())),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),

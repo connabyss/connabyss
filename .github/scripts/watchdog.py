@@ -9,6 +9,10 @@ by-hand run started after that. If none did, it starts the workflow by hand
 It also watches "after" rules: a workflow that should run after an event (Past Forever's
 demo recorder after each release).
 
+And it switches schedules back on when GitHub turns them off: in a public repo, GitHub disables
+scheduled workflows after 60 days with no activity, with no error and no "missed" run to see.
+A workflow someone turned off by hand is listed but left off.
+
 Rules that keep it calm:
 - Workflows that fire more than once every 6 hours are skipped: their own next run is the fix.
 - A slot counts as missed only 3 hours after it was due, because GitHub often starts
@@ -113,13 +117,15 @@ def crons_in(text):
 
 # ---------- GitHub ----------
 
-def fetch(url, token=None, data=None):
+def fetch(url, token=None, data=None, method=None):
     req = urllib.request.Request(url, headers={"User-Agent": "watchdog", "Accept": "application/vnd.github+json"})
     if token:
         req.add_header("Authorization", "Bearer " + token)
     if data is not None:
         req.data = json.dumps(data).encode()
         req.method = "POST"
+    if method:
+        req.method = method
     with urllib.request.urlopen(req, timeout=30) as r:
         body = r.read()
     return json.loads(body) if body else {}
@@ -168,6 +174,9 @@ class GitHub:
     def start(self, repo, wf_id, ref):
         self.fetch(f"{API}/repos/{repo}/actions/workflows/{wf_id}/dispatches", self.write[repo], {"ref": ref})
 
+    def enable(self, repo, wf_id):
+        self.fetch(f"{API}/repos/{repo}/actions/workflows/{wf_id}/enable", self.write[repo], method="PUT")
+
 
 # ---------- the check ----------
 
@@ -192,12 +201,28 @@ def check(gh, watch, now, self_path=".github/workflows/watchdog.yml"):
             rows.append({"repo": repo, "workflow": "-", "path": "-", "slot": None, "state": f"couldn't check: {e}"})
             continue
         for wf in listed:
-            if wf.get("state") != "active" or (wf["path"] == self_path and repo == watch.get("self")):
+            state = wf.get("state")
+            if state not in ("active", "disabled_inactivity", "disabled_manually"):
+                continue
+            if wf["path"] == self_path and repo == watch.get("self"):
                 continue
             if not wf["path"].startswith(".github/workflows/"):
                 continue  # dynamic workflows (CodeQL default setup, Dependabot) have no file
             crons = crons_in(gh.file(repo, wf["path"], ref))
             if not crons:
+                continue
+            if state == "disabled_inactivity":
+                # GitHub switches off schedules in a public repo after 60 days with no activity. Nothing errors and
+                # no run is "missed" (the workflow simply isn't listed as active), so switch it back on.
+                row = {"repo": repo, "workflow": wf["name"], "path": wf["path"], "slot": None,
+                       "state": "switched off by GitHub (60 days quiet)"}
+                rows.append(row)
+                actions.append(dict(row, ref=ref, wf_id=wf["id"], kind="enable",
+                                    why="GitHub switched its schedule off after 60 quiet days"))
+                continue
+            if state == "disabled_manually":
+                rows.append({"repo": repo, "workflow": wf["name"], "path": wf["path"], "slot": None,
+                             "state": "turned off by hand (left off)"})
                 continue
             grace = timedelta(minutes=watch.get("grace_minutes", {}).get(f"{repo}/{wf['path']}", GRACE.total_seconds() / 60))
             slot, frequent = last_slot(crons, now, grace)
@@ -241,16 +266,22 @@ def check(gh, watch, now, self_path=".github/workflows/watchdog.yml"):
 def act(gh, actions, now, dry_run=False):
     log = []
     for a in actions:
+        enable = a.get("kind") == "enable"
+        verb = "switch back on" if enable else "restart"
         if dry_run:
-            result = "dry run: would restart"
+            result = f"dry run: would {verb}"
         elif not gh.can_start(a["repo"]):
-            result = "can't restart: needs WATCHDOG_TOKEN"
+            result = f"can't {verb}: needs WATCHDOG_TOKEN"
         else:
             try:
-                gh.start(a["repo"], a["wf_id"], a["ref"])
-                result = "restarted"
+                if enable:
+                    gh.enable(a["repo"], a["wf_id"])
+                    result = "switched back on"
+                else:
+                    gh.start(a["repo"], a["wf_id"], a["ref"])
+                    result = "restarted"
             except urllib.error.HTTPError as e:
-                result = f"restart failed: HTTP {e.code}"
+                result = f"{verb} failed: HTTP {e.code}"
         log.append({"at": f"{now:%Y-%m-%dT%H:%M}Z", "repo": a["repo"], "workflow": a["workflow"],
                     "why": a["why"], "result": result})
     return log

@@ -15,16 +15,17 @@ def iso(t):
 
 
 class FakeGitHub(w.GitHub):
-    def __init__(self, files, runs, releases=None, write=None):
+    def __init__(self, files, runs, releases=None, write=None, states=None):
         self.files, self.run_map, self.releases = files, runs, releases or {}
         self.write = write or {}
-        self.started = []
+        self.states = states or {}
+        self.started, self.enabled = [], []
 
     def default_branch(self, repo):
         return "main"
 
     def workflows(self, repo):
-        return [{"id": i, "name": p.split("/")[-1], "path": p, "state": "active"}
+        return [{"id": i, "name": p.split("/")[-1], "path": p, "state": self.states.get((r, p), "active")}
                 for i, (r, p) in enumerate(self.files) if r == repo]
 
     def file(self, repo, path, ref):
@@ -38,6 +39,9 @@ class FakeGitHub(w.GitHub):
 
     def start(self, repo, wf_id, ref):
         self.started.append((repo, list(self.files)[wf_id][1]))
+
+    def enable(self, repo, wf_id):
+        self.enabled.append((repo, list(self.files)[wf_id][1]))
 
 
 WEEKLY = 'on:\n  schedule:\n    - cron: "23 21 * * 1"  # Mondays\n  workflow_dispatch:\n'
@@ -207,3 +211,37 @@ def test_token_report_names_each_repo_and_never_the_token():
     lines = w.token_report(watch, "me/a", "secret-value", fetch=fetch)
     assert lines == ["WATCHDOG_TOKEN: reaches me/b", "WATCHDOG_TOKEN: can't reach me/c (404)"]
     assert not any("secret-value" in x for x in lines)
+
+
+def test_schedule_github_switched_off_for_inactivity_is_switched_back_on():
+    fan = ("me/b", ".github/workflows/fan.yml")
+    gh = FakeGitHub({fan: WEEKLY}, {}, write={"me/b": "tok"}, states={fan: "disabled_inactivity"})
+    rows, actions = w.check(gh, WATCH, NOW)
+    assert rows[0]["state"].startswith("switched off by GitHub")
+    log = w.act(gh, actions, NOW)
+    assert gh.enabled == [fan] and gh.started == []
+    assert log[0]["result"] == "switched back on" and "60 quiet days" in log[0]["why"]
+
+
+def test_switched_off_schedule_without_token_is_reported_not_dropped():
+    fan = ("me/b", ".github/workflows/fan.yml")
+    gh = FakeGitHub({fan: WEEKLY}, {}, states={fan: "disabled_inactivity"})
+    log = w.act(gh, w.check(gh, WATCH, NOW)[1], NOW)
+    assert log[0]["result"] == "can't switch back on: needs WATCHDOG_TOKEN" and gh.enabled == []
+
+
+def test_workflow_turned_off_by_hand_is_listed_but_left_off():
+    fan = ("me/a", ".github/workflows/fan.yml")
+    gh = FakeGitHub({fan: WEEKLY}, {}, write={"me/a": "tok"}, states={fan: "disabled_manually"})
+    rows, actions = w.check(gh, WATCH, NOW)
+    assert rows[0]["state"] == "turned off by hand (left off)" and actions == []
+
+
+def test_enable_is_a_put_to_the_enable_endpoint():
+    calls = []
+
+    def fetch(url, token=None, data=None, method=None):
+        calls.append((url, token, method))
+        return {}
+    w.GitHub("r", {"me/b": "tok"}, fetch=fetch).enable("me/b", 7)
+    assert calls == [(w.API + "/repos/me/b/actions/workflows/7/enable", "tok", "PUT")]

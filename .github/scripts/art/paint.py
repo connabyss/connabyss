@@ -473,6 +473,17 @@ def paint(c, today, before, commits, size, ss=2, labels=True):
     return finish(c, start_canvas(c, today, before, commits, size, ss), labels)
 
 
+def caption(c, phone, soft=(0, 0, 0), pink=(0, 0, 0)):
+    """The words on the picture, line by line, each a list of (text, colour). Desktop: the key on the left and the
+    counts on the right of one line. Phone: three short lines, so nothing runs off the edge."""
+    key = [("white passed", soft), (" · ", soft), ("pink failed", pink), (" · older days fade", soft)]
+    count = f"{c['label']} · {c['runs']:,} runs today · {c['fails']} failed"
+    genes = f"gen {c.get('generation', 0)}" + (f" · {c['dormant']} dormant" if c.get("dormant") else "")
+    if phone:
+        return [key, [(count, soft)], [(genes + (" genes" if c.get("dormant") else ""), soft)]]
+    return [key, [(count + " · " + genes, soft)]]
+
+
 def label(c, im):
     """The key and the counts, drawn last so the motion never smears the words."""
     W, H = im.size
@@ -484,27 +495,19 @@ def label(c, im):
     soft = tuple(int(v * 0.6 + 214 * 0.4) for v in c["colors"]["thread"])
     pink = tuple(int(v) for v in (MAG + 255) / 2)
     pad, line = int(40 * s), int((44 if phone else 40) * s)
-    key = [("white passed", soft), (" · ", soft), ("pink failed", pink), (" · older days fade", soft)]
-    count = f"{c['label']} · {c['runs']:,} runs today · {c['fails']} failed · gen {c.get('generation', 0)}"
-    if c.get("dormant"):
-        count += f" · {c['dormant']} dormant"
+    lines = caption(c, phone, soft, pink)
+    rows = len(lines) if phone else 1
     shade = Image.new("L", (W, H), 0)  # a soft dark band so the words read on any picture
-    ImageDraw.Draw(shade).rectangle([0, H - (2 if phone else 1) * line - pad, W, H], fill=150)
+    ImageDraw.Draw(shade).rectangle([0, H - rows * line - pad, W, H], fill=150)
     shade = shade.filter(ImageFilter.GaussianBlur(int(30 * s)))
     im.paste(Image.new("RGB", (W, H), tuple(int(v) for v in BASE)), (0, 0), shade)
-    y = H - pad - line
-    if phone:  # two lines: the key above, the counts below
-        x = pad
-        for text, col in key:
-            d.text((x, y - line), text, font=font, fill=col)
-            x += d.textlength(text, font=font)
-        d.text((pad, y), count, font=font, fill=soft)
-    else:
-        x = pad
-        for text, col in key:
+    for k, parts in enumerate(lines):
+        y = H - pad - (len(lines) - k) * line if phone else H - pad - line
+        width = d.textlength("".join(t for t, _ in parts), font=font)
+        x = W - pad - width if (not phone and k == 1) else pad  # desktop: key left, counts right
+        for text, col in parts:
             d.text((x, y), text, font=font, fill=col)
             x += d.textlength(text, font=font)
-        d.text((W - pad - d.textlength(count, font=font), y), count, font=font, fill=soft)
     mask = Image.new("L", (W, H), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, W - 1, H - 1], int(18 * s), fill=255)
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))

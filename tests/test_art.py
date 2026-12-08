@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from PIL import ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".github" / "scripts" / "art"))
 import paint as A
@@ -159,3 +160,16 @@ def test_only_other_peoples_merged_prs_are_gifts():
     evs = A.dna_events(live([run(10, run_id=7, state="f")]), gifts)
     assert [e["key"] for e in evs] == ["run:7", "pr:connabyss/bite#1"]
     assert evs[1]["url"] == "https://github.com/connabyss/bite/pull/1" and evs[1]["shape"] == "knot"
+
+
+def test_the_caption_never_runs_off_the_picture():
+    # the first live phone picture cut "6 dormant" off at the right edge (12-08)
+    c = {"label": "sep 30", "runs": 99999, "fails": 999, "generation": 99999, "dormant": 6}
+    font = ImageFont.truetype(str(A.FONT), int(28 * 1.0))
+    phone = A.caption(c, True)
+    for parts in phone:
+        assert font.getlength("".join(t for t, _ in parts)) <= 1000 - 2 * 40
+    font = ImageFont.truetype(str(A.FONT), int(23 * 1.0))
+    key, count = A.caption(c, False)
+    used = font.getlength("".join(t for t, _ in key)) + font.getlength("".join(t for t, _ in count))
+    assert used <= 1680 - 2 * 40 - 40  # with room between the two

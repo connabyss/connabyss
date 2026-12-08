@@ -76,3 +76,10 @@ def test_hunt_takes_only_night_clerks_newest_status():
 
 def test_no_hunt_status_is_none():
     assert L.hunt_status([{"user": {"login": "someone"}, "body": status_body(chunks_done=1)}]) is None
+
+
+def test_commits_in_the_window_by_repo():
+    def c(hours_ago):
+        return {"commit": {"committer": {"date": iso(NOW - timedelta(hours=hours_ago))}}}
+    got = L.commit_marks({"a/x": [c(1), c(30)], "a/y": [c(2)]}, ["a/x", "a/y"], NOW)
+    assert got == [[1, 22 * 3600], [0, 23 * 3600]]

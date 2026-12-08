@@ -13,7 +13,7 @@ Nothing in it is decoration: every thread of light is a real run.
                     (and with no quiet stretch there is no sun at all)
 
 Usage: paint.py live.json out_dir [--frames N]
-Writes art.png (desktop), art-phone.png, art-pulse.webp (a short loop of light moving along the currents) and
+Writes art.png (desktop), art-phone.png, art-pulse.webp (a slow five-second loop of light swelling along the currents) and
 art.json (the numbers behind the picture).
 """
 import hashlib
@@ -200,7 +200,7 @@ def paint(c, today, before, commits, size, phase=None, ss=2):
             def dep(x, y, ang, alive, frac, sidx, C=C, acc=acc, gain=gain, wide=(key == "near"), idx=idx):
                 wgt = (1 - frac) ** 1.3 * (0.35 + 0.65 * np.abs(np.cos(ang - LIGHT)) ** 3)
                 if phase is not None:
-                    wgt = wgt * (0.45 + 1.2 * np.maximum(0, np.cos(sidx * 0.035 - phase * 6.283 + idx * 1.7)) ** 6)
+                    wgt = wgt * (0.7 + 0.5 * np.cos(sidx * 0.012 - phase * 6.283 + idx * 1.7) ** 2)  # slow, soft swells
                 ix = np.clip(x.astype(int), 0, w - 1); iy = np.clip(y.astype(int), 0, h - 1)
                 for k, col, g in (("p", MINT, gain), ("c", WHITE, gain * 2.2)):
                     m = alive & (C == k)
@@ -229,7 +229,7 @@ def paint(c, today, before, commits, size, phase=None, ss=2):
                     return
                 wgt = (1 - frac) ** 1.1 * (0.35 + 0.65 * abs(math.cos(ang[0] - LIGHT)) ** 3)
                 if phase is not None:
-                    wgt *= 0.5 + 1.0 * max(0, math.cos(sidx * 0.02 - phase * 6.283)) ** 4
+                    wgt *= 0.75 + 0.4 * math.cos(sidx * 0.008 - phase * 6.283) ** 2
                 ix = int(min(max(x[0], 0), w - 1)); iy = int(y[0])
                 ys = np.arange(iy - half, iy + half + 1)
                 ok = (ys >= 0) & (ys < h)
@@ -279,7 +279,7 @@ def paint(c, today, before, commits, size, phase=None, ss=2):
     d = ImageDraw.Draw(im)
     font = ImageFont.truetype(str(FONT), max(11, int(17 * s)))
     d.text((int(40 * s), H - int(46 * s)), "CH", font=font, fill=(170, 220, 196))
-    cap = f"{c['label']} · {c['runs']:,} runs · {c['fails']} failed"
+    cap = f"{c['label']} · {c['runs']:,} runs today · {c['fails']} failed"
     d.text((W - int(40 * s) - d.textlength(cap, font=font), H - int(46 * s)), cap, font=font, fill=(120, 170, 148))
     mask = Image.new("L", (W, H), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, W - 1, H - 1], int(18 * s), fill=255)
@@ -291,14 +291,14 @@ def paint(c, today, before, commits, size, phase=None, ss=2):
 def main(argv):
     live = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
     out = Path(argv[2])
-    frames = int(argv[argv.index("--frames") + 1]) if "--frames" in argv else 12
+    frames = int(argv[argv.index("--frames") + 1]) if "--frames" in argv else 24
     now, today, before, commits = events(live)
     c = compose(now, today, before, commits)
     paint(c, today, before, commits, (1680, 760)).save(out / "art.png", optimize=True)
     paint(c, today, before, commits, (1000, 1150)).save(out / "art-phone.png", optimize=True)
     if frames:
-        pics = [paint(c, today, before, commits, (1120, 506), phase=i / frames, ss=2) for i in range(frames)]
-        pics[0].save(out / "art-pulse.webp", save_all=True, append_images=pics[1:], duration=110, loop=0,
+        pics = [paint(c, today, before, commits, (1000, 452), phase=i / frames, ss=2) for i in range(frames)]
+        pics[0].save(out / "art-pulse.webp", save_all=True, append_images=pics[1:], duration=220, loop=0,
                      quality=82, method=4)
     (out / "art.json").write_text(json.dumps(c, indent=1) + "\n", encoding="utf-8")
     print(f"{c['runs']} runs, {c['fails']} failed, {c['commits']} commits, sun {'yes' if c['sun'] else 'no'}")

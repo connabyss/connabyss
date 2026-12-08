@@ -23,6 +23,7 @@ on:
       - ".github/scripts/art/**"
       - ".github/workflows/art.yml"
       - "tests/test_art.py"
+      - "tests/test_dna.py"
   workflow_dispatch:
 
 permissions: {}
@@ -47,7 +48,7 @@ jobs:
       - name: Test
         run: |
           python -m pip install --quiet pytest
-          python -m pytest -q tests/test_art.py
+          python -m pytest -q tests/test_art.py tests/test_dna.py
       - name: Fetch the last canvas and genome
         env:
           GH_TOKEN: ${{ github.token }}

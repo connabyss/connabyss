@@ -181,3 +181,14 @@ def test_one_broken_repo_does_not_stop_the_others():
 
     rows, actions = w.check(w.GitHub("tok", {}, fetch=fetch), {"repos": ["me/a"]}, NOW)
     assert rows[0]["state"].startswith("couldn't check") and actions == []
+
+
+def test_a_miss_it_cant_restart_is_logged_once_not_every_hour():
+    e = {"at": "2026-12-08T03:50Z", "repo": "me/b", "workflow": "stale", "why": "missed the Mon 15:23 UTC run",
+         "result": "can't restart: needs WATCHDOG_TOKEN"}
+    first = w.fresh_lines("", [e])
+    assert len(first) == 1
+    later = dict(e, at="2026-12-08T04:11Z")
+    assert w.fresh_lines("".join(first), [later]) == []
+    restarted = dict(later, result="restarted")  # once the token exists, the restart itself is news
+    assert len(w.fresh_lines("".join(first), [restarted])) == 1

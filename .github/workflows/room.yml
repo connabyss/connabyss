@@ -2,13 +2,14 @@ name: Machine Room
 
 # The Machine Room: every robot (scheduled workflow) in CH's repos, running, late, broken or asleep, drawn every hour
 # from real runs (.github/scripts/room). The pictures and room.json live alone on the `room` branch (one commit,
-# replaced each time); connabyss.github.io/room/ and the profile show them. When a robot in bite, trawl or
+# replaced each time), with live.json (every run of the last 24 h, the Siege's newest attacks, Bite's newest
+# verdicts, the a(13) hunt) for the live page; connabyss.github.io/room/ and the profile show them. When a robot in bite, trawl or
 # past-forever is broken and has no issue yet, this asks that repo's own room-issue.yml to file a starter issue
 # (one per run). No AI, no API key; WATCHDOG_TOKEN (Actions read/write) is only used to start room-issue.yml.
 on:
   schedule:
-    - cron: "37 * * * *"  # hourly at :37
-    - cron: "7 */2 * * *"  # backup line, because GitHub drops hourly runs when it's busy
+    - cron: "7,37 * * * *"  # every half hour, so the live page's marks stay fresh
+    - cron: "52 */2 * * *"  # backup line, because GitHub drops scheduled runs when it's busy
   push:
     branches: [main]
     paths:
@@ -21,6 +22,7 @@ on:
       - ".github/scripts/watchdog.py"
       - ".github/workflows/room.yml"
       - "tests/test_room.py"
+      - "tests/test_room_live.py"
   workflow_dispatch:
 
 permissions: {}
@@ -47,13 +49,14 @@ jobs:
       - name: Test
         run: |
           python -m pip install --quiet pytest
-          python -m pytest -q tests/test_room.py tests/test_watchdog.py
+          python -m pytest -q tests/test_room.py tests/test_room_live.py tests/test_watchdog.py
       - name: Gather and draw
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python .github/scripts/room/room.py gather "$RUNNER_TEMP/room.json"
           python .github/scripts/room/draw.py "$RUNNER_TEMP/room.json" "$RUNNER_TEMP"
+          python .github/scripts/room/live.py "$RUNNER_TEMP/live.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: room
@@ -62,6 +65,7 @@ jobs:
             ${{ runner.temp }}/room-phone.png
             ${{ runner.temp }}/room-strip.png
             ${{ runner.temp }}/room.json
+            ${{ runner.temp }}/live.json
 
   publish:
     # Only this job can write, and it runs none of the repo's code: it takes what the other job drew.
@@ -84,7 +88,7 @@ jobs:
           cd "$RUNNER_TEMP"
           git init -q pub && cd pub
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
-          FILES="room.png room-phone.png room-strip.png room.json"
+          FILES="room.png room-phone.png room-strip.png room.json live.json"
           git checkout -q --orphan room
           for f in $FILES; do cp "../$f" .; done
           git add $FILES

@@ -1,0 +1,209 @@
+"""The Machine Room's live data: what the machine actually did in the last 24 hours, written as live.json.
+
+    python live.py live.json        # read GitHub, write live.json (no writes anywhere)
+
+The page at connabyss.github.io/room/ draws it:
+- runs: every GitHub Actions run in the watched repos that started in the last 24 hours, one mark each.
+- siege: the newest attacks on Past Forever from its Siege log (the `siege` branch of past-forever).
+- bite: Bite's verdicts on the newest pull requests, read from its own comment ("<!-- bite-check -->").
+- hunt: the Trawl a(13) hunt's progress, from the issue Night Clerk keeps up to date from CH's PC. Only a
+  comment or issue body written by Night Clerk counts, so nobody else can move the counter.
+No AI, no API key, no packages.
+"""
+import base64
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import watchdog as w  # noqa: E402
+
+SIEGE_REPO = "connabyss/past-forever"
+BITE_REPOS = ["connabyss/bite", "connabyss/trawl", "connabyss/past-forever"]
+HUNT_REPO = "connabyss/trawl"
+HUNT_LABEL = "a13-hunt"
+HUNT_MARK = "hunt-status:"
+BITE_MARK = "<!-- bite-check -->"
+CLERK = "night-clerk-bite[bot]"
+WINDOW = timedelta(hours=24)
+LANE_OF = {"connabyss/past-forever": 0, "connabyss/bite": 1, "connabyss/trawl": 2}  # anything else: the house
+LANES = ["Past Forever", "Bite", "Trawl", "The house"]
+VERDICT = {"✅": "y", "⚠": "h", "➖": "s", "❌": "x"}  # guarded, half guarded, skipped, tests already red
+
+
+def code_of(run):
+    """One letter per run: p passed, f failed, s skipped or cancelled, r still going."""
+    if run.get("status") != "completed":
+        return "r"
+    c = run.get("conclusion")
+    if c == "success":
+        return "p"
+    if c in ("failure", "timed_out", "startup_failure"):
+        return "f"
+    return "s"
+
+
+def run_marks(runs_by_repo, now):
+    """[[lane, seconds after the window opened, seconds it took, code]], oldest first."""
+    start = now - WINDOW
+    marks = []
+    for repo, runs in runs_by_repo.items():
+        lane = LANE_OF.get(repo, 3)
+        for r in runs:
+            t = w.when(r.get("run_started_at") or r["created_at"])
+            if not start <= t <= now:
+                continue
+            end = w.when(r["updated_at"]) if r.get("status") == "completed" else now
+            marks.append([lane, int((t - start).total_seconds()), max(1, int((end - t).total_seconds())), code_of(r)])
+    marks.sort(key=lambda m: m[1])
+    return marks
+
+
+def siege_view(attacks_text, stats, looks):
+    """The newest 12 attacks, with the open "needs a look" issue linked to the attack it names."""
+    attacks = [json.loads(line) for line in attacks_text.splitlines() if line.strip()]
+    newest = attacks[-12:]
+    out = []
+    for a in newest:
+        row = {k: a.get(k) for k in ("n", "at", "who", "src", "engine", "py", "detail", "verdict", "issue")}
+        if a.get("verdict") not in ("held", "held (one check)", "unchecked", "no claim") and not a.get("issue"):
+            hit = next((i for i in looks if f"Attack {a.get('n')}:" in (i.get("body") or "")), None)
+            if hit:
+                row["issue"] = hit["number"]
+        out.append(row)
+    return {"attacks": out, "stats": stats}
+
+
+def bite_marks(body):
+    """Bite's verdict on each commit, in the order it lists them: y guarded, h half, s skipped, x tests red."""
+    marks = ""
+    for line in (body or "").splitlines():
+        m = re.match(r"\s*-\s*(✅|⚠|➖|❌)", line)
+        if m:
+            marks += VERDICT[m.group(1)]
+    return marks
+
+
+def hunt_status(items):
+    """The newest hunt status Night Clerk wrote (issue body or comment), or None."""
+    best = None
+    for it in items:
+        if (it.get("user") or {}).get("login") != CLERK:
+            continue
+        body = it.get("body") or ""
+        i = body.find("<!-- " + HUNT_MARK)
+        if i < 0:
+            continue
+        try:
+            s = json.loads(body[i + len("<!-- " + HUNT_MARK):].split("-->")[0])
+        except ValueError:
+            continue
+        if not isinstance(s, dict) or "chunks_done" not in s:
+            continue
+        stamp = it.get("updated_at") or it.get("created_at") or ""
+        if best is None or stamp > best[0]:
+            best = (stamp, s)
+    if not best:
+        return None
+    s = {k: best[1].get(k) for k in ("chunks_done", "chunks", "cleared_to", "base", "cap", "workers", "running",
+                                     "per_hour", "state", "at")}
+    s["seen"] = best[0]
+    return s
+
+
+class Reader:
+    def __init__(self, gh):
+        self.gh = gh
+
+    def runs(self, repo, since):
+        out = []
+        for page in range(1, 11):
+            got = self.gh.get(f"/repos/{repo}/actions/runs?per_page=100&page={page}"
+                              f"&created=%3E%3D{since:%Y-%m-%dT%H:%M:%SZ}")["workflow_runs"]
+            out += got
+            if len(got) < 100:
+                break
+        return out
+
+    def file(self, repo, path, ref):
+        got = self.gh.get(f"/repos/{repo}/contents/{path}?ref={ref}")
+        return base64.b64decode(got["content"]).decode("utf-8")
+
+    def issues(self, repo, label, state="open"):
+        return [i for i in self.gh.get(f"/repos/{repo}/issues?labels={urllib.parse.quote(label)}&state={state}&per_page=20")
+                if "pull_request" not in i]
+
+    def pulls(self, repo):
+        return self.gh.get(f"/repos/{repo}/pulls?state=all&sort=updated&direction=desc&per_page=8")
+
+    def comments(self, repo, number):
+        return self.gh.get(f"/repos/{repo}/issues/{number}/comments?per_page=100")
+
+
+def gather(rd, watch, now):
+    data = {"at": f"{now:%Y-%m-%dT%H:%M:%SZ}", "from": f"{now - WINDOW:%Y-%m-%dT%H:%M:%SZ}", "lanes": LANES}
+    runs = {}
+    for repo in watch["repos"]:
+        try:
+            runs[repo] = rd.runs(repo, now - WINDOW)
+        except (urllib.error.URLError, KeyError) as e:
+            print(f"couldn't read runs of {repo}: {e}")
+    data["runs"] = run_marks(runs, now)
+    data["count"] = {"runs": len(data["runs"]), "failed": sum(1 for m in data["runs"] if m[3] == "f")}
+
+    try:
+        attacks = rd.file(SIEGE_REPO, "attacks.jsonl", "siege")
+        stats = json.loads(rd.file(SIEGE_REPO, "stats.json", "siege"))
+        data["siege"] = siege_view(attacks, stats, rd.issues(SIEGE_REPO, "siege: needs a look"))
+    except (urllib.error.URLError, KeyError, ValueError) as e:
+        print(f"couldn't read the Siege log: {e}")
+        data["siege"] = None
+
+    rows = []
+    for repo in BITE_REPOS:
+        try:
+            for pr in rd.pulls(repo):
+                notes = [c for c in rd.comments(repo, pr["number"]) if BITE_MARK in (c.get("body") or "")]
+                marks = bite_marks(notes[-1]["body"]) if notes else ""
+                if marks:
+                    rows.append({"repo": repo.split("/")[1], "n": pr["number"], "title": pr["title"][:80],
+                                 "marks": marks, "at": pr["updated_at"]})
+        except (urllib.error.URLError, KeyError) as e:
+            print(f"couldn't read Bite's verdicts on {repo}: {e}")
+    rows.sort(key=lambda r: r["at"], reverse=True)
+    data["bite"] = rows[:10]
+
+    try:
+        items = []
+        for iss in rd.issues(HUNT_REPO, HUNT_LABEL, "all"):
+            items.append(iss)
+            items += rd.comments(HUNT_REPO, iss["number"])
+            data["hunt_issue"] = iss["number"]
+        data["hunt"] = hunt_status(items)
+    except (urllib.error.URLError, KeyError) as e:
+        print(f"couldn't read the hunt: {e}")
+        data["hunt"] = None
+    return data
+
+
+def main(argv):
+    if len(argv) != 1:
+        print(__doc__)
+        return 2
+    watch = json.loads((w.ROOT / "watchdog" / "watch.json").read_text(encoding="utf-8"))
+    rd = Reader(w.GitHub(os.environ.get("GITHUB_TOKEN"), {}))
+    data = gather(rd, watch, datetime.now(timezone.utc))
+    Path(argv[0]).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(json.dumps(data["count"]), "siege:", bool(data["siege"]), "bite rows:", len(data["bite"]),
+          "hunt:", bool(data["hunt"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

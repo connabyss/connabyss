@@ -34,7 +34,7 @@ BITE_MARK = "<!-- bite-check -->"
 CLERK = "night-clerk-bite[bot]"
 WINDOW = timedelta(hours=24)
 LANE_OF = {"connabyss/past-forever": 0, "connabyss/bite": 1, "connabyss/trawl": 2}  # anything else: the house
-LANES = ["Past Forever", "Bite", "Trawl", "The house"]
+LANES = ["Past Forever", "Bite", "Trawl", "Profile & site"]
 VERDICT = {"✅": "y", "⚠": "h", "➖": "s", "❌": "x"}  # guarded, half guarded, skipped, tests already red
 
 

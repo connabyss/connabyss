@@ -42,6 +42,9 @@ def test_codes_for_each_kind_of_run():
 def test_a_red_check_on_a_pull_request_is_a_catch_not_a_failure():
     # 12-09 audit: all 28 "failed" runs one day were pull request checks stopping work in progress; main had none
     assert L.code_of(dict(run(1, conclusion="failure"), event="pull_request")) == "c"
+    # a red push to a work branch hasn't reached main either: not a broken robot (rosetta on a claude/ branch, 12-09)
+    assert L.code_of(dict(run(1, conclusion="failure"), event="push", head_branch="claude/x")) == "c"
+    assert L.code_of(dict(run(1, conclusion="failure"), event="push", head_branch="main")) == "f"
     assert L.code_of(dict(run(1, conclusion="failure"), event="schedule")) == "f"
     assert L.code_of(dict(run(1, conclusion="failure"), event="push")) == "f"
     assert L.code_of(dict(run(1), event="pull_request")) == "p"

@@ -44,14 +44,16 @@ PR_EVENTS = ("pull_request", "pull_request_target", "merge_group")
 def code_of(run):
     """One letter per run: p passed, f failed, c a check stopped a pull request, s skipped or cancelled, r still
     going. A red check on a pull request is the check doing its job (it stops the change before it reaches main),
-    not a broken machine, so it gets its own letter and doesn't count as a failure."""
+    not a broken machine, so it gets its own letter and doesn't count as a failure. A red push to a work branch
+    (not main) is the same: the change hasn't reached main."""
     if run.get("status") != "completed":
         return "r"
     c = run.get("conclusion")
     if c == "success":
         return "p"
     if c in ("failure", "timed_out", "startup_failure"):
-        return "c" if run.get("event") in PR_EVENTS else "f"
+        on_branch = run.get("event") == "push" and run.get("head_branch") not in (None, "main", "master")
+        return "c" if run.get("event") in PR_EVENTS or on_branch else "f"
     return "s"
 
 

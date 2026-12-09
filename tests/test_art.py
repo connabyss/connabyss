@@ -200,3 +200,90 @@ def test_the_caption_reads_even_over_solid_white_threads(monkeypatch):
         for col in (soft, pink):
             ratio = (_lum(col) + 0.05) / (behind + 0.05)
             assert ratio >= 4.5, f"{W}x{H}: caption colour {col} is only {ratio:.1f}:1 over white threads"
+
+
+def test_the_sun_is_immune_to_the_paint():
+    # CH 12-09: "it should always stay a perfectly round shape with nothing covering it". Worst case: a canvas that is
+    # solid white light, and the biggest, lowest sun compose() can make. The disc must be one flat dark colour, whole,
+    # above the caption band (and below the top 22% the Machine Room crops off on desktop).
+    now, today, before, commits = A.events(live([run(10, run_id=1, state="f")]))
+    c = A.compose(now, today, before, commits)
+    for y, r in ((0.68, 0.20), (0.32, 0.20), (0.5, 0.09)):
+        c["sun"] = {"x": 0.5, "y": y, "r": r}
+        for W, H in ((1680, 760), (1000, 1150)):
+            im = np.asarray(A.finish(c, np.full((H, W, 3), 50.0)).convert("RGB"), float)
+            cx, cy, rad = c["sun_px"][f"{W}x{H}"]
+            assert cy + rad * 1.1 <= A.band_top(W, H), f"{W}x{H}: the sun dips into the caption band"
+            assert cy - rad * 1.1 >= (0.22 * H if W > H else 0), f"{W}x{H}: the sun is cut off at the top"
+            yy, xx = np.mgrid[0:H, 0:W]
+            inside = (xx - cx) ** 2 + (yy - cy) ** 2 < (rad - 2) ** 2
+            quads = [im[inside & (xx < cx) & (yy < cy)], im[inside & (xx >= cx) & (yy < cy)],
+                     im[inside & (xx < cx) & (yy >= cy)], im[inside & (xx >= cx) & (yy >= cy)]]
+            means = np.array([q.mean(axis=0) for q in quads])  # only film grain inside: every quarter averages the same
+            assert np.ptp(means, axis=0).max() < 1.5 and means.max() < 40, f"{W}x{H}: something shows inside the sun"
+
+
+def test_a_robot_is_broken_until_its_newest_run_passes():
+    # the ring's status: broken = a workflow whose newest finished run failed; hours count from its first failure
+    fixed = [run(9, run_id=1, state="f"), run(10, run_id=2, state="p")]
+    assert A.compose(*A.events(live(fixed)))["broken"] == []
+    broken = [run(9, run_id=1, state="p"), run(10, run_id=2, state="f"), run(11, run_id=3, state="f")]
+    b = A.compose(*A.events(live(broken)))["broken"]
+    assert len(b) == 1 and b[0]["id"] == 3 and abs(b[0]["hours"] - 14) < 0.1  # broken since run 2, 14 h before now
+    stopped = [run(10, run_id=2, state="c")]  # a check stopping a pull request isn't a broken robot
+    assert A.compose(*A.events(live(stopped)))["broken"] == []
+
+
+def test_the_photon_ring_is_made_of_the_threads_that_pass_close():
+    # CH 12-09: a drawn outline looked "cheaply done". The ring is light from real threads skimming the sun:
+    # bright on the side a thread passes, dim where nothing does, and the thread's own colour.
+    now, today, before, commits = A.events(live([run(10, run_id=1)]))
+    c = A.compose(now, today, before, commits)
+    c["sun"] = {"x": 0.5, "y": 0.5, "r": 0.12}
+    W, H = 1680, 760
+    cx, cy, r = A.sun_at(c, W, H)
+    light = np.zeros((H, W, 3))
+    light[int(cy - 1.8 * r), :] = np.array(c["colors"]["fail"]) / 255 * 3  # one pink thread passing above
+    _, ring = A.lens(c, light, (cx, cy, r))
+    top, bottom = ring[int(cy - r - 2.2), int(cx)], ring[int(cy + r + 2.2), int(cx)]
+    assert top.sum() > 2 * bottom.sum()  # the far side only gets the dimmer secondary image
+    assert top[0] > top[1], "the ring takes the passing thread's pink"
+
+
+def test_a_broken_robots_threads_fall_toward_the_sun():
+    now, today, before, commits = A.events(live([run(10, run_id=1)]))
+    c = A.compose(now, today, before, commits)
+    c["sun"] = {"x": 0.3, "y": 0.4, "r": 0.1}
+    W, H = 420, 190
+    cx, cy, r = A.sun_at(c, W, H)
+    calm, falls = A.Field(c, W, H, 1, sun=(cx, cy, r)), A.Field(c, W, H, 1, fall=3.0, sun=(cx, cy, r))
+    x, y = np.array([cx + 4 * r]), np.array([cy + 2 * r])
+    toward = lambda f: -(f.exact(x, y)[0] * (x - cx) + f.exact(x, y)[1] * (y - cy))[0]  # speed toward the sun
+    assert toward(falls) > toward(calm) + 1
+
+
+def test_the_sun_sits_beside_the_brightest_current():
+    # CH 12-09: a sun in an empty patch looked cheap. It goes right next to the day's brightest current.
+    now, today, before, commits = A.events(live([run(10, run_id=1)]))
+    c = A.compose(now, today, before, commits)
+    c["sun"] = {"x": 0.2, "y": 0.5, "r": 0.1}
+    W, H = 1680, 760
+    light = np.zeros((H, W, 3))
+    light[400:412, :] = 1.0  # one bright current across the picture at y = 400-412
+    cx, cy, r = A.place_sun(c, light)
+    gap = min(abs(cy - 400), abs(cy - 412))
+    assert r * 1.0 <= gap <= r * 2.2, f"sun {gap:.0f}px from the current, radius {r:.0f}"
+
+
+def test_the_sun_goes_by_the_current_people_see_not_one_blown_out_thread():
+    # CH 12-09, first try of the placement: the sun landed in an empty pocket by the left edge. The score read raw
+    # light, so one thin ribbon 60x over full white beat a whole current. It now scores what the eye sees.
+    now, today, before, commits = A.events(live([run(10, run_id=1)]))
+    c = A.compose(now, today, before, commits)
+    c["sun"] = {"x": 0.5, "y": 0.5, "r": 0.1}
+    W, H = 1680, 760
+    light = np.zeros((H, W, 3))
+    light[300:420, 900:1500] = 1.0   # the day's big current, already full white to the eye
+    light[150:154, 300:700] = 60.0   # one thin blown-out thread far from it
+    cx, cy, r = A.place_sun(c, light)
+    assert 900 - 2.2 * r <= cx <= 1500 + 2.2 * r, f"sun at x={cx:.0f}, not by the big current"

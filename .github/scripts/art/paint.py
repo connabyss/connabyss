@@ -16,7 +16,8 @@ only the newest runs on top, and the threads flow the way a genome of painting r
                     currents, by repo), credited in DNA.md
   milestones        sleeping genes that wake once, for good, at big moments (MILESTONES)
   composition       which repos were busy turns the currents, failures make them rougher, the busiest hour moves
-                    the black sun, a long quiet stretch makes it bigger (and with no quiet stretch there is no sun)
+                    the black sun, a long quiet stretch makes it bigger (and with no quiet stretch there is no sun);
+                    the paint never touches the sun: it stays a whole, clean black circle, above the caption
 
 Usage: paint.py live.json out_dir [--genome genome.json --lineage lineage.json --last art.json --canvas-dir DIR]
                 [--gifts gifts.json] [--stars stars.json]
@@ -125,7 +126,27 @@ def compose(now, today, before, commits, genome=None):
                                                                   "weekday": now.weekday()})),
         "threads": max(4000, threads), "generation": (genome or {}).get("generation", 0),
         "dormant": len([m for m in (genome or {}).get("milestones", []) if not m.get("woke")]),
+        "broken": still_broken(today, before, now),
     }
+
+
+def still_broken(today, before, now):
+    """Robots broken right now: each workflow whose newest finished run failed, with how long it has been broken
+    (hours since the first failure of its losing streak) and the newest failed run. Lights the sun's ring pink and
+    pulls that run's threads toward the sun."""
+    runs = {}
+    for e in sorted((e for e in before + today if e["done"]), key=lambda e: e["start"]):
+        runs.setdefault((e["repo"], e["name"]), []).append(e)
+    out = []
+    for (repo, name), rs in sorted(runs.items(), key=lambda kv: (kv[0][0], str(kv[0][1]))):
+        if not rs[-1]["fail"]:
+            continue
+        k = len(rs) - 1
+        while k > 0 and rs[k - 1]["fail"]:
+            k -= 1
+        out.append({"repo": repo, "name": name, "id": rs[-1]["id"], "hour": round(rs[-1]["hour"], 3),
+                    "hours": round((now - rs[k]["start"]).total_seconds() / 3600, 2)})
+    return out
 
 
 def _jsonable(p):
@@ -193,10 +214,70 @@ def widest_ribbon(heroes):
     return next((j for j, e in enumerate(heroes) if not e["fail"]), None)
 
 
+def band_top(w, h):
+    """Where the caption's dark band starts to show (its blur included): the sun stays above this line."""
+    phone = w < h
+    sc = w / 1000 if phone else w / 1680
+    rows, line = (3, int(44 * sc)) if phone else (1, int(40 * sc))
+    return h - rows * line - int(40 * sc) - int(46 * sc) - int(26 * sc)
+
+
+def sun_at(c, w, h):
+    """The sun in pixels, moved up or down only as far as it takes to show whole: never under the caption, and on
+    the desktop picture never in the top 22% (the Machine Room crops that much off on a 1440 x 900 laptop)."""
+    s = c["sun"]
+    if s is None:
+        return None
+    r = s["r"] * h
+    lo, hi = (0.22 * h if w > h else 0.03 * h) + r * 1.12, band_top(w, h) - r * 1.12
+    return s["x"] * w, min(max(s["y"] * h, lo), max(lo, hi)), r
+
+
+PULL = 1.0    # where the currents stop, in units of the sun's pull radius below
+SRC = 0.42    # in the unbent painting the currents part round a small core (0.42 sun radii); lens() then bends
+              # that light outward, so threads hug the black disc the way light hugs a black hole's shadow
+SWIRL = 0.8   # its gravity: how hard the currents wind round it (under 2, so they still pass it, not orbit forever)
+
+
+def place_sun(c, light):
+    """Where the sun sits in this picture: right beside the day's brightest current, so its gravity always has
+    threads to bend (CH 12-09: a sun in an empty patch looked cheap). Every spot inside sun_at()'s limits is scored
+    by how much light runs through the ring 1.1-2.2 radii round it, minus what the disc itself would hide; the best
+    one wins. Same canvas, same place. Returns (x, y, r) in pixels, or None on a day with no sun."""
+    h, w = light.shape[:2]
+    base = sun_at(c, w, h)
+    if base is None:
+        return None
+    r = base[2]
+    k = 4  # score on a quarter-size map: it's smooth and this keeps it quick
+    # score what the eye sees (the tone curve finish() uses), so one blown-out ribbon doesn't outweigh a whole current
+    seen = 1 - np.exp(-light.sum(-1) / 3 * 24 / TAU)
+    lum = seen[: h // k * k, : w // k * k].reshape(h // k, k, w // k, k).mean((1, 3))
+    H, W = lum.shape
+    pad = int(math.ceil(2.3 * r / k))  # zero padding, so the score never wraps round from the far edge
+    P = np.pad(lum, pad)
+    yy, xx = np.mgrid[-pad:pad + 1, -pad:pad + 1]
+    d = np.sqrt(yy ** 2 + xx ** 2) * k / r
+    ring, disc = (d > 1.1) & (d < 2.2), d < 1.0
+    kern = ring / ring.sum() - 0.5 * disc / disc.sum()  # bright all round it, without hiding the current under it
+    KP = np.zeros_like(P)
+    KP[: kern.shape[0], : kern.shape[1]] = kern
+    KP = np.roll(KP, (-pad, -pad), (0, 1))
+    score = np.real(np.fft.ifft2(np.fft.fft2(P) * np.fft.fft2(KP)))[pad: pad + H, pad: pad + W]
+    yy, xx = np.mgrid[0:H, 0:W]
+    lo = (0.22 * h if w > h else 0.03 * h) + r * 1.12
+    hi = max(lo, band_top(w, h) - r * 1.12)
+    ok = (yy * k >= lo) & (yy * k <= hi) & (xx * k >= r * 1.12) & (xx * k <= w - r * 1.12)
+    if not ok.any():
+        return base
+    i = np.argmax(np.where(ok, score, -np.inf))
+    return float(i % W * k + k / 2), float(i // W * k + k / 2), r
+
+
 class Field:
     """The currents: the genome's flow (dna.velocity) turned by the day's activity, parting around the sun."""
 
-    def __init__(self, c, w, h, salt, scale_k=1.0, turb_k=1.0):
+    def __init__(self, c, w, h, salt, scale_k=1.0, turb_k=1.0, fall=0.0, sun=None):
         p = copy.deepcopy(c["dna"])
         p["frame"]["tilt"] = p["frame"]["tilt"] + c["tilt"]
         p["frame"]["scale"] = p["frame"]["scale"] * c["scale"] * scale_k
@@ -205,8 +286,9 @@ class Field:
         self.p, self.w, self.h = p, w, h
         tilt = p["frame"]["tilt"]
         self.ux, self.uy = math.cos(tilt), math.sin(tilt)
-        s = c["sun"]
-        self.sun = None if s is None else (s["x"] * w, s["y"] * h, s["r"] * h)
+        # the canvas's currents flow freely (the sun bends them only when the picture is finished, in lens()); a
+        # broken robot's falling threads are traced toward a sun that's already placed
+        self.sun, self.fall = (None if sun is None else (sun[0], sun[1], sun[2] * SRC)), fall
         # the flow is smooth, so it's worked out once on a coarse grid and looked up while tracing: the cost no
         # longer grows with the number of genes
         self.step = 4
@@ -226,7 +308,7 @@ class Field:
         inside = np.zeros(x.shape, bool)
         if self.sun:
             cx, cy, r = self.sun
-            inside = (x - cx) ** 2 + (y - cy) ** 2 < r * r * 1.02
+            inside = (x - cx) ** 2 + (y - cy) ** 2 < (r * (1.02 if self.fall else PULL)) ** 2  # falling threads reach the rim
         return look(self.gx), look(self.gy), inside
 
     def exact(self, x, y):
@@ -234,6 +316,7 @@ class Field:
         inside = np.zeros(x.shape, bool)
         if self.sun:  # calm near the sun, then potential flow around a cylinder: the currents part around it
             cx, cy, r = self.sun
+            r = r * PULL  # the currents bend around a ring a little wider than the disc, so none run into its edge
             calm = np.clip((np.sqrt((x - cx) ** 2 + (y - cy) ** 2) / r - 1.0) / 1.6, 0, 1) ** 1.5
             vx = self.ux + (vx - self.ux) * calm
             vy = self.uy + (vy - self.uy) * calm
@@ -246,7 +329,15 @@ class Field:
             fy = -R2 * (2 * px * py) / (r2 * r2)
             vx = vx + fx * ux - fy * uy
             vy = vy + fx * uy + fy * ux
-            inside = r2 < R2 * 1.02
+            # its gravity: a swirl around it (flow past a cylinder with circulation), strongest at the rim and gone by
+            # about 3 radii, so passing currents curve round it like light round a black hole instead of just parting
+            swirl = SWIRL * R2 / r2 * np.clip(1 - (np.sqrt(r2) / r - 1) / 2, 0, 1) ** 2
+            vx, vy = vx - dy / r * swirl, vy + dx / r * swirl
+            if self.fall:  # a broken robot's threads fall toward the sun; the longer it stays broken, the harder
+                d = np.sqrt(r2)
+                pull = self.fall * np.clip(r / d, 0, 1) ** 0.6  # reaches across the picture, strongest near the sun
+                vx, vy = vx - dx / d * pull, vy - dy / d * pull
+            inside = r2 < R2
         return vx, vy, inside
 
 
@@ -434,6 +525,85 @@ def _img8(a):
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype("uint8"))
 
 
+def falling(c, w, h, sun):
+    """Light for the robots still broken: the newest failed run of each, drawn fresh at every repaint (never saved
+    into the canvas), its threads pulled toward the sun a little harder each hour it stays broken. Once it's fixed
+    this layer lets go, and only the run's own thread, painted where the currents took it, stays."""
+    out = np.zeros((h, w, 3), np.float32)
+    if not sun or not c.get("broken"):
+        return out
+    _, _, _, MAG, CYA = colours(c)
+    rng = np.random.default_rng([c["seed"], 99])
+    off = max(1, round(5 * w / 3360))
+    for b in c["broken"]:
+        field = Field(c, w, h, 21, 1.25, 1.15, fall=min(4.0, 1.5 + 0.25 * b["hours"]), sun=sun)
+        X = rng.uniform(-0.05 * w, w, 10)
+        Y = (b["hour"] % 24) / 24 * h * 0.9 + h * 0.05 + rng.normal(0, h * 0.012, 10)
+
+        def dep(x, y, ang, alive, frac, sidx):
+            wgt = np.full(len(x), 1 - 0.6 * frac)  # they don't fade out before they reach the sun
+            ix = np.clip(x.astype(int), 0, w - 1); iy = np.clip(y.astype(int), 0, h - 1)
+            for oy in (-1, 0, 1):
+                yy = np.clip(iy[alive] + oy, 0, h - 1)
+                np.add.at(out, (yy, np.clip(ix[alive] - off, 0, w - 1)), (MAG * 0.012)[None, :] * wgt[alive][:, None])
+                np.add.at(out, (yy, np.clip(ix[alive] + off, 0, w - 1)), (CYA * 0.01)[None, :] * wgt[alive][:, None])
+
+        trace(field, X, Y, 1600, dep, 3 * math.pi)
+    return _blur(out, 0.7)
+
+
+LENS = 1.15  # the sun's Einstein radius, in sun radii: how hard it bends the painting round it
+
+
+def _sample(a, x, y):
+    """Bilinear lookup of a (H x W x 3) at float pixel positions."""
+    h, w = a.shape[:2]
+    x, y = np.clip(x, 0, w - 1.001), np.clip(y, 0, h - 1.001)
+    ix, iy = x.astype(int), y.astype(int)
+    tx, ty = (x - ix)[..., None], (y - iy)[..., None]
+    return ((a[iy, ix] * (1 - tx) + a[iy, ix + 1] * tx) * (1 - ty)
+            + (a[iy + 1, ix] * (1 - tx) + a[iy + 1, ix + 1] * tx) * ty)
+
+
+def lens(c, light, sun):
+    """The sun's gravity, done the way light really bends round a black hole (a point-mass lens): every pixel near
+    it shows the painting from where the bent ray started, beta = theta - E^2/theta. Threads passing close swing
+    round it and stretch into arcs hugging the disc (the disc is the shadow, bigger than the core they part round).
+    Then the photon ring: light from threads skimming the sun, gathered angle by angle into a thin uneven rim, so
+    it's bright where real threads feed it and takes their colour (pink where a broken robot's threads fall in)."""
+    h, w = light.shape[:2]
+    if not sun:
+        return light, None
+    cx, cy, r = sun
+    E, reach = LENS * r, 5 * r
+    x0, x1 = int(max(0, cx - reach)), int(min(w, cx + reach + 1))
+    y0, y1 = int(max(0, cy - reach)), int(min(h, cy + reach + 1))
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(float)
+    dx, dy = xx - cx, yy - cy
+    th = np.sqrt(dx * dx + dy * dy) + 1e-6
+    fade = np.clip((reach - th) / (2.5 * r), 0, 1) ** 2  # back to the plain painting by 5 radii, no seam
+    beta = th - E * E / th * fade
+    out = light.copy()
+    src = light.astype(np.float32)
+    out[y0:y1, x0:x1] = _sample(src, cx + dx / th * beta, cy + dy / th * beta)
+    # photon ring: what passes within 1-3 radii, per angle (and half of it from the far side), smoothed
+    bins = 720
+    ang = ((np.arctan2(dy, dx) + math.pi) / (2 * math.pi) * bins).astype(int) % bins
+    near = (th > 1.0 * r) & (th < 3.0 * r)
+    feed = np.zeros((bins, 3))
+    np.add.at(feed, ang[near], src[y0:y1, x0:x1][near] * (r / th[near])[:, None])
+    feed = feed + 0.2 * np.roll(feed, bins // 2, axis=0)
+    k = np.exp(-0.5 * (np.arange(-24, 25) / 4.0) ** 2); k /= k.sum()
+    feed = np.stack([np.convolve(np.r_[feed[-24:, i], feed[:, i], feed[:24, i]], k, "valid") for i in range(3)], 1)
+    feed = np.clip(feed - 0.9 * feed.min(axis=0), 0, None) ** 1.3  # uneven: dim where nothing passes, bright where threads do
+    feed = feed / max(1e-6, np.percentile(feed.sum(1), 90)) * max(np.percentile(light.reshape(-1, 3).sum(1), 99.7), 0.3 * light.sum(-1).max()) / 2  # as bright as the brightest threads
+    s = w / 1680 if w > h else w / 1000
+    prof = np.exp(-((th - r - 2.2 * s) / (1.6 * s)) ** 2) + 0.35 * np.exp(-((th - r - 5 * s) / (4 * s)) ** 2)
+    ring = np.zeros_like(light)
+    ring[y0:y1, x0:x1] = prof[..., None] * feed[ang]
+    return out, ring
+
+
 def finish(c, light, labels=True):
     """The finished picture: dark ground, the canvas of marks (linear light), the black sun, bloom and grain, the key."""
     BASE, _, _, MAG, CYA = colours(c)
@@ -441,24 +611,30 @@ def finish(c, light, labels=True):
     yy, xx = np.mgrid[0:h, 0:w]
     img = np.ones((h, w, 3)) * BASE / 255
     img *= (1 - 0.55 * (((xx / w - 0.55) ** 2) * 1.6 + ((yy / h - 0.5) ** 2) * 1.2))[..., None]
-    if c["sun"]:
-        cx, cy, r = c["sun"]["x"] * w, c["sun"]["y"] * h, c["sun"]["r"] * h
+    sun = place_sun(c, light)
+    if sun:
+        c.setdefault("sun_px", {})[f"{w}x{h}"] = [round(v, 1) for v in sun]
+        cx, cy, r = sun
         rr = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / r
         img += (np.exp(-np.clip(rr - 1, 0, None) * 0.8) * np.clip((rr - 0.9) / 0.15, 0, 1))[..., None] \
             * np.array([26, 84, 60.0]) / 255 * 0.22
-    light = (1 - np.exp(-light * 24 / TAU)) ** 1.6  # the tone: a steady stream of marks looks like one full day
-    img = 1 - (1 - img) * (1 - light)
-    if c["sun"]:
-        void = np.clip((1.10 - rr) / 0.55, 0, 1) ** 1.6 * 0.92
+    tone = lambda l: (1 - np.exp(-l * 24 / TAU)) ** 1.6  # a steady stream of marks looks like one full day
+    light, ring = lens(c, light + falling(c, w, h, sun), sun)
+    img = 1 - (1 - img) * (1 - tone(light))
+    if sun:  # a soft dark halo hugging the disc (light that came too close and fell in), then the photon ring on it
+        void = np.clip((1.12 - rr) / 0.3, 0, 1) ** 1.4 * 0.85
         img = img * (1 - void[..., None]) + BASE / 255 * 0.3 * void[..., None]
-        rim = np.exp(-((rr - 1.04) / 0.035) ** 2)
-        img += rim[..., None] * np.where((xx < cx)[..., None], MAG, CYA) / 255 * 0.10
+        img = 1 - (1 - img) * (1 - tone(ring))
     im = _img8(img)
     a = np.asarray(im, float)
     s = w / 1680 if w > h else w / 1000
     for radius, k in ((18, 0.5), (4, 0.25)):
         b = np.asarray(im.filter(ImageFilter.GaussianBlur(radius * s)), float)
         a = 255 - (255 - a) * (255 - b * k) / 255
+    if sun:  # the sun is immune to the paint: a perfect round disc over every thread, edge feathered over 3 px;
+        # a green-black, not pure black, with the same film grain over it as the rest, so it sits in the picture
+        edge = np.clip((r - np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)) / (3.0 * s) + 0.5, 0, 1)[..., None]
+        a = a * (1 - edge) + BASE * 0.42 * edge
     a += np.random.default_rng(2).normal(0, c["dna"]["stroke"]["grain"], (h, w, 1))
     im = Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
     return label(c, im) if labels else im
@@ -532,7 +708,7 @@ def _arg(argv, name, default=None):
     return argv[argv.index(name) + 1] if name in argv else default
 
 
-def dna_page(genome, lineage):
+def dna_page(genome, lineage, c=None):
     """DNA.md: every gene alive now, every gift with its giver, and the newest changes, each linked to its cause."""
     gifts = [x for x in genome["genes"] if x.get("permanent")]
     awake = [x for x in genome["genes"] if x["kind"] in dna.FIELD_KINDS and not x.get("permanent") and x["on"]]
@@ -546,7 +722,23 @@ def dna_page(genome, lineage):
     stats = (f"Generation {genome['generation']} · {len(awake)} genes awake, {asleep} asleep · {len(gifts)} gifts "
              f"from {len({x['origin'].get('who') for x in gifts})} people · "
              f"{len(dna.dormant(genome))} milestone genes still dormant")
-    lines = ["# The art's DNA", "", intro, "", stats, "", "## Gifts (permanent)", ""]
+    lines = ["# The art's DNA", "", intro, "", stats, "", "## Reading the picture", "",
+             "- Every thread is one bot run, carried by the currents. Pink threads failed, bright white ones are "
+             "commits, the wide ribbons are the longest runs. Older days fade (half gone after 30 hours).",
+             "- The black sun shows after 2 or more quiet hours today; the longer the quiet, the bigger it is. It sits "
+             "right beside the brightest current on the canvas (the busiest stretch of runs), so its gravity always has "
+             "threads to bend. Nothing is painted over it.",
+             "- Its gravity bends the painting the way a black hole bends light: threads that pass close swing round it, "
+             "and the ones that skim it gather into a thin bright ring, brightest where they pass, in their own colours.",
+             "- Pink threads falling into the sun are a broken robot's newest failed run, pulled harder each hour it "
+             "stays broken, so the ring turns pink where they land. Fixed, it lets go.", ""]
+    if c is not None:
+        broken = c.get("broken") or []
+        lines += [("Right now, falling in: " + ", ".join(
+            f"[{b.get('workflow', 'a robot')} ({b['repo'].split('/')[-1]})](https://github.com/{b['repo']}/actions/runs/{b['id']}),"
+            f" {b['hours']:g} h" for b in broken)) if broken else "Right now nothing is broken, so nothing is falling in.",
+            "" if c.get("sun") else "(No sun right now: today hasn't had 2 quiet hours yet.)", ""]
+    lines += ["## Gifts (permanent)", ""]
     for x in reversed(gifts):
         o = x["origin"]
         lines.append(f"- {x['kind']} #{x['id']} from [@{o.get('who')}](https://github.com/{o.get('who')}): "
@@ -573,6 +765,9 @@ def main(argv):
     genome, lineage = grow(genome, lineage if genome else [], live, gifts, history, stars)
     now, today, before, commits = events(live)
     c = compose(now, today, before, commits, genome)
+    for b in c["broken"]:  # name the workflow, for DNA.md's links
+        names = live.get("names") or []
+        b["workflow"] = names[b["name"]] if isinstance(b["name"], int) and b["name"] < len(names) else str(b["name"])
     prev = (_read(_arg(argv, "--last", "")) or {}) if "--last" in argv else {}  # last repaint's art.json
     since = when(prev["canvas_at"]) if prev.get("canvas_at") else None
     c["canvas_at"] = live["at"]
@@ -604,7 +799,7 @@ def main(argv):
     (out / "art.json").write_text(json.dumps(c, indent=1) + "\n", encoding="utf-8")
     (out / "genome.json").write_text(json.dumps(genome, indent=1) + "\n", encoding="utf-8")
     (out / "lineage.json").write_text(json.dumps(lineage, separators=(",", ":")) + "\n", encoding="utf-8")
-    (out / "DNA.md").write_text(dna_page(genome, lineage), encoding="utf-8")
+    (out / "DNA.md").write_text(dna_page(genome, lineage, c), encoding="utf-8")
     print(f"{c['runs']} runs, {c['fails']} failed, {c['commits']} commits, sun {'yes' if c['sun'] else 'no'}, "
           f"generation {genome['generation']}")
     return 0

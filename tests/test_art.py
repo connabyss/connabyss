@@ -200,3 +200,21 @@ def test_the_caption_reads_even_over_solid_white_threads(monkeypatch):
         for col in (soft, pink):
             ratio = (_lum(col) + 0.05) / (behind + 0.05)
             assert ratio >= 4.5, f"{W}x{H}: caption colour {col} is only {ratio:.1f}:1 over white threads"
+
+
+def test_the_sun_is_immune_to_the_paint():
+    # CH 12-09: "it should always stay a perfectly round shape with nothing covering it". Worst case: a canvas that is
+    # solid white light, and the biggest, lowest sun compose() can make. The disc must be one flat dark colour, whole,
+    # above the caption band (and below the top 22% the Machine Room crops off on desktop).
+    now, today, before, commits = A.events(live([run(10, run_id=1, state="f")]))
+    c = A.compose(now, today, before, commits)
+    for y, r in ((0.68, 0.20), (0.32, 0.20), (0.5, 0.09)):
+        c["sun"] = {"x": 0.5, "y": y, "r": r}
+        for W, H in ((1680, 760), (1000, 1150)):
+            cx, cy, rad = A.sun_at(c, W, H)
+            assert cy + rad * 1.1 <= A.band_top(W, H), f"{W}x{H}: the sun dips into the caption band"
+            assert cy - rad * 1.1 >= (0.22 * H if W > H else 0), f"{W}x{H}: the sun is cut off at the top"
+            im = np.asarray(A.finish(c, np.full((H, W, 3), 50.0)).convert("RGB"), float)
+            yy, xx = np.mgrid[0:H, 0:W]
+            disc = im[(xx - cx) ** 2 + (yy - cy) ** 2 < (rad - 2) ** 2]
+            assert disc.std(axis=0).max() < 0.6 and disc.max() < 40, f"{W}x{H}: something shows inside the sun"

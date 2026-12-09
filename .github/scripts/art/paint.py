@@ -16,7 +16,8 @@ only the newest runs on top, and the threads flow the way a genome of painting r
                     currents, by repo), credited in DNA.md
   milestones        sleeping genes that wake once, for good, at big moments (MILESTONES)
   composition       which repos were busy turns the currents, failures make them rougher, the busiest hour moves
-                    the black sun, a long quiet stretch makes it bigger (and with no quiet stretch there is no sun)
+                    the black sun, a long quiet stretch makes it bigger (and with no quiet stretch there is no sun);
+                    the paint never touches the sun: it stays a whole, clean black circle, above the caption
 
 Usage: paint.py live.json out_dir [--genome genome.json --lineage lineage.json --last art.json --canvas-dir DIR]
                 [--gifts gifts.json] [--stars stars.json]
@@ -193,6 +194,25 @@ def widest_ribbon(heroes):
     return next((j for j, e in enumerate(heroes) if not e["fail"]), None)
 
 
+def band_top(w, h):
+    """Where the caption's dark band starts to show (its blur included): the sun stays above this line."""
+    phone = w < h
+    sc = w / 1000 if phone else w / 1680
+    rows, line = (3, int(44 * sc)) if phone else (1, int(40 * sc))
+    return h - rows * line - int(40 * sc) - int(46 * sc) - int(26 * sc)
+
+
+def sun_at(c, w, h):
+    """The sun in pixels, moved up or down only as far as it takes to show whole: never under the caption, and on
+    the desktop picture never in the top 22% (the Machine Room crops that much off on a 1440 x 900 laptop)."""
+    s = c["sun"]
+    if s is None:
+        return None
+    r = s["r"] * h
+    lo, hi = (0.22 * h if w > h else 0.03 * h) + r * 1.12, band_top(w, h) - r * 1.12
+    return s["x"] * w, min(max(s["y"] * h, lo), max(lo, hi)), r
+
+
 class Field:
     """The currents: the genome's flow (dna.velocity) turned by the day's activity, parting around the sun."""
 
@@ -205,8 +225,7 @@ class Field:
         self.p, self.w, self.h = p, w, h
         tilt = p["frame"]["tilt"]
         self.ux, self.uy = math.cos(tilt), math.sin(tilt)
-        s = c["sun"]
-        self.sun = None if s is None else (s["x"] * w, s["y"] * h, s["r"] * h)
+        self.sun = sun_at(c, w, h)
         # the flow is smooth, so it's worked out once on a coarse grid and looked up while tracing: the cost no
         # longer grows with the number of genes
         self.step = 4
@@ -441,14 +460,15 @@ def finish(c, light, labels=True):
     yy, xx = np.mgrid[0:h, 0:w]
     img = np.ones((h, w, 3)) * BASE / 255
     img *= (1 - 0.55 * (((xx / w - 0.55) ** 2) * 1.6 + ((yy / h - 0.5) ** 2) * 1.2))[..., None]
-    if c["sun"]:
-        cx, cy, r = c["sun"]["x"] * w, c["sun"]["y"] * h, c["sun"]["r"] * h
+    sun = sun_at(c, w, h)
+    if sun:
+        cx, cy, r = sun
         rr = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / r
         img += (np.exp(-np.clip(rr - 1, 0, None) * 0.8) * np.clip((rr - 0.9) / 0.15, 0, 1))[..., None] \
             * np.array([26, 84, 60.0]) / 255 * 0.22
     light = (1 - np.exp(-light * 24 / TAU)) ** 1.6  # the tone: a steady stream of marks looks like one full day
     img = 1 - (1 - img) * (1 - light)
-    if c["sun"]:
+    if sun:
         void = np.clip((1.10 - rr) / 0.55, 0, 1) ** 1.6 * 0.92
         img = img * (1 - void[..., None]) + BASE / 255 * 0.3 * void[..., None]
         rim = np.exp(-((rr - 1.04) / 0.035) ** 2)
@@ -460,6 +480,9 @@ def finish(c, light, labels=True):
         b = np.asarray(im.filter(ImageFilter.GaussianBlur(radius * s)), float)
         a = 255 - (255 - a) * (255 - b * k) / 255
     a += np.random.default_rng(2).normal(0, c["dna"]["stroke"]["grain"], (h, w, 1))
+    if sun:  # the sun is immune to the paint: a perfect black disc on top of everything, edge smoothed over 1.5 px
+        edge = np.clip((r - np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)) / 1.5 + 0.5, 0, 1)[..., None]
+        a = a * (1 - edge) + BASE * 0.3 * edge
     im = Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
     return label(c, im) if labels else im
 

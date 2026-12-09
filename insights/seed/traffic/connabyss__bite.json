@@ -1,0 +1,207 @@
+{
+ "views": {
+  "2026-11-24": {
+   "count": 55,
+   "uniques": 35
+  },
+  "2026-11-25": {
+   "count": 5,
+   "uniques": 2
+  },
+  "2026-11-26": {
+   "count": 4,
+   "uniques": 4
+  },
+  "2026-11-27": {
+   "count": 19,
+   "uniques": 4
+  },
+  "2026-11-28": {
+   "count": 2,
+   "uniques": 2
+  },
+  "2026-11-29": {
+   "count": 65,
+   "uniques": 4
+  },
+  "2026-11-30": {
+   "count": 33,
+   "uniques": 3
+  },
+  "2026-12-01": {
+   "count": 28,
+   "uniques": 7
+  },
+  "2026-12-02": {
+   "count": 57,
+   "uniques": 7
+  },
+  "2026-12-03": {
+   "count": 69,
+   "uniques": 29
+  },
+  "2026-12-04": {
+   "count": 12,
+   "uniques": 2
+  },
+  "2026-12-05": {
+   "count": 2,
+   "uniques": 2
+  },
+  "2026-12-06": {
+   "count": 33,
+   "uniques": 2
+  },
+  "2026-12-07": {
+   "count": 21,
+   "uniques": 4
+  }
+ },
+ "clones": {
+  "2026-11-24": {
+   "count": 178,
+   "uniques": 35
+  },
+  "2026-11-25": {
+   "count": 39,
+   "uniques": 15
+  },
+  "2026-11-26": {
+   "count": 26,
+   "uniques": 15
+  },
+  "2026-11-27": {
+   "count": 278,
+   "uniques": 37
+  },
+  "2026-11-28": {
+   "count": 52,
+   "uniques": 12
+  },
+  "2026-11-29": {
+   "count": 761,
+   "uniques": 70
+  },
+  "2026-11-30": {
+   "count": 641,
+   "uniques": 55
+  },
+  "2026-12-01": {
+   "count": 705,
+   "uniques": 109
+  },
+  "2026-12-02": {
+   "count": 771,
+   "uniques": 53
+  },
+  "2026-12-03": {
+   "count": 1406,
+   "uniques": 177
+  },
+  "2026-12-04": {
+   "count": 760,
+   "uniques": 80
+  },
+  "2026-12-05": {
+   "count": 322,
+   "uniques": 72
+  },
+  "2026-12-06": {
+   "count": 1353,
+   "uniques": 91
+  },
+  "2026-12-07": {
+   "count": 690,
+   "uniques": 87
+  }
+ },
+ "referrers": {
+  "2026-12-09": [
+   {
+    "from": "github.com",
+    "count": 136,
+    "uniques": 5
+   },
+   {
+    "from": "ai-testing-platform.anker-launch.com",
+    "count": 3,
+    "uniques": 2
+   },
+   {
+    "from": "deepwiki.com",
+    "count": 1,
+    "uniques": 1
+   }
+  ]
+ },
+ "paths": {
+  "2026-12-09": [
+   {
+    "path": "/connabyss/bite",
+    "title": "Overview",
+    "count": 64,
+    "uniques": 11
+   },
+   {
+    "path": "/connabyss/bite/pulls",
+    "title": "/pulls",
+    "count": 16,
+    "uniques": 3
+   },
+   {
+    "path": "/connabyss/bite/pull/328",
+    "title": "/pull/328",
+    "count": 16,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/bite/pull/301",
+    "title": "/pull/301",
+    "count": 16,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/bite/issues",
+    "title": "/issues",
+    "count": 15,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/bite/pull/288",
+    "title": "/pull/288",
+    "count": 13,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/bite/commits",
+    "title": "/commits",
+    "count": 10,
+    "uniques": 10
+   },
+   {
+    "path": "/connabyss/bite/pull/281",
+    "title": "/pull/281",
+    "count": 10,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/bite/pull/302",
+    "title": "/pull/302",
+    "count": 9,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/bite/pull/282",
+    "title": "/pull/282",
+    "count": 9,
+    "uniques": 1
+   }
+  ]
+ },
+ "uniques14": {
+  "2026-12-09": {
+   "views": 79,
+   "clones": 645
+  }
+ }
+}

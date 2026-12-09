@@ -1,0 +1,26 @@
+{
+ "note": "What the daily Insights run reads (.github/scripts/insights.py). repos: whose traffic is saved (GitHub counts visits to the repo pages on github.com; GitHub Pages websites have no visitor numbers, so site pages aren't front doors here). front_doors: what a stranger sees first on the repo page or in a listing; a merged pull request that changes one gets a did-it-move-anything verdict 14 days later. asks: repos whose welcome bot asks first-timers what brought them, so their answers are collected.",
+ "repos": [
+  "connabyss/past-forever",
+  "connabyss/bite",
+  "connabyss/trawl",
+  "connabyss/connabyss",
+  "connabyss/connabyss.github.io"
+ ],
+ "front_doors": [
+  "README.md",
+  "action.yml",
+  "server.json",
+  "glama.json",
+  ".claude-plugin/*",
+  "plugin/.claude-plugin/*",
+  ".github/ISSUE_TEMPLATE/*",
+  "CONTRIBUTING.md"
+ ],
+ "asks": [
+  "connabyss/past-forever",
+  "connabyss/bite",
+  "connabyss/trawl"
+ ],
+ "look_back_days": 14
+}

@@ -3,7 +3,9 @@ name: Missed-run watchdog
 # checks each scheduled workflow in the repos in watchdog/watch.json (plus Past Forever's
 # demo recorder after a release), restarts any that missed their last run, and logs each
 # restart to watchdog/log.jsonl. Other repos need a WATCHDOG_TOKEN secret to be restarted;
-# without it they're only reported. No AI, no API key.
+# without it they're only reported. What it can't fix (a failed run, a restart that didn't
+# work, an expired token) goes in one issue here that closes itself when all is well.
+# No AI, no API key.
 
 on:
   schedule:
@@ -20,6 +22,7 @@ on:
 permissions:
   actions: write  # to restart this repo's own workflows
   contents: write  # to commit the log
+  issues: write  # the one "Watchdog: something needs a look" issue
 
 concurrency:
   group: watchdog

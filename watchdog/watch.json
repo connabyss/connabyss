@@ -1,5 +1,5 @@
 {
- "note": "Repos the missed-run watchdog checks every hour. Every workflow with a schedule: cron in these repos is watched on its own, so a new machine is covered the day it lands. after_release: workflows that must run after each release. grace_minutes: how long to wait before calling a run missed (default 180, since GitHub often runs late); fan radar gets 45 because the Monday digest reads it 3.5 hours later.",
+ "note": "Repos the missed-run watchdog checks every hour. Every workflow with a schedule: cron in these repos is watched on its own, so a new machine is covered the day it lands. after_release: workflows that must run after each release. grace_minutes: how long to wait before calling a run missed (default 180, since GitHub often runs late); fan radar gets 45 because the Monday digest reads it 3.5 hours later. ignore: workflows the watchdog leaves alone, with the reason.",
  "self": "connabyss/connabyss",
  "repos": [
   "connabyss/connabyss",
@@ -12,6 +12,12 @@
   "connabyss/connabyss/.github/workflows/fan-radar.yml": 45
  },
  "after_release": [
-  {"repo": "connabyss/past-forever", "workflow": ".github/workflows/demos.yml"}
- ]
+  {
+   "repo": "connabyss/past-forever",
+   "workflow": ".github/workflows/demos.yml"
+  }
+ ],
+ "ignore": {
+  "connabyss/bite/.github/workflows/bot.yml": "hourly welcome bot that GitHub runs about twice a day; a by-hand start defaults to a dry run, so restarting it does nothing. A missed hour only delays a welcome issue."
+ }
 }

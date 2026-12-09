@@ -108,12 +108,77 @@ def test_frequent_old_and_unscheduled_workflows_are_left_alone():
     files = {("me/a", ".github/workflows/hourly.yml"): HOURLY,
              ("me/a", ".github/workflows/ci.yml"): "on: [push]\n",
              ("me/b", ".github/workflows/wed.yml"): 'on:\n  schedule:\n    - cron: "17 6 * * 3"\n'}
-    gh = FakeGitHub(files, {})
+    recent = {"event": "schedule", "status": "completed", "conclusion": "success", "created_at": iso(NOW - timedelta(hours=1))}
+    gh = FakeGitHub(files, {("me/a", ".github/workflows/hourly.yml"): [recent]})
     rows, actions = w.check(gh, WATCH, NOW)
     states = {r["path"]: r["state"] for r in rows}
-    assert states == {".github/workflows/hourly.yml": "skipped (runs often; its next run is the fix)",
+    assert states == {".github/workflows/hourly.yml": "ok (runs often)",
                       ".github/workflows/wed.yml": "slot too old to chase"}
     assert actions == []
+
+
+def test_frequent_workflow_silent_for_hours_is_restarted():
+    # 12-08: the Machine Room repaint (every 30 min) went 7 hours with no run and the watchdog skipped it
+    path = ".github/workflows/hourly.yml"
+    old = {"event": "schedule", "status": "completed", "conclusion": "success", "created_at": iso(NOW - timedelta(hours=7))}
+    gh = FakeGitHub({("me/a", path): HOURLY}, {("me/a", path): [old]}, write={"me/a": "t"})
+    rows, actions = w.check(gh, WATCH, NOW)
+    assert rows[0]["state"] == "silent"
+    log = w.act(gh, actions, NOW)
+    assert gh.started == [("me/a", path)] and log[0]["result"] == "restarted"
+
+
+def test_failed_last_run_is_flagged_for_a_person():
+    path = ".github/workflows/daily.yml"
+    bad = {"event": "schedule", "status": "completed", "conclusion": "failure",
+           "created_at": "2026-12-07T10:42:00Z", "html_url": "https://github.com/me/a/actions/runs/1"}
+    gh = FakeGitHub({("me/a", path): DAILY}, {("me/a", path): [bad]})
+    rows, actions = w.check(gh, WATCH, NOW)
+    assert rows[0]["state"] == "ok" and rows[0]["failed"]["url"].endswith("/runs/1") and actions == []
+    found = w.problems(rows, [], [])
+    assert len(found) == 1 and "last run failed" in found[0] and "/runs/1" in found[0]
+    assert "FAILED" in w.summary(rows, [])
+    # an older failure followed by a good run is fine
+    good = dict(bad, conclusion="success", created_at="2026-12-07T12:00:00Z")
+    gh = FakeGitHub({("me/a", path): DAILY}, {("me/a", path): [good, bad]})
+    assert "failed" not in w.check(gh, WATCH, NOW)[0][0]
+
+
+def test_problems_list_what_a_restart_cant_fix():
+    log = [{"repo": "me/b", "workflow": "x", "why": "missed", "result": "can't restart: needs WATCHDOG_TOKEN"},
+           {"repo": "me/a", "workflow": "y", "why": "missed", "result": "restarted"}]
+    found = w.problems([], log, ["WATCHDOG_TOKEN: reaches me/b", "WATCHDOG_TOKEN: can't reach me/c (401)"])
+    assert len(found) == 2 and "needs WATCHDOG_TOKEN" in found[0] and "expired" in found[1]
+
+
+class IssueGitHub:
+    def __init__(self, issues):
+        self.issues, self.read, self.calls = issues, "t", []
+
+    def get(self, path):
+        return self.issues
+
+    def fetch(self, url, token=None, data=None, method=None):
+        self.calls.append((method or "POST", url.split("/repos/")[1], data))
+        return {}
+
+
+def test_one_issue_opened_edited_only_on_change_and_closed_when_clear():
+    gh = IssueGitHub([])
+    assert w.sync_issue(gh, "me/a", ["- broke"], NOW) == "opened"
+    assert gh.calls[0][1] == "me/a/issues" and w.ISSUE_MARK in gh.calls[0][2]["body"]
+    body = gh.calls[0][2]["body"]
+    gh = IssueGitHub([{"number": 5, "body": body.replace("Tue", "Wed")}])
+    assert w.sync_issue(gh, "me/a", ["- broke"], NOW + timedelta(hours=1)) == "unchanged" and gh.calls == []
+    assert w.sync_issue(gh, "me/a", ["- broke", "- also"], NOW) == "updated"
+    assert gh.calls[-1][:2] == ("PATCH", "me/a/issues/5")
+    gh = IssueGitHub([{"number": 5, "body": body}])
+    assert w.sync_issue(gh, "me/a", [], NOW) == "closed"
+    assert gh.calls[-1] == ("PATCH", "me/a/issues/5", {"state": "closed"})
+    assert w.sync_issue(IssueGitHub([]), "me/a", [], NOW) == "none"
+    # someone else's issue with the same title is never touched
+    gh = IssueGitHub([{"number": 9, "body": "a person's issue"}])
+    assert w.sync_issue(gh, "me/a", [], NOW) == "none" and gh.calls == []
 
 
 def test_other_repo_without_token_is_only_reported():
@@ -245,3 +310,10 @@ def test_enable_is_a_put_to_the_enable_endpoint():
         return {}
     w.GitHub("r", {"me/b": "tok"}, fetch=fetch).enable("me/b", 7)
     assert calls == [(w.API + "/repos/me/b/actions/workflows/7/enable", "tok", "PUT")]
+
+
+def test_workflows_in_the_ignore_list_are_left_alone():
+    path = ".github/workflows/hourly.yml"
+    gh = FakeGitHub({("me/a", path): HOURLY}, {})
+    watch = dict(WATCH, ignore={"me/a/" + path: "restart is only a dry run"})
+    assert w.check(gh, watch, NOW) == ([], [])

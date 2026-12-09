@@ -41,3 +41,4 @@
 {"at": "2026-12-09T18:27Z", "repo": "connabyss/past-forever", "workflow": "stale-claims", "why": "missed the Wed 15:23 UTC run", "result": "restarted"}
 {"at": "2026-12-09T18:27Z", "repo": "connabyss/bite", "workflow": "stale-claims", "why": "missed the Wed 15:23 UTC run", "result": "restarted"}
 {"at": "2026-12-09T18:27Z", "repo": "connabyss/trawl", "workflow": "stale-claims", "why": "missed the Wed 15:23 UTC run", "result": "restarted"}
+{"at": "2026-12-09T21:41Z", "repo": "connabyss/connabyss", "workflow": "Refresh profile", "why": "missed the Wed 09:17 UTC run", "result": "restarted"}

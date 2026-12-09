@@ -66,7 +66,9 @@ jobs:
           WATCHDOG_TOKEN: ${{ secrets.WATCHDOG_TOKEN }}
         run: python .github/scripts/insights.py "$RUNNER_TEMP/data"
       - name: Save to the insights branch
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        # also after a failed gather: whatever was read (or the seed, on the first run) still gets saved, and the
+        # run stays red so the watchdog flags it
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         run: |
           cd "$RUNNER_TEMP/data"
           git add -A

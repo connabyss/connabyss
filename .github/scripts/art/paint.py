@@ -589,9 +589,11 @@ def lens(c, light, sun):
     feed = np.clip(feed - 0.9 * feed.min(axis=0), 0, None) ** 1.3  # uneven: dim where nothing passes, bright where threads do
     feed = feed / max(1e-6, np.percentile(feed.sum(1), 90)) * max(np.percentile(light.reshape(-1, 3).sum(1), 99.7), 0.3 * light.sum(-1).max()) / 2  # as bright as the brightest threads
     s = w / 1680 if w > h else w / 1000
-    prof = np.exp(-((th - r - 2.2 * s) / (1.6 * s)) ** 2) + 0.35 * np.exp(-((th - r - 5 * s) / (4 * s)) ** 2)
+    # the same red/blue fringe the threads have: red sits a hair outside, blue a hair inside
+    prof = np.stack([np.exp(-((th - r - (2.2 + o) * s) / (1.6 * s)) ** 2) + 0.35 * np.exp(-((th - r - 5 * s) / (4 * s)) ** 2)
+                     for o in (1.4, 0.0, -1.4)], -1)
     ring = np.zeros_like(light)
-    ring[y0:y1, x0:x1] = prof[..., None] * feed[ang]
+    ring[y0:y1, x0:x1] = prof * feed[ang]
     return out, ring
 
 
@@ -625,7 +627,7 @@ def finish(c, light, labels=True):
     if sun:  # the sun is immune to the paint: a perfect round disc over every thread, edge feathered over 3 px;
         # a green-black, not pure black, with the same film grain over it as the rest, so it sits in the picture
         edge = np.clip((r - np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)) / (3.0 * s) + 0.5, 0, 1)[..., None]
-        a = a * (1 - edge) + BASE * 0.42 * edge
+        a = a * (1 - edge) + BASE * 0.6 * edge  # light enough that the grain over it never clips to flat black
     a += np.random.default_rng(2).normal(0, c["dna"]["stroke"]["grain"], (h, w, 1))
     im = Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
     return label(c, im) if labels else im

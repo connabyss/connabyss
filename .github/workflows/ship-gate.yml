@@ -8,6 +8,8 @@ on:
   pull_request:
     paths:
       - "README.md"
+      - "**.html"
+      - "**.css"
       - ".github/ship-gate.json"
       - ".github/ship-gate/**"
       - ".github/workflows/ship-gate.yml"

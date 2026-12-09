@@ -1,0 +1,202 @@
+{
+ "views": {
+  "2026-11-24": {
+   "count": 5,
+   "uniques": 2
+  },
+  "2026-11-25": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-26": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-27": {
+   "count": 2,
+   "uniques": 1
+  },
+  "2026-11-28": {
+   "count": 1,
+   "uniques": 1
+  },
+  "2026-11-29": {
+   "count": 1,
+   "uniques": 1
+  },
+  "2026-11-30": {
+   "count": 1,
+   "uniques": 1
+  },
+  "2026-12-01": {
+   "count": 3,
+   "uniques": 1
+  },
+  "2026-12-02": {
+   "count": 36,
+   "uniques": 2
+  },
+  "2026-12-03": {
+   "count": 1,
+   "uniques": 1
+  },
+  "2026-12-04": {
+   "count": 5,
+   "uniques": 2
+  },
+  "2026-12-05": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-06": {
+   "count": 2,
+   "uniques": 1
+  },
+  "2026-12-07": {
+   "count": 0,
+   "uniques": 0
+  }
+ },
+ "clones": {
+  "2026-11-24": {
+   "count": 10,
+   "uniques": 5
+  },
+  "2026-11-25": {
+   "count": 17,
+   "uniques": 10
+  },
+  "2026-11-26": {
+   "count": 4,
+   "uniques": 3
+  },
+  "2026-11-27": {
+   "count": 28,
+   "uniques": 14
+  },
+  "2026-11-28": {
+   "count": 4,
+   "uniques": 3
+  },
+  "2026-11-29": {
+   "count": 8,
+   "uniques": 6
+  },
+  "2026-11-30": {
+   "count": 34,
+   "uniques": 15
+  },
+  "2026-12-01": {
+   "count": 46,
+   "uniques": 21
+  },
+  "2026-12-02": {
+   "count": 66,
+   "uniques": 23
+  },
+  "2026-12-03": {
+   "count": 111,
+   "uniques": 47
+  },
+  "2026-12-04": {
+   "count": 83,
+   "uniques": 33
+  },
+  "2026-12-05": {
+   "count": 99,
+   "uniques": 44
+  },
+  "2026-12-06": {
+   "count": 131,
+   "uniques": 51
+  },
+  "2026-12-07": {
+   "count": 103,
+   "uniques": 36
+  }
+ },
+ "referrers": {
+  "2026-12-09": [
+   {
+    "from": "github.com",
+    "count": 10,
+    "uniques": 1
+   },
+   {
+    "from": "Google",
+    "count": 2,
+    "uniques": 1
+   }
+  ]
+ },
+ "paths": {
+  "2026-12-09": [
+   {
+    "path": "/connabyss/connabyss/issues/36",
+    "title": "/issues/36",
+    "count": 8,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss",
+    "title": "Overview",
+    "count": 7,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/connabyss/blob/main/CONTRIBUTIONS.md",
+    "title": "/blob/main/CONTRIBUTIONS.md",
+    "count": 5,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/pull/34",
+    "title": "/pull/34",
+    "count": 5,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/issues",
+    "title": "/issues",
+    "count": 4,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/actions/runs/46823664054",
+    "title": "/actions/runs/46823664054",
+    "count": 3,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/pulls",
+    "title": "/pulls",
+    "count": 3,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/pull/37",
+    "title": "/pull/37",
+    "count": 2,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/connabyss/actions",
+    "title": "/actions",
+    "count": 2,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/branches/all",
+    "title": "/branches/all",
+    "count": 2,
+    "uniques": 1
+   }
+  ]
+ },
+ "uniques14": {
+  "2026-12-09": {
+   "views": 5,
+   "clones": 253
+  }
+ }
+}

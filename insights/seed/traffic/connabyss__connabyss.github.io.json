@@ -1,0 +1,161 @@
+{
+ "views": {
+  "2026-11-24": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-25": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-26": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-27": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-28": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-29": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-30": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-01": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-02": {
+   "count": 5,
+   "uniques": 1
+  },
+  "2026-12-03": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-04": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-05": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-06": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-07": {
+   "count": 0,
+   "uniques": 0
+  }
+ },
+ "clones": {
+  "2026-11-24": {
+   "count": 5,
+   "uniques": 2
+  },
+  "2026-11-25": {
+   "count": 2,
+   "uniques": 1
+  },
+  "2026-11-26": {
+   "count": 3,
+   "uniques": 2
+  },
+  "2026-11-27": {
+   "count": 4,
+   "uniques": 2
+  },
+  "2026-11-28": {
+   "count": 2,
+   "uniques": 1
+  },
+  "2026-11-29": {
+   "count": 13,
+   "uniques": 7
+  },
+  "2026-11-30": {
+   "count": 2,
+   "uniques": 1
+  },
+  "2026-12-01": {
+   "count": 1,
+   "uniques": 1
+  },
+  "2026-12-02": {
+   "count": 39,
+   "uniques": 17
+  },
+  "2026-12-03": {
+   "count": 46,
+   "uniques": 24
+  },
+  "2026-12-04": {
+   "count": 32,
+   "uniques": 17
+  },
+  "2026-12-05": {
+   "count": 9,
+   "uniques": 6
+  },
+  "2026-12-06": {
+   "count": 43,
+   "uniques": 16
+  },
+  "2026-12-07": {
+   "count": 12,
+   "uniques": 4
+  }
+ },
+ "referrers": {
+  "2026-12-09": [
+   {
+    "from": "github.com",
+    "count": 1,
+    "uniques": 1
+   }
+  ]
+ },
+ "paths": {
+  "2026-12-09": [
+   {
+    "path": "/connabyss/connabyss.github.io",
+    "title": "Overview",
+    "count": 2,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss.github.io/pull/5",
+    "title": "/pull/5",
+    "count": 1,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss.github.io/pull/6",
+    "title": "/pull/6",
+    "count": 1,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss.github.io/pull/7",
+    "title": "/pull/7",
+    "count": 1,
+    "uniques": 1
+   }
+  ]
+ },
+ "uniques14": {
+  "2026-12-09": {
+   "views": 1,
+   "clones": 80
+  }
+ }
+}

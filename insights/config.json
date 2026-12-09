@@ -1,5 +1,5 @@
 {
- "note": "What the daily Insights run reads (.github/scripts/insights.py). repos: whose traffic is saved. front_doors: the pages and listings a stranger sees first (kept narrow, so a verdict means something); a merged pull request that changes one gets a did-it-move-anything verdict 14 days later. asks: repos whose welcome bot asks first-timers what brought them, so their answers are collected.",
+ "note": "What the daily Insights run reads (.github/scripts/insights.py). repos: whose traffic is saved (GitHub counts visits to the repo pages on github.com; GitHub Pages websites have no visitor numbers, so site pages aren't front doors here). front_doors: what a stranger sees first on the repo page or in a listing; a merged pull request that changes one gets a did-it-move-anything verdict 14 days later. asks: repos whose welcome bot asks first-timers what brought them, so their answers are collected.",
  "repos": [
   "connabyss/past-forever",
   "connabyss/bite",
@@ -9,17 +9,13 @@
  ],
  "front_doors": [
   "README.md",
-  "index.html",
-  "docs/index.html",
-  "room/index.html",
-  "repairs/index.html",
-  "llms.txt",
   "action.yml",
   "server.json",
   "glama.json",
   ".claude-plugin/*",
   "plugin/.claude-plugin/*",
-  ".github/ISSUE_TEMPLATE/*"
+  ".github/ISSUE_TEMPLATE/*",
+  "CONTRIBUTING.md"
  ],
  "asks": [
   "connabyss/past-forever",

@@ -49,6 +49,7 @@ jobs:
           else
             git init -q "$RUNNER_TEMP/data" && git -C "$RUNNER_TEMP/data" checkout -q --orphan insights
             git -C "$RUNNER_TEMP/data" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+            cp -r insights/seed/. "$RUNNER_TEMP/data/"  # first run: start from the 14 days saved by hand on 2026-12-09
           fi
       - name: Dry run on pull requests (saves nothing)
         if: github.event_name == 'pull_request'

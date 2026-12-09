@@ -218,3 +218,41 @@ def test_the_sun_is_immune_to_the_paint():
             yy, xx = np.mgrid[0:H, 0:W]
             disc = im[(xx - cx) ** 2 + (yy - cy) ** 2 < (rad - 2) ** 2]
             assert disc.std(axis=0).max() < 0.6 and disc.max() < 40, f"{W}x{H}: something shows inside the sun"
+
+
+def test_a_robot_is_broken_until_its_newest_run_passes():
+    # the ring's status: broken = a workflow whose newest finished run failed; hours count from its first failure
+    fixed = [run(9, run_id=1, state="f"), run(10, run_id=2, state="p")]
+    assert A.compose(*A.events(live(fixed)))["broken"] == []
+    broken = [run(9, run_id=1, state="p"), run(10, run_id=2, state="f"), run(11, run_id=3, state="f")]
+    b = A.compose(*A.events(live(broken)))["broken"]
+    assert len(b) == 1 and b[0]["id"] == 3 and abs(b[0]["hours"] - 14) < 0.1  # broken since run 2, 14 h before now
+    stopped = [run(10, run_id=2, state="c")]  # a check stopping a pull request isn't a broken robot
+    assert A.compose(*A.events(live(stopped)))["broken"] == []
+
+
+def test_the_ring_round_the_sun_is_white_when_all_is_well_and_pink_when_a_robot_is_broken():
+    now, today, before, commits = A.events(live([run(10, run_id=1)]))
+    c = A.compose(now, today, before, commits)
+    c["sun"] = {"x": 0.5, "y": 0.5, "r": 0.12}
+    W, H = 1680, 760
+    cx, cy, r = A.sun_at(c, W, H)
+    s = W / 1680
+    at = (int(round(cy)), int(round(cx + r + 1.6 * s)))
+    for broken, want in (([], "white"), ([{"repo": "connabyss/bite", "name": 0, "id": 9, "hour": 3.0, "hours": 2.0}], "pink")):
+        c["broken"] = broken
+        px = np.asarray(A.finish(c, np.zeros((H, W, 3)), labels=False).convert("RGB"), float)[at]
+        pink = px[0] > px[1] + 40
+        assert (want == "pink") == pink and px.max() > 150, f"ring should be {want}, got {px}"
+
+
+def test_a_broken_robots_threads_fall_toward_the_sun():
+    now, today, before, commits = A.events(live([run(10, run_id=1)]))
+    c = A.compose(now, today, before, commits)
+    c["sun"] = {"x": 0.3, "y": 0.4, "r": 0.1}
+    W, H = 420, 190
+    calm, falls = A.Field(c, W, H, 1), A.Field(c, W, H, 1, fall=3.0)
+    cx, cy, r = A.sun_at(c, W, H)
+    x, y = np.array([cx + 4 * r]), np.array([cy + 2 * r])
+    toward = lambda f: -(f.exact(x, y)[0] * (x - cx) + f.exact(x, y)[1] * (y - cy))[0]  # speed toward the sun
+    assert toward(falls) > toward(calm) + 1

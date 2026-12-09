@@ -126,7 +126,27 @@ def compose(now, today, before, commits, genome=None):
                                                                   "weekday": now.weekday()})),
         "threads": max(4000, threads), "generation": (genome or {}).get("generation", 0),
         "dormant": len([m for m in (genome or {}).get("milestones", []) if not m.get("woke")]),
+        "broken": still_broken(today, before, now),
     }
+
+
+def still_broken(today, before, now):
+    """Robots broken right now: each workflow whose newest finished run failed, with how long it has been broken
+    (hours since the first failure of its losing streak) and the newest failed run. Lights the sun's ring pink and
+    pulls that run's threads toward the sun."""
+    runs = {}
+    for e in sorted((e for e in before + today if e["done"]), key=lambda e: e["start"]):
+        runs.setdefault((e["repo"], e["name"]), []).append(e)
+    out = []
+    for (repo, name), rs in sorted(runs.items(), key=lambda kv: (kv[0][0], str(kv[0][1]))):
+        if not rs[-1]["fail"]:
+            continue
+        k = len(rs) - 1
+        while k > 0 and rs[k - 1]["fail"]:
+            k -= 1
+        out.append({"repo": repo, "name": name, "id": rs[-1]["id"], "hour": round(rs[-1]["hour"], 3),
+                    "hours": round((now - rs[k]["start"]).total_seconds() / 3600, 2)})
+    return out
 
 
 def _jsonable(p):
@@ -213,10 +233,14 @@ def sun_at(c, w, h):
     return s["x"] * w, min(max(s["y"] * h, lo), max(lo, hi)), r
 
 
+PULL = 1.25   # the currents curve round the sun at 1.25 radii and fade into its dark halo before the disc
+SWIRL = 0.8   # its gravity: how hard the currents wind round it (under 2, so they still pass it, not orbit forever)
+
+
 class Field:
     """The currents: the genome's flow (dna.velocity) turned by the day's activity, parting around the sun."""
 
-    def __init__(self, c, w, h, salt, scale_k=1.0, turb_k=1.0):
+    def __init__(self, c, w, h, salt, scale_k=1.0, turb_k=1.0, fall=0.0):
         p = copy.deepcopy(c["dna"])
         p["frame"]["tilt"] = p["frame"]["tilt"] + c["tilt"]
         p["frame"]["scale"] = p["frame"]["scale"] * c["scale"] * scale_k
@@ -225,7 +249,7 @@ class Field:
         self.p, self.w, self.h = p, w, h
         tilt = p["frame"]["tilt"]
         self.ux, self.uy = math.cos(tilt), math.sin(tilt)
-        self.sun = sun_at(c, w, h)
+        self.sun, self.fall = sun_at(c, w, h), fall
         # the flow is smooth, so it's worked out once on a coarse grid and looked up while tracing: the cost no
         # longer grows with the number of genes
         self.step = 4
@@ -245,7 +269,7 @@ class Field:
         inside = np.zeros(x.shape, bool)
         if self.sun:
             cx, cy, r = self.sun
-            inside = (x - cx) ** 2 + (y - cy) ** 2 < r * r * 1.02
+            inside = (x - cx) ** 2 + (y - cy) ** 2 < (r * PULL) ** 2
         return look(self.gx), look(self.gy), inside
 
     def exact(self, x, y):
@@ -253,6 +277,7 @@ class Field:
         inside = np.zeros(x.shape, bool)
         if self.sun:  # calm near the sun, then potential flow around a cylinder: the currents part around it
             cx, cy, r = self.sun
+            r = r * PULL  # the currents bend around a ring a little wider than the disc, so none run into its edge
             calm = np.clip((np.sqrt((x - cx) ** 2 + (y - cy) ** 2) / r - 1.0) / 1.6, 0, 1) ** 1.5
             vx = self.ux + (vx - self.ux) * calm
             vy = self.uy + (vy - self.uy) * calm
@@ -265,7 +290,15 @@ class Field:
             fy = -R2 * (2 * px * py) / (r2 * r2)
             vx = vx + fx * ux - fy * uy
             vy = vy + fx * uy + fy * ux
-            inside = r2 < R2 * 1.02
+            # its gravity: a swirl around it (flow past a cylinder with circulation), strongest at the rim and gone by
+            # about 3 radii, so passing currents curve round it like light round a black hole instead of just parting
+            swirl = SWIRL * R2 / r2 * np.clip(1 - (np.sqrt(r2) / r - 1) / 2, 0, 1) ** 2
+            vx, vy = vx - dy / r * swirl, vy + dx / r * swirl
+            if self.fall:  # a broken robot's threads fall toward the sun; the longer it stays broken, the harder
+                d = np.sqrt(r2)
+                pull = self.fall * np.clip(r / d, 0, 1) ** 0.6  # reaches across the picture, strongest near the sun
+                vx, vy = vx - dx / d * pull, vy - dy / d * pull
+            inside = r2 < R2
         return vx, vy, inside
 
 
@@ -453,6 +486,33 @@ def _img8(a):
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype("uint8"))
 
 
+def falling(c, w, h):
+    """Light for the robots still broken: the newest failed run of each, drawn fresh at every repaint (never saved
+    into the canvas), its threads pulled toward the sun a little harder each hour it stays broken. Once it's fixed
+    this layer lets go, and only the run's own thread, painted where the currents took it, stays."""
+    out = np.zeros((h, w, 3), np.float32)
+    if not c.get("sun") or not c.get("broken"):
+        return out
+    _, _, _, MAG, CYA = colours(c)
+    rng = np.random.default_rng([c["seed"], 99])
+    off = max(1, round(5 * w / 3360))
+    for b in c["broken"]:
+        field = Field(c, w, h, 21, 1.25, 1.15, fall=min(4.0, 1.5 + 0.25 * b["hours"]))
+        X = rng.uniform(-0.05 * w, w, 10)
+        Y = (b["hour"] % 24) / 24 * h * 0.9 + h * 0.05 + rng.normal(0, h * 0.012, 10)
+
+        def dep(x, y, ang, alive, frac, sidx):
+            wgt = np.full(len(x), (1 - frac) ** c["dna"]["stroke"]["taper"])
+            ix = np.clip(x.astype(int), 0, w - 1); iy = np.clip(y.astype(int), 0, h - 1)
+            for oy in (-1, 0, 1):
+                yy = np.clip(iy[alive] + oy, 0, h - 1)
+                np.add.at(out, (yy, np.clip(ix[alive] - off, 0, w - 1)), (MAG * 0.012)[None, :] * wgt[alive][:, None])
+                np.add.at(out, (yy, np.clip(ix[alive] + off, 0, w - 1)), (CYA * 0.01)[None, :] * wgt[alive][:, None])
+
+        trace(field, X, Y, 700, dep, 3 * math.pi)
+    return _blur(out, 0.7)
+
+
 def finish(c, light, labels=True):
     """The finished picture: dark ground, the canvas of marks (linear light), the black sun, bloom and grain, the key."""
     BASE, _, _, MAG, CYA = colours(c)
@@ -466,13 +526,12 @@ def finish(c, light, labels=True):
         rr = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / r
         img += (np.exp(-np.clip(rr - 1, 0, None) * 0.8) * np.clip((rr - 0.9) / 0.15, 0, 1))[..., None] \
             * np.array([26, 84, 60.0]) / 255 * 0.22
+    light = light + falling(c, w, h)
     light = (1 - np.exp(-light * 24 / TAU)) ** 1.6  # the tone: a steady stream of marks looks like one full day
     img = 1 - (1 - img) * (1 - light)
     if sun:
         void = np.clip((1.10 - rr) / 0.55, 0, 1) ** 1.6 * 0.92
         img = img * (1 - void[..., None]) + BASE / 255 * 0.3 * void[..., None]
-        rim = np.exp(-((rr - 1.04) / 0.035) ** 2)
-        img += rim[..., None] * np.where((xx < cx)[..., None], MAG, CYA) / 255 * 0.10
     im = _img8(img)
     a = np.asarray(im, float)
     s = w / 1680 if w > h else w / 1000
@@ -483,6 +542,10 @@ def finish(c, light, labels=True):
     if sun:  # the sun is immune to the paint: a perfect black disc on top of everything, edge smoothed over 1.5 px
         edge = np.clip((r - np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)) / 1.5 + 0.5, 0, 1)[..., None]
         a = a * (1 - edge) + BASE * 0.3 * edge
+        # the photon ring, a status light: hair-thin white while every robot's newest run passed, pink while one is
+        # broken right now (c["broken"])
+        ring = np.exp(-((np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) - r - 1.6 * s) / (0.9 * s)) ** 2)[..., None] * 0.9
+        a = a * (1 - ring) + (MAG if c.get("broken") else np.array(c["colors"]["bright"], float)) * ring
     im = Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
     return label(c, im) if labels else im
 
@@ -555,7 +618,7 @@ def _arg(argv, name, default=None):
     return argv[argv.index(name) + 1] if name in argv else default
 
 
-def dna_page(genome, lineage):
+def dna_page(genome, lineage, c=None):
     """DNA.md: every gene alive now, every gift with its giver, and the newest changes, each linked to its cause."""
     gifts = [x for x in genome["genes"] if x.get("permanent")]
     awake = [x for x in genome["genes"] if x["kind"] in dna.FIELD_KINDS and not x.get("permanent") and x["on"]]
@@ -569,7 +632,23 @@ def dna_page(genome, lineage):
     stats = (f"Generation {genome['generation']} · {len(awake)} genes awake, {asleep} asleep · {len(gifts)} gifts "
              f"from {len({x['origin'].get('who') for x in gifts})} people · "
              f"{len(dna.dormant(genome))} milestone genes still dormant")
-    lines = ["# The art's DNA", "", intro, "", stats, "", "## Gifts (permanent)", ""]
+    lines = ["# The art's DNA", "", intro, "", stats, "", "## Reading the picture", "",
+             "- Every thread is one bot run, carried by the currents. Pink threads failed, bright white ones are "
+             "commits, the wide ribbons are the longest runs. Older days fade (half gone after 30 hours).",
+             "- The black sun shows after 2 or more quiet hours today; the longer the quiet, the bigger it is. It sits "
+             "left to right by the busiest hour, and lower the more runs failed. Nothing is painted over it, and the "
+             "currents curve round it (its gravity).",
+             "- The thin ring round the sun is a status light: white while every robot's newest run passed, pink while "
+             "one is broken right now.",
+             "- Pink threads falling toward the sun are a broken robot's newest failed run, pulled harder each hour it "
+             "stays broken. Fixed, it lets go.", ""]
+    if c is not None:
+        broken = c.get("broken") or []
+        lines += [("Right now: the ring is **pink**. Broken: " + ", ".join(
+            f"[{b.get('workflow', 'a robot')} ({b['repo'].split('/')[-1]})](https://github.com/{b['repo']}/actions/runs/{b['id']}),"
+            f" {b['hours']:g} h" for b in broken)) if broken else "Right now: the ring is **white**. Nothing is broken.",
+            "" if c.get("sun") else "(No sun right now, so no ring: today hasn't had 2 quiet hours yet.)", ""]
+    lines += ["## Gifts (permanent)", ""]
     for x in reversed(gifts):
         o = x["origin"]
         lines.append(f"- {x['kind']} #{x['id']} from [@{o.get('who')}](https://github.com/{o.get('who')}): "
@@ -596,6 +675,9 @@ def main(argv):
     genome, lineage = grow(genome, lineage if genome else [], live, gifts, history, stars)
     now, today, before, commits = events(live)
     c = compose(now, today, before, commits, genome)
+    for b in c["broken"]:  # name the workflow, for DNA.md's links
+        names = live.get("names") or []
+        b["workflow"] = names[b["name"]] if isinstance(b["name"], int) and b["name"] < len(names) else str(b["name"])
     prev = (_read(_arg(argv, "--last", "")) or {}) if "--last" in argv else {}  # last repaint's art.json
     since = when(prev["canvas_at"]) if prev.get("canvas_at") else None
     c["canvas_at"] = live["at"]
@@ -627,7 +709,7 @@ def main(argv):
     (out / "art.json").write_text(json.dumps(c, indent=1) + "\n", encoding="utf-8")
     (out / "genome.json").write_text(json.dumps(genome, indent=1) + "\n", encoding="utf-8")
     (out / "lineage.json").write_text(json.dumps(lineage, separators=(",", ":")) + "\n", encoding="utf-8")
-    (out / "DNA.md").write_text(dna_page(genome, lineage), encoding="utf-8")
+    (out / "DNA.md").write_text(dna_page(genome, lineage, c), encoding="utf-8")
     print(f"{c['runs']} runs, {c['fails']} failed, {c['commits']} commits, sun {'yes' if c['sun'] else 'no'}, "
           f"generation {genome['generation']}")
     return 0

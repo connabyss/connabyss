@@ -25,7 +25,7 @@
   "caught": "The profile art's caption couldn't be read where it sat over bright white and pink threads.",
   "why": "Contrast was checked against the dark background, not against the picture under the text.",
   "receipt": "https://github.com/connabyss/connabyss/pull/63",
-  "guard": "pending"
+  "guard": "connabyss/connabyss:.github/workflows/art.yml#ship-gate/gate.py picture"
  },
  {
   "date": "2026-12-09",

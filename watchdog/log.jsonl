@@ -25,3 +25,7 @@
 {"at": "2026-12-09T06:07Z", "repo": "connabyss/trawl", "workflow": "seats", "why": "no run at all for 3+ hours", "result": "restarted"}
 {"at": "2026-12-09T07:14Z", "repo": "connabyss/connabyss.github.io", "workflow": "company", "why": "missed the Tue 11:29 UTC run", "result": "restarted"}
 {"at": "2026-12-09T08:24Z", "repo": "connabyss/past-forever", "workflow": "sign", "why": "missed the Wed 05:07 UTC run", "result": "restarted"}
+{"at": "2026-12-09T09:46Z", "repo": "connabyss/past-forever", "workflow": "fuzz", "why": "missed the Wed 06:41 UTC run", "result": "restarted"}
+{"at": "2026-12-09T09:46Z", "repo": "connabyss/past-forever", "workflow": "siege", "why": "missed the Wed 05:41 UTC run", "result": "restarted"}
+{"at": "2026-12-09T09:46Z", "repo": "connabyss/bite", "workflow": "fuzz", "why": "missed the Wed 06:29 UTC run", "result": "restarted"}
+{"at": "2026-12-09T09:46Z", "repo": "connabyss/trawl", "workflow": "fuzz", "why": "missed the Wed 06:17 UTC run", "result": "restarted"}

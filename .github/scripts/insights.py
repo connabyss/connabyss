@@ -37,6 +37,7 @@ API = "https://api.github.com"
 HERE = Path(__file__).resolve().parents[2]
 CONFIG = HERE / "insights" / "config.json"
 ASK_MARK = "<!-- welcome:asked-door -->"
+ASKER = "github-actions[bot]"  # the welcome workflow posts with the Actions token
 WINDOW = 14  # days on each side of a front-door change
 DOOR_WORDS = re.compile(r"(?i)\b(brought|found|came|come|saw|seen|heard|via|from|search\w*|google\w*|link\w*|friend|"
                         r"agent|ai|reddit|hacker ?news|hn|twitter|x\.com|bluesky|mastodon|youtube|deepwiki|awesome|"
@@ -188,7 +189,8 @@ def find_answers(comments, authors):
     asked, out = {}, []
     for c in comments:
         url, login = c["issue_url"], c["user"]["login"]
-        if ASK_MARK in (c.get("body") or "") and c["user"].get("type") == "Bot":
+        # only the welcome bot's own comment counts as the question: anyone can paste the marker
+        if ASK_MARK in (c.get("body") or "") and login == ASKER:
             asked[url] = True
         elif asked.get(url) and login == authors.get(url):
             text = clean(c.get("body") or "")
@@ -272,7 +274,7 @@ def run(out, gh, config, now, dry=False):
             continue
         try:
             comments = gh.pages(f"/repos/{repo}/issues/comments?sort=created&direction=asc&since={since}", limit=10)
-            urls = {c["issue_url"] for c in comments if ASK_MARK in (c.get("body") or "")}
+            urls = {c["issue_url"] for c in comments if ASK_MARK in (c.get("body") or "") and c["user"]["login"] == ASKER}
             authors = {u: gh.get(u.replace(API, ""), gh.token)["user"]["login"] for u in urls}
             for a in find_answers(comments, authors):
                 if a["url"] not in seen_ans:

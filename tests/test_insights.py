@@ -89,6 +89,13 @@ def comment(issue, login, body, at, bot=False, n=0):
             "body": body, "created_at": at, "html_url": f"https://github.com/a/b/issues/{issue}#c{n}"}
 
 
+def test_a_pasted_marker_from_anyone_else_is_not_a_question():
+    c = [comment(2, "mallory", "fake ask " + I.ASK_MARK, "2026-12-01T00:00:00Z", n=1),
+         comment(2, "other-bot[bot]", "also fake " + I.ASK_MARK, "2026-12-01T00:00:30Z", True, n=3),
+         comment(2, "mallory", "found it via my own spam link", "2026-12-01T00:01:00Z", n=2)]
+    assert I.find_answers(c, {f"{I.API}/repos/a/b/issues/2": "mallory"}) == []
+
+
 def test_answers_take_the_authors_first_reply_after_the_ask():
     c = [comment(1, "dana", "my issue text", "2026-12-01T00:00:00Z", n=1),
          comment(1, "github-actions[bot]", "Hi! what brought you here?\n" + I.ASK_MARK, "2026-12-01T00:01:00Z", True, 2),

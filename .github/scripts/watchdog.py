@@ -14,7 +14,9 @@ scheduled workflows after 60 days with no activity, with no error and no "missed
 A workflow someone turned off by hand is listed but left off.
 
 Rules that keep it calm:
-- Workflows that fire more than once every 6 hours are skipped: their own next run is the fix.
+- Workflows that fire more than once every 6 hours aren't chased slot by slot. They count as
+  silent only when nothing at all has run for 3 hours (the Machine Room repaint once went 7
+  hours with no run on 12-08 and nothing noticed), and then they're restarted once.
 - A slot counts as missed only 3 hours after it was due, because GitHub often starts
   scheduled runs hours late (stale-claims ran ~7 hours late all week). A workflow that
   something else waits on can get a shorter wait in watch.json (grace_minutes).
@@ -23,6 +25,11 @@ Rules that keep it calm:
 - It can only start workflows in this repo with the built-in token. Other repos need a
   WATCHDOG_TOKEN secret (fine-grained, Actions: read and write); without it they are only
   reported.
+
+And it makes sure a person hears about what it can't fix: a scheduled run that failed, a
+restart that didn't work, a repo the WATCHDOG_TOKEN can't reach (it expires), all go in ONE
+issue in this repo ("Watchdog: something needs a look"), edited in place, and closed with a
+note once everything is fine again.
 
 No AI, no API key, no packages.
 """
@@ -40,6 +47,9 @@ API = "https://api.github.com"
 GRACE = timedelta(hours=3)  # GitHub often starts scheduled runs hours late; see watch.json for faster ones
 TOO_OLD = timedelta(days=2)
 FREQUENT = timedelta(hours=6)
+SILENT = timedelta(hours=3)  # a frequent workflow with no run at all for this long is restarted
+ISSUE_MARK = "<!-- watchdog-issue -->"
+ISSUE_TITLE = "Watchdog: something needs a look"
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -180,10 +190,24 @@ class GitHub:
 
 # ---------- the check ----------
 
+ACTIVE = ("queued", "in_progress", "waiting", "pending", "requested")
+
+
+def failed_last(row, runs, now):
+    """Mark the row when the newest finished scheduled or by-hand run (within 2 days) failed. A restart can't fix
+    a broken workflow, so this is only reported, for a person to look at."""
+    done = [r for r in runs if r.get("status") == "completed" and r.get("event") in ("schedule", "workflow_dispatch")]
+    if not done:
+        return
+    last = max(done, key=lambda r: r["created_at"])
+    if last.get("conclusion") in ("failure", "timed_out", "startup_failure") and now - when(last["created_at"]) <= TOO_OLD:
+        row["failed"] = {"at": last["created_at"], "url": last.get("html_url", "")}
+
+
 def covered(runs, since):
     """True if a scheduled or by-hand run started after `since`, or one is running now."""
     for r in runs:
-        if r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested"):
+        if r.get("status") in ACTIVE:
             return True
         if r.get("event") in ("schedule", "workflow_dispatch", "release") and when(r["created_at"]) >= since:
             return True
@@ -208,6 +232,8 @@ def check(gh, watch, now, self_path=".github/workflows/watchdog.yml"):
                 continue
             if not wf["path"].startswith(".github/workflows/"):
                 continue  # dynamic workflows (CodeQL default setup, Dependabot) have no file
+            if f"{repo}/{wf['path']}" in watch.get("ignore", {}):
+                continue  # watch.json says why (e.g. a by-hand start would only be a dry run)
             crons = crons_in(gh.file(repo, wf["path"], ref))
             if not crons:
                 continue
@@ -230,14 +256,24 @@ def check(gh, watch, now, self_path=".github/workflows/watchdog.yml"):
             if slot is None:
                 row["state"] = "no slot in the last 8 days"
             elif frequent:
-                row["state"] = "skipped (runs often; its next run is the fix)"
+                runs = gh.runs(repo, wf["id"])
+                if any(r.get("status") in ACTIVE or when(r["created_at"]) >= now - SILENT for r in runs):
+                    row["state"] = "ok (runs often)"
+                else:
+                    row["state"] = "silent"
+                    actions.append(dict(row, ref=ref, wf_id=wf["id"],
+                                        why=f"no run at all for {SILENT.total_seconds() / 3600:.0f}+ hours"))
+                failed_last(row, runs, now)
             elif now - slot > TOO_OLD:
                 row["state"] = "slot too old to chase"
-            elif covered(gh.runs(repo, wf["id"]), slot):
-                row["state"] = "ok"
             else:
-                row["state"] = "missed"
-                actions.append(dict(row, ref=ref, wf_id=wf["id"], why=f"missed the {slot:%a %H:%M} UTC run"))
+                runs = gh.runs(repo, wf["id"])
+                if covered(runs, slot):
+                    row["state"] = "ok"
+                else:
+                    row["state"] = "missed"
+                    actions.append(dict(row, ref=ref, wf_id=wf["id"], why=f"missed the {slot:%a %H:%M} UTC run"))
+                failed_last(row, runs, now)
             rows.append(row)
     for rule in watch.get("after_release", []):
         repo, path = rule["repo"], rule["workflow"]
@@ -320,13 +356,69 @@ def summary(rows, log):
     lines = ["# Missed-run watchdog", "", "| repo | workflow | last due (UTC) | state |", "|---|---|---|---|"]
     for r in rows:
         slot = f"{r['slot']:%a %b %d %H:%M}" if r["slot"] else "-"
-        lines.append(f"| {r['repo']} | {r['workflow']} | {slot} | {r['state']} |")
+        state = r["state"] + (" (last run FAILED)" if r.get("failed") else "")
+        lines.append(f"| {r['repo']} | {r['workflow']} | {slot} | {state} |")
     lines.append("")
     if log:
         lines += [f"- {e['repo']} / {e['workflow']}: {e['why']} -> {e['result']}" for e in log]
     else:
         lines.append("Nothing missed. Nothing restarted.")
     return "\n".join(lines) + "\n"
+
+
+def problems(rows, log, tokens):
+    """What a person has to look at: things the watchdog couldn't fix by itself."""
+    out = []
+    for r in rows:
+        if r.get("failed"):
+            out.append(f"- **{r['repo']} / {r['workflow']}**: its last run failed ({r['failed']['at'][:16]} UTC). "
+                       f"[Open the run]({r['failed']['url']})")
+        if str(r.get("state", "")).startswith("couldn't check"):
+            out.append(f"- **{r['repo']}**: {r['state']}")
+    for e in log:
+        if e["result"] not in ("restarted", "switched back on") and not e["result"].startswith("dry run"):
+            out.append(f"- **{e['repo']} / {e['workflow']}**: {e['why']}, and {e['result']}")
+    for t in tokens:
+        if "can't reach" in t or "not set" in t:
+            out.append(f"- {t} (the token may have expired: make a new fine-grained one with Actions read and write "
+                       "and save it as the WATCHDOG_TOKEN secret here)")
+    return out
+
+
+def issue_body(found, now):
+    return (f"{ISSUE_MARK}\nThe missed-run watchdog found things it can't fix by itself "
+            f"(checked {now:%a %b %d %H:%M} UTC):\n\n" + "\n".join(found) +
+            "\n\nThis issue is edited in place each hour and closes itself once everything is fine again. "
+            "Full table: the latest [watchdog run](../actions/workflows/watchdog.yml).\n")
+
+
+def same_problems(a, b):
+    """Bodies match apart from the 'checked at' time, so the issue isn't edited every hour for nothing."""
+    strip = lambda t: re.sub(r"\(checked [^)]*\)", "", t or "")  # noqa: E731
+    return strip(a) == strip(b)
+
+
+def sync_issue(gh, repo, found, now, dry_run=False):
+    """Open, edit or close the ONE watchdog issue. Returns what it did, for the log."""
+    issues = gh.get(f"/repos/{repo}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100")
+    mine = next((i for i in issues if ISSUE_MARK in (i.get("body") or "") and "pull_request" not in i), None)
+    if dry_run:
+        return "dry run"
+    if found:
+        body = issue_body(found, now)
+        if mine is None:
+            gh.fetch(f"{API}/repos/{repo}/issues", gh.read, {"title": ISSUE_TITLE, "body": body})
+            return "opened"
+        if not same_problems(mine["body"], body):
+            gh.fetch(f"{API}/repos/{repo}/issues/{mine['number']}", gh.read, {"body": body}, method="PATCH")
+            return "updated"
+        return "unchanged"
+    if mine is not None:
+        gh.fetch(f"{API}/repos/{repo}/issues/{mine['number']}/comments", gh.read,
+                 {"body": f"All clear at {now:%a %b %d %H:%M} UTC: every watched workflow ran and nothing failed. Closing."})
+        gh.fetch(f"{API}/repos/{repo}/issues/{mine['number']}", gh.read, {"state": "closed"}, method="PATCH")
+        return "closed"
+    return "none"
 
 
 def main(argv):
@@ -339,10 +431,16 @@ def main(argv):
     gh = GitHub(read, write)
     now = datetime.now(timezone.utc)
     rows, actions = check(gh, watch, now)
-    for line in token_report(watch, own, extra):
+    tokens = token_report(watch, own, extra)
+    for line in tokens:
         print(line)
     log = act(gh, actions, now, dry_run=dry)
     text = summary(rows, log)
+    found = problems(rows, log, tokens)
+    try:
+        print("Watchdog issue:", sync_issue(gh, own, found, now, dry_run=dry))
+    except urllib.error.URLError as e:
+        print(f"Watchdog issue: couldn't update ({getattr(e, 'code', e)})")
     print(text)
     out = os.environ.get("GITHUB_STEP_SUMMARY")
     if out:

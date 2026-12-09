@@ -38,15 +38,20 @@ LANES = ["Past Forever", "Bite", "Trawl", "Profile & site"]
 VERDICT = {"✅": "y", "⚠": "h", "➖": "s", "❌": "x"}  # guarded, half guarded, skipped, tests already red
 
 
+PR_EVENTS = ("pull_request", "pull_request_target", "merge_group")
+
+
 def code_of(run):
-    """One letter per run: p passed, f failed, s skipped or cancelled, r still going."""
+    """One letter per run: p passed, f failed, c a check stopped a pull request, s skipped or cancelled, r still
+    going. A red check on a pull request is the check doing its job (it stops the change before it reaches main),
+    not a broken machine, so it gets its own letter and doesn't count as a failure."""
     if run.get("status") != "completed":
         return "r"
     c = run.get("conclusion")
     if c == "success":
         return "p"
     if c in ("failure", "timed_out", "startup_failure"):
-        return "f"
+        return "c" if run.get("event") in PR_EVENTS else "f"
     return "s"
 
 

@@ -8,10 +8,10 @@
  },
  {
   "date": "2026-12-08",
-  "caught": "The art key used words a first-time visitor couldn't decode (what a thread is, what the colors mean).",
-  "why": "We wrote the key in our own words and never had a fresh reader explain it back.",
+  "caught": "The Machine Room's art key said which height means which hour, but the threads run diagonally, so a visitor couldn't read it.",
+  "why": "We wrote the key from how the code lays threads out, not from what a viewer sees, and never had a fresh reader explain it back.",
   "receipt": "https://github.com/connabyss/connabyss.github.io/pull/19",
-  "guard": "pending"
+  "guard": "connabyss/connabyss.github.io:tests/room_use.js#retired wording is back on the page"
  },
  {
   "date": "2026-12-09",

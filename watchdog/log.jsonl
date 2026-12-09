@@ -14,3 +14,6 @@
 {"at": "2026-12-08T18:51Z", "repo": "connabyss/past-forever", "workflow": "stale-claims", "why": "missed the Tue 15:23 UTC run", "result": "restarted"}
 {"at": "2026-12-08T18:51Z", "repo": "connabyss/bite", "workflow": "stale-claims", "why": "missed the Tue 15:23 UTC run", "result": "restarted"}
 {"at": "2026-12-08T18:51Z", "repo": "connabyss/trawl", "workflow": "stale-claims", "why": "missed the Tue 15:23 UTC run", "result": "restarted"}
+{"at": "2026-12-09T05:33Z", "repo": "connabyss/connabyss", "workflow": "Findability check", "why": "no run at all for 3+ hours", "result": "restarted"}
+{"at": "2026-12-09T05:33Z", "repo": "connabyss/connabyss", "workflow": "Lessons", "why": "missed the Tue 14:47 UTC run", "result": "restarted"}
+{"at": "2026-12-09T05:33Z", "repo": "connabyss/bite", "workflow": "codeql", "why": "missed the Mon 07:41 UTC run", "result": "restarted"}

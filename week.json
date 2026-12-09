@@ -4,14 +4,14 @@
  "repos": [
   {
    "repo": "connabyss/bite",
-   "views7": 194,
-   "clones7": 5302,
-   "visitors14": 79,
+   "views7": 216,
+   "clones7": 7346,
+   "visitors14": 52,
    "referrers14": [
     {
      "from": "github.com",
-     "count": 136,
-     "uniques": 5
+     "count": 143,
+     "uniques": 6
     },
     {
      "from": "ai-testing-platform.anker-launch.com",
@@ -28,13 +28,13 @@
     {
      "path": "/connabyss/bite",
      "title": "Overview",
-     "count": 64,
-     "uniques": 11
+     "count": 68,
+     "uniques": 12
     },
     {
      "path": "/connabyss/bite/pulls",
      "title": "/pulls",
-     "count": 16,
+     "count": 19,
      "uniques": 3
     },
     {
@@ -48,9 +48,9 @@
   },
   {
    "repo": "connabyss/connabyss",
-   "views7": 44,
-   "clones7": 593,
-   "visitors14": 5,
+   "views7": 45,
+   "clones7": 898,
+   "visitors14": 4,
    "referrers14": [
     {
      "from": "github.com",
@@ -58,8 +58,8 @@
      "uniques": 1
     },
     {
-     "from": "Google",
-     "count": 2,
+     "from": "connabyss.github.io",
+     "count": 1,
      "uniques": 1
     }
    ],
@@ -73,8 +73,8 @@
     {
      "path": "/connabyss/connabyss",
      "title": "Overview",
-     "count": 7,
-     "uniques": 2
+     "count": 6,
+     "uniques": 1
     },
     {
      "path": "/connabyss/connabyss/blob/main/CONTRIBUTIONS.md",
@@ -88,7 +88,7 @@
   {
    "repo": "connabyss/connabyss.github.io",
    "views7": 5,
-   "clones7": 181,
+   "clones7": 274,
    "visitors14": 1,
    "referrers14": [
     {
@@ -121,17 +121,17 @@
   },
   {
    "repo": "connabyss/past-forever",
-   "views7": 206,
-   "clones7": 2232,
-   "visitors14": 28,
+   "views7": 246,
+   "clones7": 3853,
+   "visitors14": 34,
    "referrers14": [
     {
      "from": "github.com",
-     "count": 120,
+     "count": 139,
      "uniques": 6
     },
     {
-     "from": "Google",
+     "from": "npmjs.com",
      "count": 1,
      "uniques": 1
     },
@@ -145,8 +145,8 @@
     {
      "path": "/connabyss/past-forever",
      "title": "Overview",
-     "count": 56,
-     "uniques": 8
+     "count": 64,
+     "uniques": 9
     },
     {
      "path": "/connabyss/past-forever/pulls",
@@ -165,24 +165,19 @@
   },
   {
    "repo": "connabyss/trawl",
-   "views7": 167,
-   "clones7": 2171,
-   "visitors14": 33,
+   "views7": 251,
+   "clones7": 3603,
+   "visitors14": 79,
    "referrers14": [
     {
      "from": "github.com",
-     "count": 104,
-     "uniques": 9
+     "count": 113,
+     "uniques": 10
     },
     {
      "from": "rosettacode.org",
      "count": 2,
      "uniques": 2
-    },
-    {
-     "from": "Google",
-     "count": 1,
-     "uniques": 1
     },
     {
      "from": "goodfirstissue.org",
@@ -194,8 +189,8 @@
     {
      "path": "/connabyss/trawl",
      "title": "Overview",
-     "count": 44,
-     "uniques": 10
+     "count": 48,
+     "uniques": 12
     },
     {
      "path": "/connabyss/trawl/pulls",
@@ -206,8 +201,8 @@
     {
      "path": "/connabyss/trawl/issues",
      "title": "/issues",
-     "count": 15,
-     "uniques": 2
+     "count": 19,
+     "uniques": 6
     }
    ],
    "status": "ok"
@@ -216,22 +211,12 @@
  "referrers14": [
   {
    "from": "github.com",
-   "uniques": 22,
-   "count": 371,
+   "uniques": 24,
+   "count": 406,
    "repos": [
     "connabyss/bite",
     "connabyss/connabyss",
     "connabyss/connabyss.github.io",
-    "connabyss/past-forever",
-    "connabyss/trawl"
-   ]
-  },
-  {
-   "from": "Google",
-   "uniques": 3,
-   "count": 4,
-   "repos": [
-    "connabyss/connabyss",
     "connabyss/past-forever",
     "connabyss/trawl"
    ]
@@ -254,6 +239,14 @@
    ]
   },
   {
+   "from": "connabyss.github.io",
+   "uniques": 1,
+   "count": 1,
+   "repos": [
+    "connabyss/connabyss"
+   ]
+  },
+  {
    "from": "deepwiki.com",
    "uniques": 1,
    "count": 1,
@@ -268,10 +261,156 @@
    "repos": [
     "connabyss/trawl"
    ]
+  },
+  {
+   "from": "npmjs.com",
+   "uniques": 1,
+   "count": 1,
+   "repos": [
+    "connabyss/past-forever"
+   ]
   }
  ],
  "experiments": [],
  "waiting": [
+  {
+   "repo": "connabyss/trawl",
+   "number": 135,
+   "title": "feat(seats): speed keeper, README smoke, next-issue nudge, first-response clock, release provenance",
+   "url": "https://github.com/connabyss/trawl/pull/135",
+   "merged": "2026-12-09",
+   "files": [
+    "README.md"
+   ],
+   "state": "waiting",
+   "before": null,
+   "after": null,
+   "verdict_on": "2026-12-24",
+   "same_window": [
+    "https://github.com/connabyss/trawl/pull/38",
+    "https://github.com/connabyss/trawl/pull/41",
+    "https://github.com/connabyss/trawl/pull/69",
+    "https://github.com/connabyss/trawl/pull/72",
+    "https://github.com/connabyss/trawl/pull/80",
+    "https://github.com/connabyss/trawl/pull/87",
+    "https://github.com/connabyss/trawl/pull/103",
+    "https://github.com/connabyss/trawl/pull/117",
+    "https://github.com/connabyss/trawl/pull/119",
+    "https://github.com/connabyss/trawl/pull/120",
+    "https://github.com/connabyss/trawl/pull/121",
+    "https://github.com/connabyss/trawl/pull/123",
+    "https://github.com/connabyss/trawl/pull/126"
+   ]
+  },
+  {
+   "repo": "connabyss/past-forever",
+   "number": 155,
+   "title": "docs(readme): say to save the loop as loop.forever before running it",
+   "url": "https://github.com/connabyss/past-forever/pull/155",
+   "merged": "2026-12-09",
+   "files": [
+    "README.md"
+   ],
+   "state": "waiting",
+   "before": null,
+   "after": null,
+   "verdict_on": "2026-12-24",
+   "same_window": [
+    "https://github.com/connabyss/past-forever/pull/38",
+    "https://github.com/connabyss/past-forever/pull/58",
+    "https://github.com/connabyss/past-forever/pull/71",
+    "https://github.com/connabyss/past-forever/pull/73",
+    "https://github.com/connabyss/past-forever/pull/76",
+    "https://github.com/connabyss/past-forever/pull/102",
+    "https://github.com/connabyss/past-forever/pull/87",
+    "https://github.com/connabyss/past-forever/pull/92",
+    "https://github.com/connabyss/past-forever/pull/107",
+    "https://github.com/connabyss/past-forever/pull/117",
+    "https://github.com/connabyss/past-forever/pull/122",
+    "https://github.com/connabyss/past-forever/pull/124",
+    "https://github.com/connabyss/past-forever/pull/127",
+    "https://github.com/connabyss/past-forever/pull/131",
+    "https://github.com/connabyss/past-forever/pull/133",
+    "https://github.com/connabyss/past-forever/pull/137",
+    "https://github.com/connabyss/past-forever/pull/138",
+    "https://github.com/connabyss/past-forever/pull/145",
+    "https://github.com/connabyss/past-forever/pull/150",
+    "https://github.com/connabyss/past-forever/pull/151"
+   ]
+  },
+  {
+   "repo": "connabyss/past-forever",
+   "number": 151,
+   "title": "feat(seats): engine speed keeper, README smoke, next-issue nudge, first-response clock, release provenance",
+   "url": "https://github.com/connabyss/past-forever/pull/151",
+   "merged": "2026-12-09",
+   "files": [
+    "README.md"
+   ],
+   "state": "waiting",
+   "before": null,
+   "after": null,
+   "verdict_on": "2026-12-24",
+   "same_window": [
+    "https://github.com/connabyss/past-forever/pull/38",
+    "https://github.com/connabyss/past-forever/pull/58",
+    "https://github.com/connabyss/past-forever/pull/71",
+    "https://github.com/connabyss/past-forever/pull/73",
+    "https://github.com/connabyss/past-forever/pull/76",
+    "https://github.com/connabyss/past-forever/pull/102",
+    "https://github.com/connabyss/past-forever/pull/87",
+    "https://github.com/connabyss/past-forever/pull/92",
+    "https://github.com/connabyss/past-forever/pull/107",
+    "https://github.com/connabyss/past-forever/pull/117",
+    "https://github.com/connabyss/past-forever/pull/122",
+    "https://github.com/connabyss/past-forever/pull/124",
+    "https://github.com/connabyss/past-forever/pull/127",
+    "https://github.com/connabyss/past-forever/pull/131",
+    "https://github.com/connabyss/past-forever/pull/133",
+    "https://github.com/connabyss/past-forever/pull/137",
+    "https://github.com/connabyss/past-forever/pull/138",
+    "https://github.com/connabyss/past-forever/pull/145",
+    "https://github.com/connabyss/past-forever/pull/150",
+    "https://github.com/connabyss/past-forever/pull/155"
+   ]
+  },
+  {
+   "repo": "connabyss/past-forever",
+   "number": 150,
+   "title": "feat(census): count every small loop, teach the engine 4 rules, headline the undecided",
+   "url": "https://github.com/connabyss/past-forever/pull/150",
+   "merged": "2026-12-09",
+   "files": [
+    ".github/ISSUE_TEMPLATE/census.yml",
+    "README.md"
+   ],
+   "state": "waiting",
+   "before": null,
+   "after": null,
+   "verdict_on": "2026-12-24",
+   "same_window": [
+    "https://github.com/connabyss/past-forever/pull/38",
+    "https://github.com/connabyss/past-forever/pull/58",
+    "https://github.com/connabyss/past-forever/pull/71",
+    "https://github.com/connabyss/past-forever/pull/73",
+    "https://github.com/connabyss/past-forever/pull/76",
+    "https://github.com/connabyss/past-forever/pull/102",
+    "https://github.com/connabyss/past-forever/pull/87",
+    "https://github.com/connabyss/past-forever/pull/92",
+    "https://github.com/connabyss/past-forever/pull/107",
+    "https://github.com/connabyss/past-forever/pull/117",
+    "https://github.com/connabyss/past-forever/pull/122",
+    "https://github.com/connabyss/past-forever/pull/124",
+    "https://github.com/connabyss/past-forever/pull/127",
+    "https://github.com/connabyss/past-forever/pull/131",
+    "https://github.com/connabyss/past-forever/pull/133",
+    "https://github.com/connabyss/past-forever/pull/137",
+    "https://github.com/connabyss/past-forever/pull/138",
+    "https://github.com/connabyss/past-forever/pull/145",
+    "https://github.com/connabyss/past-forever/pull/151",
+    "https://github.com/connabyss/past-forever/pull/155"
+   ]
+  },
   {
    "repo": "connabyss/past-forever",
    "number": 145,
@@ -302,119 +441,10 @@
     "https://github.com/connabyss/past-forever/pull/131",
     "https://github.com/connabyss/past-forever/pull/133",
     "https://github.com/connabyss/past-forever/pull/137",
-    "https://github.com/connabyss/past-forever/pull/138"
-   ]
-  },
-  {
-   "repo": "connabyss/trawl",
-   "number": 126,
-   "title": "perf(cgen): give every native loop a fast copy for small numbers",
-   "url": "https://github.com/connabyss/trawl/pull/126",
-   "merged": "2026-12-08",
-   "files": [
-    "README.md"
-   ],
-   "state": "waiting",
-   "before": null,
-   "after": null,
-   "verdict_on": "2026-12-23",
-   "same_window": [
-    "https://github.com/connabyss/trawl/pull/38",
-    "https://github.com/connabyss/trawl/pull/41",
-    "https://github.com/connabyss/trawl/pull/69",
-    "https://github.com/connabyss/trawl/pull/72",
-    "https://github.com/connabyss/trawl/pull/80",
-    "https://github.com/connabyss/trawl/pull/87",
-    "https://github.com/connabyss/trawl/pull/103",
-    "https://github.com/connabyss/trawl/pull/117",
-    "https://github.com/connabyss/trawl/pull/119",
-    "https://github.com/connabyss/trawl/pull/120",
-    "https://github.com/connabyss/trawl/pull/121",
-    "https://github.com/connabyss/trawl/pull/123"
-   ]
-  },
-  {
-   "repo": "connabyss/trawl",
-   "number": 123,
-   "title": "docs: show what makes Trawl a real language; Codespace gets the editor colors",
-   "url": "https://github.com/connabyss/trawl/pull/123",
-   "merged": "2026-12-08",
-   "files": [
-    "README.md"
-   ],
-   "state": "waiting",
-   "before": null,
-   "after": null,
-   "verdict_on": "2026-12-23",
-   "same_window": [
-    "https://github.com/connabyss/trawl/pull/38",
-    "https://github.com/connabyss/trawl/pull/41",
-    "https://github.com/connabyss/trawl/pull/69",
-    "https://github.com/connabyss/trawl/pull/72",
-    "https://github.com/connabyss/trawl/pull/80",
-    "https://github.com/connabyss/trawl/pull/87",
-    "https://github.com/connabyss/trawl/pull/103",
-    "https://github.com/connabyss/trawl/pull/117",
-    "https://github.com/connabyss/trawl/pull/119",
-    "https://github.com/connabyss/trawl/pull/120",
-    "https://github.com/connabyss/trawl/pull/121",
-    "https://github.com/connabyss/trawl/pull/126"
-   ]
-  },
-  {
-   "repo": "connabyss/trawl",
-   "number": 121,
-   "title": "fix(editors): name the VS Code extension trawl-lang",
-   "url": "https://github.com/connabyss/trawl/pull/121",
-   "merged": "2026-12-08",
-   "files": [
-    "README.md"
-   ],
-   "state": "waiting",
-   "before": null,
-   "after": null,
-   "verdict_on": "2026-12-23",
-   "same_window": [
-    "https://github.com/connabyss/trawl/pull/38",
-    "https://github.com/connabyss/trawl/pull/41",
-    "https://github.com/connabyss/trawl/pull/69",
-    "https://github.com/connabyss/trawl/pull/72",
-    "https://github.com/connabyss/trawl/pull/80",
-    "https://github.com/connabyss/trawl/pull/87",
-    "https://github.com/connabyss/trawl/pull/103",
-    "https://github.com/connabyss/trawl/pull/117",
-    "https://github.com/connabyss/trawl/pull/119",
-    "https://github.com/connabyss/trawl/pull/120",
-    "https://github.com/connabyss/trawl/pull/123",
-    "https://github.com/connabyss/trawl/pull/126"
-   ]
-  },
-  {
-   "repo": "connabyss/trawl",
-   "number": 120,
-   "title": "style(playground): the Black sun look on the playground, its link picture and the README",
-   "url": "https://github.com/connabyss/trawl/pull/120",
-   "merged": "2026-12-08",
-   "files": [
-    "README.md"
-   ],
-   "state": "waiting",
-   "before": null,
-   "after": null,
-   "verdict_on": "2026-12-23",
-   "same_window": [
-    "https://github.com/connabyss/trawl/pull/38",
-    "https://github.com/connabyss/trawl/pull/41",
-    "https://github.com/connabyss/trawl/pull/69",
-    "https://github.com/connabyss/trawl/pull/72",
-    "https://github.com/connabyss/trawl/pull/80",
-    "https://github.com/connabyss/trawl/pull/87",
-    "https://github.com/connabyss/trawl/pull/103",
-    "https://github.com/connabyss/trawl/pull/117",
-    "https://github.com/connabyss/trawl/pull/119",
-    "https://github.com/connabyss/trawl/pull/121",
-    "https://github.com/connabyss/trawl/pull/123",
-    "https://github.com/connabyss/trawl/pull/126"
+    "https://github.com/connabyss/past-forever/pull/138",
+    "https://github.com/connabyss/past-forever/pull/150",
+    "https://github.com/connabyss/past-forever/pull/151",
+    "https://github.com/connabyss/past-forever/pull/155"
    ]
   }
  ],

@@ -55,6 +55,10 @@
   "2026-12-07": {
    "count": 1,
    "uniques": 1
+  },
+  "2026-12-08": {
+   "count": 40,
+   "uniques": 8
   }
  },
  "clones": {
@@ -113,17 +117,21 @@
   "2026-12-07": {
    "count": 252,
    "uniques": 39
+  },
+  "2026-12-08": {
+   "count": 1621,
+   "uniques": 128
   }
  },
  "referrers": {
   "2026-12-09": [
    {
     "from": "github.com",
-    "count": 120,
+    "count": 139,
     "uniques": 6
    },
    {
-    "from": "Google",
+    "from": "npmjs.com",
     "count": 1,
     "uniques": 1
    },
@@ -139,8 +147,8 @@
    {
     "path": "/connabyss/past-forever",
     "title": "Overview",
-    "count": 56,
-    "uniques": 8
+    "count": 64,
+    "uniques": 9
    },
    {
     "path": "/connabyss/past-forever/pulls",
@@ -185,23 +193,23 @@
     "uniques": 1
    },
    {
-    "path": "/connabyss/past-forever/issues/98",
-    "title": "/issues/98",
-    "count": 6,
-    "uniques": 4
+    "path": "/connabyss/past-forever/security",
+    "title": "/security",
+    "count": 7,
+    "uniques": 1
    },
    {
-    "path": "/connabyss/past-forever/pull/55",
-    "title": "/pull/55",
-    "count": 6,
+    "path": "/connabyss/past-forever/security/code-scanning",
+    "title": "/security/code-scanning",
+    "count": 7,
     "uniques": 1
    }
   ]
  },
  "uniques14": {
   "2026-12-09": {
-   "views": 28,
-   "clones": 414
+   "views": 34,
+   "clones": 475
   }
  }
 }

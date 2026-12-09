@@ -55,6 +55,10 @@
   "2026-12-07": {
    "count": 21,
    "uniques": 4
+  },
+  "2026-12-08": {
+   "count": 22,
+   "uniques": 9
   }
  },
  "clones": {
@@ -113,14 +117,18 @@
   "2026-12-07": {
    "count": 690,
    "uniques": 87
+  },
+  "2026-12-08": {
+   "count": 2044,
+   "uniques": 106
   }
  },
  "referrers": {
   "2026-12-09": [
    {
     "from": "github.com",
-    "count": 136,
-    "uniques": 5
+    "count": 143,
+    "uniques": 6
    },
    {
     "from": "ai-testing-platform.anker-launch.com",
@@ -139,13 +147,13 @@
    {
     "path": "/connabyss/bite",
     "title": "Overview",
-    "count": 64,
-    "uniques": 11
+    "count": 68,
+    "uniques": 12
    },
    {
     "path": "/connabyss/bite/pulls",
     "title": "/pulls",
-    "count": 16,
+    "count": 19,
     "uniques": 3
    },
    {
@@ -173,16 +181,16 @@
     "uniques": 1
    },
    {
-    "path": "/connabyss/bite/commits",
-    "title": "/commits",
-    "count": 10,
-    "uniques": 10
-   },
-   {
     "path": "/connabyss/bite/pull/281",
     "title": "/pull/281",
     "count": 10,
     "uniques": 1
+   },
+   {
+    "path": "/connabyss/bite/commits",
+    "title": "/commits",
+    "count": 9,
+    "uniques": 9
    },
    {
     "path": "/connabyss/bite/pull/302",
@@ -200,8 +208,8 @@
  },
  "uniques14": {
   "2026-12-09": {
-   "views": 79,
-   "clones": 645
+   "views": 52,
+   "clones": 679
   }
  }
 }

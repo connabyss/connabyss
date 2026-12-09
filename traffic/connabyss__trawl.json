@@ -55,6 +55,10 @@
   "2026-12-07": {
    "count": 14,
    "uniques": 3
+  },
+  "2026-12-08": {
+   "count": 84,
+   "uniques": 51
   }
  },
  "clones": {
@@ -113,24 +117,23 @@
   "2026-12-07": {
    "count": 243,
    "uniques": 27
+  },
+  "2026-12-08": {
+   "count": 1432,
+   "uniques": 117
   }
  },
  "referrers": {
   "2026-12-09": [
    {
     "from": "github.com",
-    "count": 104,
-    "uniques": 9
+    "count": 113,
+    "uniques": 10
    },
    {
     "from": "rosettacode.org",
     "count": 2,
     "uniques": 2
-   },
-   {
-    "from": "Google",
-    "count": 1,
-    "uniques": 1
    },
    {
     "from": "goodfirstissue.org",
@@ -144,8 +147,8 @@
    {
     "path": "/connabyss/trawl",
     "title": "Overview",
-    "count": 44,
-    "uniques": 10
+    "count": 48,
+    "uniques": 12
    },
    {
     "path": "/connabyss/trawl/pulls",
@@ -156,8 +159,8 @@
    {
     "path": "/connabyss/trawl/issues",
     "title": "/issues",
-    "count": 15,
-    "uniques": 2
+    "count": 19,
+    "uniques": 6
    },
    {
     "path": "/connabyss/trawl/pull/60",
@@ -196,17 +199,17 @@
     "uniques": 1
    },
    {
-    "path": "/connabyss/trawl/issues/52",
-    "title": "/issues/52",
+    "path": "/connabyss/trawl/actions/workflows/test.yml",
+    "title": "/actions/workflows/test.yml",
     "count": 5,
-    "uniques": 3
+    "uniques": 5
    }
   ]
  },
  "uniques14": {
   "2026-12-09": {
-   "views": 33,
-   "clones": 402
+   "views": 79,
+   "clones": 456
   }
  }
 }

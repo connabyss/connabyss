@@ -4,11 +4,13 @@ Reads the Machine Room's live.json (every Actions run and commit of the last 24 
 every thread of light is a real run. The picture is a canvas that keeps its past: each repaint ages it and lays
 only the newest runs on top, and the threads flow the way a genome of painting rules says (dna.py).
 
-  runs              bundles of light threads, born in the band of the hour they ran (top = midnight ET, bottom = 11 pm)
+  runs              bundles of light threads; each one starts a little higher or lower depending on the hour it ran,
+                    then flows wherever the currents take it, so where a thread sits never tells you its time
   older days        fade (half gone in HALF_LIFE hours) and wear away faster in some patches than others
   long runs         wide glowing ribbons; the longest passing one is three times wider (a failure never is, so a
                     rare failure can't take over the picture)
-  failed runs       magenta and cyan fringes, and they mutate the genome (one change each, at most 8 a day)
+  failed runs       pink (the key's word; drawn as a magenta edge on one side and cyan on the other), and they
+                    mutate the genome (one change each, at most 8 a day)
   commits           bright white threads
   gifts             every merged pull request from someone else adds a permanent gene (a knot, ring or lens in the
                     currents, by repo), credited in DNA.md
@@ -283,7 +285,8 @@ def colours(c):
 def marks(c, runs, commits, size, ss=2, salt=0):
     """New light for the canvas: one bundle of threads per run, white threads for commits, wide ribbons for the
     batch's longest runs. Returns a light layer (H x W x 3, 0..1) to lay over what's already there.
-    runs: events() dicts with "hour" (ET clock hour, so top = midnight, bottom = 11 pm); commits: hours."""
+    runs: events() dicts with "hour" (ET clock hour; it only sets the height a thread starts at, then the currents
+    carry it anywhere); commits: hours."""
     W, H = size
     w, h = W * ss, H * ss
     rng = np.random.default_rng([c["seed"], salt, len(runs)])
@@ -294,7 +297,7 @@ def marks(c, runs, commits, size, ss=2, salt=0):
     def band(hour, spread=0.012):
         return (hour % 24) / 24 * h * 0.9 + h * 0.05 + rng.normal(0, h * spread)
 
-    off = max(1, round(5 * w / 3360))  # the magenta and cyan fringe sits this far either side of a failed thread
+    off = max(1, round(5 * w / 3360))  # a failed (pink) thread's magenta and cyan edges sit this far either side
     groups = {"mid": [], "near": []}
     for e in runs:
         n = 3 + int(3 * math.log2(1 + e["dur"] / 30))

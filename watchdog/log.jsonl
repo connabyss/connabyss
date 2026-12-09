@@ -14,3 +14,23 @@
 {"at": "2026-12-08T18:51Z", "repo": "connabyss/past-forever", "workflow": "stale-claims", "why": "missed the Tue 15:23 UTC run", "result": "restarted"}
 {"at": "2026-12-08T18:51Z", "repo": "connabyss/bite", "workflow": "stale-claims", "why": "missed the Tue 15:23 UTC run", "result": "restarted"}
 {"at": "2026-12-08T18:51Z", "repo": "connabyss/trawl", "workflow": "stale-claims", "why": "missed the Tue 15:23 UTC run", "result": "restarted"}
+{"at": "2026-12-09T05:33Z", "repo": "connabyss/connabyss", "workflow": "Findability check", "why": "no run at all for 3+ hours", "result": "restarted"}
+{"at": "2026-12-09T05:33Z", "repo": "connabyss/connabyss", "workflow": "Lessons", "why": "missed the Tue 14:47 UTC run", "result": "restarted"}
+{"at": "2026-12-09T05:33Z", "repo": "connabyss/bite", "workflow": "codeql", "why": "missed the Mon 07:41 UTC run", "result": "restarted"}
+{"at": "2026-12-09T06:07Z", "repo": "connabyss/past-forever", "workflow": "readme smoke", "why": "missed the Tue 13:41 UTC run", "result": "restarted"}
+{"at": "2026-12-09T06:07Z", "repo": "connabyss/past-forever", "workflow": "seats", "why": "no run at all for 3+ hours", "result": "restarted"}
+{"at": "2026-12-09T06:07Z", "repo": "connabyss/bite", "workflow": "readme smoke", "why": "missed the Tue 13:41 UTC run", "result": "restarted"}
+{"at": "2026-12-09T06:07Z", "repo": "connabyss/bite", "workflow": "seats", "why": "no run at all for 3+ hours", "result": "restarted"}
+{"at": "2026-12-09T06:07Z", "repo": "connabyss/trawl", "workflow": "readme smoke", "why": "missed the Tue 13:41 UTC run", "result": "restarted"}
+{"at": "2026-12-09T06:07Z", "repo": "connabyss/trawl", "workflow": "seats", "why": "no run at all for 3+ hours", "result": "restarted"}
+{"at": "2026-12-09T07:14Z", "repo": "connabyss/connabyss.github.io", "workflow": "company", "why": "missed the Tue 11:29 UTC run", "result": "restarted"}
+{"at": "2026-12-09T08:24Z", "repo": "connabyss/past-forever", "workflow": "sign", "why": "missed the Wed 05:07 UTC run", "result": "restarted"}
+{"at": "2026-12-09T09:46Z", "repo": "connabyss/past-forever", "workflow": "fuzz", "why": "missed the Wed 06:41 UTC run", "result": "restarted"}
+{"at": "2026-12-09T09:46Z", "repo": "connabyss/past-forever", "workflow": "siege", "why": "missed the Wed 05:41 UTC run", "result": "restarted"}
+{"at": "2026-12-09T09:46Z", "repo": "connabyss/bite", "workflow": "fuzz", "why": "missed the Wed 06:29 UTC run", "result": "restarted"}
+{"at": "2026-12-09T09:46Z", "repo": "connabyss/trawl", "workflow": "fuzz", "why": "missed the Wed 06:17 UTC run", "result": "restarted"}
+{"at": "2026-12-09T13:11Z", "repo": "connabyss/connabyss", "workflow": "Insights", "why": "missed the Wed 09:29 UTC run", "result": "restarted"}
+{"at": "2026-12-09T13:11Z", "repo": "connabyss/past-forever", "workflow": "welcome", "why": "no run at all for 3+ hours", "result": "restarted"}
+{"at": "2026-12-09T14:25Z", "repo": "connabyss/connabyss.github.io", "workflow": "repair log", "why": "missed the Wed 10:41 UTC run", "result": "restarted"}
+{"at": "2026-12-09T14:25Z", "repo": "connabyss/trawl", "workflow": "welcome", "why": "no run at all for 3+ hours", "result": "restarted"}
+{"at": "2026-12-09T14:43Z", "repo": "connabyss/connabyss.github.io", "workflow": "company", "why": "missed the Wed 11:29 UTC run", "result": "restarted"}

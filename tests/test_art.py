@@ -173,3 +173,30 @@ def test_the_caption_never_runs_off_the_picture():
     key, count = A.caption(c, False)
     used = font.getlength("".join(t for t, _ in key)) + font.getlength("".join(t for t, _ in count))
     assert used <= 1680 - 2 * 40 - 40  # with room between the two
+
+
+def _lum(rgb):
+    v = np.asarray(rgb, float) / 255
+    v = np.where(v <= 0.03928, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
+    return v @ [0.2126, 0.7152, 0.0722]
+
+
+def test_the_caption_reads_even_over_solid_white_threads(monkeypatch):
+    # CH 12-09: "pink failed" and the counts were hard to read where bright threads ran behind them (contrast 1.1:1).
+    # Worst case: a picture that is white everywhere. The band under the words must still give 4.5:1 (WCAG AA).
+    from PIL import Image
+    now, today, before, commits = A.events(live([run(10, run_id=1, state="f")]))
+    c = A.compose(now, today, before, commits)
+    soft = tuple(int(v * 0.6 + 214 * 0.4) for v in c["colors"]["thread"])
+    pink = tuple(int(v) for v in (np.array(c["colors"]["fail"], float) + 255) / 2)
+    for W, H in ((1680, 760), (1000, 1150)):
+        phone = H > W
+        monkeypatch.setattr(A, "caption", lambda c, p, soft=0, pink=0: [[(" ", soft)]] * (3 if p else 2))
+        bg = np.asarray(A.label(c, Image.new("RGB", (W, H), (255, 255, 255))).convert("RGB"), float)
+        monkeypatch.undo()
+        s = W / 1000 if phone else W / 1680
+        pad, line, rows = int(40 * s), int((44 if phone else 40) * s), 3 if phone else 1
+        behind = np.percentile(_lum(bg[H - pad - rows * line:H - pad, pad:W - pad].reshape(-1, 3)), 99)
+        for col in (soft, pink):
+            ratio = (_lum(col) + 0.05) / (behind + 0.05)
+            assert ratio >= 4.5, f"{W}x{H}: caption colour {col} is only {ratio:.1f}:1 over white threads"

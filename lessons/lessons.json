@@ -1,0 +1,37 @@
+[
+ {
+  "date": "2026-12-08",
+  "caught": "The Machine Room's first phone screen was crowded: too many lines and numbers before you could tell what the page is.",
+  "why": "We checked the page on a desktop screen and only glanced at the phone.",
+  "receipt": "https://github.com/connabyss/connabyss.github.io/pull/20",
+  "guard": "connabyss/connabyss.github.io:tests/room_phone.js"
+ },
+ {
+  "date": "2026-12-08",
+  "caught": "The art key used words a first-time visitor couldn't decode (what a thread is, what the colors mean).",
+  "why": "We wrote the key in our own words and never had a fresh reader explain it back.",
+  "receipt": "https://github.com/connabyss/connabyss.github.io/pull/19",
+  "guard": "pending"
+ },
+ {
+  "date": "2026-12-09",
+  "caught": "The run timeline's marks and the phone headline lines were too small to tap (27 px; a thumb needs 44), and the page ran 60 px wider than the window.",
+  "why": "Nobody measured tap sizes or page width; it looked fine with a mouse.",
+  "receipt": "https://github.com/connabyss/connabyss.github.io/pull/22",
+  "guard": "connabyss/connabyss.github.io:tests/room_use.js"
+ },
+ {
+  "date": "2026-12-09",
+  "caught": "The profile art's caption couldn't be read where it sat over bright white and pink threads.",
+  "why": "Contrast was checked against the dark background, not against the picture under the text.",
+  "receipt": "https://github.com/connabyss/connabyss/pull/63",
+  "guard": "pending"
+ },
+ {
+  "date": "2026-12-09",
+  "caught": "A Scorecard code scanning alert on Trawl sat for 18 hours until CH spotted it.",
+  "why": "No robot could read code scanning alerts, so nobody owned them.",
+  "receipt": "https://github.com/connabyss/trawl/pull/132",
+  "guard": "connabyss/trawl:.github/workflows/scorecard.yml#scorecard-sarif"
+ }
+]

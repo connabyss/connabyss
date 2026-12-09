@@ -1,0 +1,75 @@
+name: Insights
+
+# GitHub keeps who visited, cloned and where they came from for only 14 days. Once a day this saves it forever on
+# the `insights` branch (history kept, one commit a day), judges each front-door pull request 14 days after it
+# merged ("did this move anything?"), and collects what first-timers said brought them here. The Machine Room's
+# "where visitors came from" fold reads insights/week.json. No AI, no API key.
+# Traffic needs Administration: read on each repo: INSIGHTS_TOKEN if set, else WATCHDOG_TOKEN.
+
+on:
+  schedule:
+    - cron: "29 9 * * *"  # daily 9:29 UTC (4:29 AM Eastern), after GitHub closes the day
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/scripts/insights.py"
+      - ".github/workflows/insights.yml"
+      - "insights/**"
+      - "tests/test_insights.py"
+
+permissions: {}
+
+concurrency:
+  group: insights-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write  # push to the insights branch (never main)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: { python-version: "3.12" }
+      - name: Test (offline)
+        run: |
+          python -m pip install --quiet pytest==8.4.2
+          python -m pytest -q tests/test_insights.py
+      - name: Get the archive so far
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if git ls-remote --exit-code "https://github.com/${REPO}.git" refs/heads/insights >/dev/null; then
+            git clone -q --branch insights --single-branch "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "$RUNNER_TEMP/data"
+          else
+            git init -q "$RUNNER_TEMP/data" && git -C "$RUNNER_TEMP/data" checkout -q --orphan insights
+            git -C "$RUNNER_TEMP/data" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          fi
+      - name: Dry run on pull requests (saves nothing)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          INSIGHTS_TOKEN: ${{ secrets.INSIGHTS_TOKEN }}
+          WATCHDOG_TOKEN: ${{ secrets.WATCHDOG_TOKEN }}
+        run: python .github/scripts/insights.py "$RUNNER_TEMP/data" --dry-run
+      - name: Gather
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          INSIGHTS_TOKEN: ${{ secrets.INSIGHTS_TOKEN }}
+          WATCHDOG_TOKEN: ${{ secrets.WATCHDOG_TOKEN }}
+        run: python .github/scripts/insights.py "$RUNNER_TEMP/data"
+      - name: Save to the insights branch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          cd "$RUNNER_TEMP/data"
+          git add -A
+          git diff --cached --quiet && { echo "Nothing new."; exit 0; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Insights: $(date -u +%F)"
+          git push -q origin insights

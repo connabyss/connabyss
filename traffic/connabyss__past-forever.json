@@ -1,0 +1,207 @@
+{
+ "views": {
+  "2026-11-24": {
+   "count": 2,
+   "uniques": 2
+  },
+  "2026-11-25": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-11-26": {
+   "count": 2,
+   "uniques": 1
+  },
+  "2026-11-27": {
+   "count": 23,
+   "uniques": 2
+  },
+  "2026-11-28": {
+   "count": 3,
+   "uniques": 2
+  },
+  "2026-11-29": {
+   "count": 107,
+   "uniques": 4
+  },
+  "2026-11-30": {
+   "count": 6,
+   "uniques": 1
+  },
+  "2026-12-01": {
+   "count": 8,
+   "uniques": 3
+  },
+  "2026-12-02": {
+   "count": 45,
+   "uniques": 6
+  },
+  "2026-12-03": {
+   "count": 113,
+   "uniques": 20
+  },
+  "2026-12-04": {
+   "count": 42,
+   "uniques": 2
+  },
+  "2026-12-05": {
+   "count": 0,
+   "uniques": 0
+  },
+  "2026-12-06": {
+   "count": 5,
+   "uniques": 1
+  },
+  "2026-12-07": {
+   "count": 1,
+   "uniques": 1
+  }
+ },
+ "clones": {
+  "2026-11-24": {
+   "count": 6,
+   "uniques": 3
+  },
+  "2026-11-25": {
+   "count": 2,
+   "uniques": 1
+  },
+  "2026-11-26": {
+   "count": 2,
+   "uniques": 1
+  },
+  "2026-11-27": {
+   "count": 117,
+   "uniques": 15
+  },
+  "2026-11-28": {
+   "count": 25,
+   "uniques": 8
+  },
+  "2026-11-29": {
+   "count": 873,
+   "uniques": 83
+  },
+  "2026-11-30": {
+   "count": 278,
+   "uniques": 58
+  },
+  "2026-12-01": {
+   "count": 251,
+   "uniques": 40
+  },
+  "2026-12-02": {
+   "count": 535,
+   "uniques": 74
+  },
+  "2026-12-03": {
+   "count": 770,
+   "uniques": 123
+  },
+  "2026-12-04": {
+   "count": 348,
+   "uniques": 66
+  },
+  "2026-12-05": {
+   "count": 56,
+   "uniques": 29
+  },
+  "2026-12-06": {
+   "count": 271,
+   "uniques": 63
+  },
+  "2026-12-07": {
+   "count": 252,
+   "uniques": 39
+  }
+ },
+ "referrers": {
+  "2026-12-09": [
+   {
+    "from": "github.com",
+    "count": 120,
+    "uniques": 6
+   },
+   {
+    "from": "Google",
+    "count": 1,
+    "uniques": 1
+   },
+   {
+    "from": "rosettacode.org",
+    "count": 1,
+    "uniques": 1
+   }
+  ]
+ },
+ "paths": {
+  "2026-12-09": [
+   {
+    "path": "/connabyss/past-forever",
+    "title": "Overview",
+    "count": 56,
+    "uniques": 8
+   },
+   {
+    "path": "/connabyss/past-forever/pulls",
+    "title": "/pulls",
+    "count": 29,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/past-forever/issues",
+    "title": "/issues",
+    "count": 15,
+    "uniques": 4
+   },
+   {
+    "path": "/connabyss/past-forever/pull/57",
+    "title": "/pull/57",
+    "count": 14,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/past-forever/issues/89",
+    "title": "/issues/89",
+    "count": 10,
+    "uniques": 3
+   },
+   {
+    "path": "/connabyss/past-forever/pull/53",
+    "title": "/pull/53",
+    "count": 10,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/past-forever/pull/75",
+    "title": "/pull/75",
+    "count": 9,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/past-forever/pull/58",
+    "title": "/pull/58",
+    "count": 8,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/past-forever/issues/98",
+    "title": "/issues/98",
+    "count": 6,
+    "uniques": 4
+   },
+   {
+    "path": "/connabyss/past-forever/pull/55",
+    "title": "/pull/55",
+    "count": 6,
+    "uniques": 1
+   }
+  ]
+ },
+ "uniques14": {
+  "2026-12-09": {
+   "views": 28,
+   "clones": 414
+  }
+ }
+}

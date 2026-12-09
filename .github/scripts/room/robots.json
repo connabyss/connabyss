@@ -9,6 +9,13 @@
   "connabyss/connabyss.github.io": "Profile & site"
  },
  "robots": {
+  "connabyss/bite/.github/workflows/readme-smoke.yml": ["README smoke", "runs the README's quick start daily on 3 systems"],
+  "connabyss/bite/.github/workflows/seats.yml": ["Reply clock + nudge", "times the first reply to strangers; offers a second issue after a first merge"],
+  "connabyss/trawl/.github/workflows/readme-smoke.yml": ["README smoke", "runs the README's quick start daily on 3 systems"],
+  "connabyss/trawl/.github/workflows/seats.yml": ["Reply clock + nudge", "times the first reply to strangers; offers a second issue after a first merge"],
+  "connabyss/past-forever/.github/workflows/readme-smoke.yml": ["README smoke", "runs the README's quick start daily on 3 systems"],
+  "connabyss/past-forever/.github/workflows/seats.yml": ["Reply clock + nudge", "times the first reply to strangers; offers a second issue after a first merge"],
+  "connabyss/connabyss.github.io/.github/workflows/company.yml": ["Seat lights + cards", "lights seats outsiders built; draws earned cards"],
   "connabyss/past-forever/.github/workflows/siege.yml": ["Siege attacker", "throws 12 random loops at Past Forever every night"],
   "connabyss/past-forever/.github/workflows/sign.yml": ["Unbroken sign", "repaints the days-without-a-break sign"],
   "connabyss/past-forever/.github/workflows/fuzz.yml": ["Fuzzer", "feeds the engine random loops to find wrong answers"],

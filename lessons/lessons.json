@@ -33,5 +33,12 @@
   "why": "No robot could read code scanning alerts, so nobody owned them.",
   "receipt": "https://github.com/connabyss/trawl/pull/132",
   "guard": "connabyss/trawl:.github/workflows/scorecard.yml#scorecard-sarif"
+ },
+ {
+  "date": "2026-12-09",
+  "caught": "Wording fixed on 12-08 (\"top = midnight, bottom = 11 pm\" was wrong) was changed in the README and the caption but survived in paint.py's docstring.",
+  "why": "We fixed the copies we were looking at and never searched every repo for the old phrase.",
+  "receipt": "https://github.com/connabyss/connabyss/pull/59",
+  "guard": "pending"
  }
 ]

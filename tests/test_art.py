@@ -231,19 +231,20 @@ def test_a_robot_is_broken_until_its_newest_run_passes():
     assert A.compose(*A.events(live(stopped)))["broken"] == []
 
 
-def test_the_ring_round_the_sun_is_white_when_all_is_well_and_pink_when_a_robot_is_broken():
+def test_the_photon_ring_is_made_of_the_threads_that_pass_close():
+    # CH 12-09: a drawn outline looked "cheaply done". The ring is light from real threads skimming the sun:
+    # bright on the side a thread passes, dim where nothing does, and the thread's own colour.
     now, today, before, commits = A.events(live([run(10, run_id=1)]))
     c = A.compose(now, today, before, commits)
     c["sun"] = {"x": 0.5, "y": 0.5, "r": 0.12}
     W, H = 1680, 760
     cx, cy, r = A.sun_at(c, W, H)
-    s = W / 1680
-    at = (int(round(cy)), int(round(cx + r + 1.6 * s)))
-    for broken, want in (([], "white"), ([{"repo": "connabyss/bite", "name": 0, "id": 9, "hour": 3.0, "hours": 2.0}], "pink")):
-        c["broken"] = broken
-        px = np.asarray(A.finish(c, np.zeros((H, W, 3)), labels=False).convert("RGB"), float)[at]
-        pink = px[0] > px[1] + 40
-        assert (want == "pink") == pink and px.max() > 150, f"ring should be {want}, got {px}"
+    light = np.zeros((H, W, 3))
+    light[int(cy - 1.8 * r), :] = np.array(c["colors"]["fail"]) / 255 * 3  # one pink thread passing above
+    _, ring = A.lens(c, light)
+    top, bottom = ring[int(cy - r - 2.2), int(cx)], ring[int(cy + r + 2.2), int(cx)]
+    assert top.sum() > 2 * bottom.sum()  # the far side only gets the dimmer secondary image
+    assert top[0] > top[1], "the ring takes the passing thread's pink"
 
 
 def test_a_broken_robots_threads_fall_toward_the_sun():

@@ -484,6 +484,9 @@ def caption(c, phone, soft=(0, 0, 0), pink=(0, 0, 0)):
     return [key, [(count + " · " + genes, soft)]]
 
 
+CAPTION_SHADE = 235  # how dark the band under the words gets (0-255); tests/test_art.py keeps the words readable
+
+
 def label(c, im):
     """The key and the counts, drawn last so the motion never smears the words."""
     W, H = im.size
@@ -497,16 +500,16 @@ def label(c, im):
     pad, line = int(40 * s), int((44 if phone else 40) * s)
     lines = caption(c, phone, soft, pink)
     rows = len(lines) if phone else 1
-    shade = Image.new("L", (W, H), 0)  # a soft dark band so the words read on any picture
-    ImageDraw.Draw(shade).rectangle([0, H - rows * line - pad, W, H], fill=150)
-    shade = shade.filter(ImageFilter.GaussianBlur(int(30 * s)))
+    shade = Image.new("L", (W, H), 0)  # a soft dark band so the words read on any picture, even over white threads
+    ImageDraw.Draw(shade).rectangle([0, H - rows * line - pad - int(46 * s), W, H], fill=CAPTION_SHADE)
+    shade = shade.filter(ImageFilter.GaussianBlur(int(26 * s)))
     im.paste(Image.new("RGB", (W, H), tuple(int(v) for v in BASE)), (0, 0), shade)
     for k, parts in enumerate(lines):
         y = H - pad - (len(lines) - k) * line if phone else H - pad - line
         width = d.textlength("".join(t for t, _ in parts), font=font)
         x = W - pad - width if (not phone and k == 1) else pad  # desktop: key left, counts right
         for text, col in parts:
-            d.text((x, y), text, font=font, fill=col)
+            d.text((x, y), text, font=font, fill=col, stroke_width=max(1, int(3 * s)), stroke_fill=tuple(int(v * 0.5) for v in BASE))
             x += d.textlength(text, font=font)
     mask = Image.new("L", (W, H), 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, W - 1, H - 1], int(18 * s), fill=255)

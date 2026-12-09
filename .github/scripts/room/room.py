@@ -132,7 +132,7 @@ def gather(gh, watch, robots, now, reader=None):
                 row.update(state="late", note=f"missed its {slot:%a %H:%M} UTC run")
             else:
                 row.update(state="running",
-                           note=f"ran {ago(w.when(last['created_at']), now)}" if last else "waiting for its first run")
+                           note=f"ran {ago(w.when(last['created_at']), now)}" if last else "waiting for its first scheduled run")
             rows.append(row)
 
     # The PC robots: one shared "last seen", from Night Clerk's newest comment.

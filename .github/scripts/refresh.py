@@ -151,9 +151,10 @@ CARDS = [  # (picture name, where the card goes, alt text); {streak} is filled i
 
 
 def cards_img(data):
-    """The three project cards, each linked to its own try-it page, on one line. Desktops see the three side by side
-    (width 33% each); phones get blank.png in their place and the stacked picture instead, which desktops see as
-    blank.png. The ?v= carries the streak so phones fetch a fresh Past Forever card."""
+    """The three project cards, each linked to its own try-it page. Desktops see the three side by side (width 33%
+    each) and phones see blank.png there; phones get the same three cards again, full width and one under another,
+    each with its own link, which desktops see as a 1-pixel blank.png. Every card stays tappable on a phone (the old
+    single stacked picture had no link). The ?v= carries the streak so phones fetch a fresh Past Forever card."""
     _, _, days, _ = sun_numbers(data)
     v = "x" if days is None else days
     streak = "Nobody has broken it yet." if days is None else f"Unbroken {days} day{'' if days == 1 else 's'}."
@@ -162,8 +163,10 @@ def cards_img(data):
         f'<a href="{url}"><picture>{phone.format(src=f"{SUN}/blank.png")}'
         f'<img src="{SUN}/card-{key}.png?v={v}" width="33%" alt="{alt.format(streak=streak)}"></picture></a>'
         for key, url, alt in CARDS)
-    stacked = (f'<picture>{phone.format(src=f"{SUN}/cards-phone.png?v={v}")}'
-               f'<img src="{SUN}/blank.png" width="100%" alt=""></picture>')
+    stacked = "".join(
+        f'<a href="{url}"><picture>{phone.format(src=f"{SUN}/card-{key}.png?v={v}")}'
+        f'<img src="{SUN}/blank.png" width="100%" alt=""></picture></a>'
+        for key, url, _ in CARDS)
     return desk + stacked
 
 

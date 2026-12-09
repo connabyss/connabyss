@@ -69,11 +69,15 @@ def test_merged_line_is_bold_count_a_few_names_and_one_link():
 
 def test_cards_are_one_line_each_linked_to_its_own_page_with_a_phone_swap():
     tag = refresh.cards_img(json.dumps(WALL))
-    assert "\n" not in tag and tag.count("<a href=") == 3 and tag.count("<picture>") == 4
+    assert "\n" not in tag and tag.count("<a href=") == 6 and tag.count("<picture>") == 6
     for key, url, _ in refresh.CARDS:
-        assert f'<a href="{url}"><picture>' in tag and f"card-{key}.png?v=16" in tag
-    assert tag.count('width="33%"') == 3 and tag.count('media="(max-width: 600px)"') == 4
-    assert tag.count("blank.png") == 4 and "cards-phone.png?v=16" in tag  # phones swap both ways
+        assert tag.count(f'<a href="{url}"><picture>') == 2  # once for desktops, once for phones
+        assert tag.count(f"card-{key}.png?v=16") == 2
+        assert f'srcset="{refresh.SUN}/card-{key}.png?v=16"' in tag  # the phone copy shows the card itself
+    assert tag.count('width="33%"') == 3 and tag.count('width="100%"') == 3
+    assert tag.count('media="(max-width: 600px)"') == 6 and tag.count("blank.png") == 6  # phones swap both ways
+    # every picture a phone shows sits inside a link (the old stacked phone picture had none)
+    assert "<picture>" not in tag.replace('"><picture>', "")
     assert "Unbroken 16 days." in tag and "…918212890625" in tag and "0.30000000000000004" in tag
     assert "Unbroken 1 day." in refresh.cards_img(json.dumps({**WALL, "pf": {"days": 1}}))
     none = refresh.cards_img(json.dumps({k: v for k, v in WALL.items() if k != "pf"}))

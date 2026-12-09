@@ -23,3 +23,4 @@
 {"at": "2026-12-09T06:07Z", "repo": "connabyss/bite", "workflow": "seats", "why": "no run at all for 3+ hours", "result": "restarted"}
 {"at": "2026-12-09T06:07Z", "repo": "connabyss/trawl", "workflow": "readme smoke", "why": "missed the Tue 13:41 UTC run", "result": "restarted"}
 {"at": "2026-12-09T06:07Z", "repo": "connabyss/trawl", "workflow": "seats", "why": "no run at all for 3+ hours", "result": "restarted"}
+{"at": "2026-12-09T07:14Z", "repo": "connabyss/connabyss.github.io", "workflow": "company", "why": "missed the Tue 11:29 UTC run", "result": "restarted"}

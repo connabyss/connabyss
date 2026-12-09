@@ -250,12 +250,21 @@ def place_sun(c, light):
         return None
     r = base[2]
     k = 4  # score on a quarter-size map: it's smooth and this keeps it quick
-    lum = light.sum(-1)[: h // k * k, : w // k * k].reshape(h // k, k, w // k, k).mean((1, 3))
+    # score what the eye sees (the tone curve finish() uses), so one blown-out ribbon doesn't outweigh a whole current
+    seen = 1 - np.exp(-light.sum(-1) / 3 * 24 / TAU)
+    lum = seen[: h // k * k, : w // k * k].reshape(h // k, k, w // k, k).mean((1, 3))
     H, W = lum.shape
+    pad = int(math.ceil(2.3 * r / k))  # zero padding, so the score never wraps round from the far edge
+    P = np.pad(lum, pad)
+    yy, xx = np.mgrid[-pad:pad + 1, -pad:pad + 1]
+    d = np.sqrt(yy ** 2 + xx ** 2) * k / r
+    ring, disc = (d > 1.1) & (d < 2.2), d < 1.0
+    kern = ring / ring.sum() - 0.5 * disc / disc.sum()  # bright all round it, without hiding the current under it
+    KP = np.zeros_like(P)
+    KP[: kern.shape[0], : kern.shape[1]] = kern
+    KP = np.roll(KP, (-pad, -pad), (0, 1))
+    score = np.real(np.fft.ifft2(np.fft.fft2(P) * np.fft.fft2(KP)))[pad: pad + H, pad: pad + W]
     yy, xx = np.mgrid[0:H, 0:W]
-    d = np.sqrt(np.minimum(yy, H - yy) ** 2 + np.minimum(xx, W - xx) ** 2) * k / r  # distance, wrapped for the FFT
-    kern = ((d > 1.1) & (d < 2.2)) / max(1, ((d > 1.1) & (d < 2.2)).sum()) - 2.0 * (d < 1.0) / max(1, (d < 1.0).sum())
-    score = np.real(np.fft.ifft2(np.fft.fft2(lum) * np.fft.fft2(kern)))
     lo = (0.22 * h if w > h else 0.03 * h) + r * 1.12
     hi = max(lo, band_top(w, h) - r * 1.12)
     ok = (yy * k >= lo) & (yy * k <= hi) & (xx * k >= r * 1.12) & (xx * k <= w - r * 1.12)

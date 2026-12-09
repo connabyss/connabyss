@@ -273,3 +273,17 @@ def test_the_sun_sits_beside_the_brightest_current():
     cx, cy, r = A.place_sun(c, light)
     gap = min(abs(cy - 400), abs(cy - 412))
     assert r * 1.0 <= gap <= r * 2.2, f"sun {gap:.0f}px from the current, radius {r:.0f}"
+
+
+def test_the_sun_goes_by_the_current_people_see_not_one_blown_out_thread():
+    # CH 12-09, first try of the placement: the sun landed in an empty pocket by the left edge. The score read raw
+    # light, so one thin ribbon 60x over full white beat a whole current. It now scores what the eye sees.
+    now, today, before, commits = A.events(live([run(10, run_id=1)]))
+    c = A.compose(now, today, before, commits)
+    c["sun"] = {"x": 0.5, "y": 0.5, "r": 0.1}
+    W, H = 1680, 760
+    light = np.zeros((H, W, 3))
+    light[300:420, 900:1500] = 1.0   # the day's big current, already full white to the eye
+    light[150:154, 300:700] = 60.0   # one thin blown-out thread far from it
+    cx, cy, r = A.place_sun(c, light)
+    assert 900 - 2.2 * r <= cx <= 1500 + 2.2 * r, f"sun at x={cx:.0f}, not by the big current"

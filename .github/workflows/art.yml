@@ -116,7 +116,7 @@ jobs:
           cd "$RUNNER_TEMP"
           git init -q pub && cd pub
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
-          FILES="art.png art-phone.png art-phone.webp art-pulse.webp art.json canvas.png canvas-phone.png genome.json lineage.json DNA.md"
+          FILES="art.png art-phone.png art-phone.webp art-pulse.webp art.json canvas.png canvas-phone.png canvas-fail.png canvas-phone-fail.png genome.json lineage.json DNA.md"
           git checkout -q --orphan art
           for f in $FILES; do cp "../$f" .; done
           git add $FILES

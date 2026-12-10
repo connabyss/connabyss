@@ -7,6 +7,8 @@ Fixes and tests I've sent to other projects, most found with [Bite](https://gith
 Every pull request of mine merged into another project, newest first. This list updates itself every day.
 
 <!-- auto:merged-all -->
+- **PyBoy**
+  - Emulate the DMG STAT write quirk ([#453](https://github.com/Baekalfen/PyBoy/pull/453))
 - **pldb**
   - Add Trawl and Past Forever ([#700](https://github.com/breck7/pldb/pull/700))
 - **lumibot**

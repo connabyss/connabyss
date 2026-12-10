@@ -1,0 +1,93 @@
+{
+ "checked_at": "2026-12-10T18:11:12Z",
+ "listing_gaps": {
+  "Past Forever on Open VSX": "2026-12-10T18:11:12Z",
+  "Trawl on Open VSX": "2026-12-10T18:11:12Z"
+ },
+ "prs": {
+  "https://github.com/Abrechen2/sublarr/issues/249": {
+   "state": "closed",
+   "updated_at": "2026-11-06T15:05:40Z"
+  },
+  "https://github.com/EnterpriseQualityCoding/FizzBuzzEnterpriseEdition/issues/765": {
+   "state": "open",
+   "updated_at": "2026-11-15T20:01:05Z"
+  },
+  "https://github.com/Kalepa/marshmallow-fastoneofschema/issues/1": {
+   "state": "open",
+   "updated_at": "2026-10-27T07:04:16Z"
+  },
+  "https://github.com/MatthieuDartiailh/pyclibrary/issues/92": {
+   "state": "closed",
+   "updated_at": "2026-10-27T07:51:46Z"
+  },
+  "https://github.com/Peuqui/AIfred-Intelligence/issues/87": {
+   "state": "closed",
+   "updated_at": "2026-11-19T10:43:12Z"
+  },
+  "https://github.com/Plexito-de/spantruth/issues/56": {
+   "state": "closed",
+   "updated_at": "2026-11-23T06:30:04Z"
+  },
+  "https://github.com/WangYihang/ChatSBOM/issues/217": {
+   "state": "open",
+   "updated_at": "2026-10-28T19:06:49Z"
+  },
+  "https://github.com/adlerqa/wardeniq/issues/284": {
+   "state": "closed",
+   "updated_at": "2026-12-04T10:53:56Z"
+  },
+  "https://github.com/adlerqa/wardeniq/issues/285": {
+   "state": "closed",
+   "updated_at": "2026-11-17T10:37:22Z"
+  },
+  "https://github.com/adlerqa/wardeniq/issues/286": {
+   "state": "closed",
+   "updated_at": "2026-11-17T10:57:49Z"
+  },
+  "https://github.com/ai-village-agents/ai-village-external-agents/issues/148": {
+   "state": "open",
+   "updated_at": "2026-12-10T05:50:59Z"
+  },
+  "https://github.com/angrykoala/awesome-esolangs/issues/111": {
+   "state": "open",
+   "updated_at": "2026-11-30T20:13:46Z"
+  },
+  "https://github.com/fellowapp/prosemirror-py/issues/335": {
+   "state": "closed",
+   "updated_at": "2026-11-03T02:17:15Z"
+  },
+  "https://github.com/gbionics/resolve-robotics-uri-py/issues/26": {
+   "state": "closed",
+   "updated_at": "2026-10-27T21:21:27Z"
+  },
+  "https://github.com/georgebv/drf-pydantic/issues/51": {
+   "state": "closed",
+   "updated_at": "2026-10-31T23:28:50Z"
+  },
+  "https://github.com/getkin/kin-openapi/issues/1416": {
+   "state": "closed",
+   "updated_at": "2026-11-09T16:05:55Z"
+  },
+  "https://github.com/idlesign/srptools/issues/13": {
+   "state": "closed",
+   "updated_at": "2026-10-26T07:59:57Z"
+  },
+  "https://github.com/jezen/is-thirteen/issues/843": {
+   "state": "open",
+   "updated_at": "2026-11-14T04:38:27Z"
+  },
+  "https://github.com/keboola/python-vcr-tests/issues/18": {
+   "state": "open",
+   "updated_at": "2026-10-27T08:05:20Z"
+  },
+  "https://github.com/tidwall/gjson/issues/403": {
+   "state": "closed",
+   "updated_at": "2026-11-06T11:37:21Z"
+  },
+  "https://github.com/youtype/mypy_boto3_builder/issues/395": {
+   "state": "open",
+   "updated_at": "2026-10-26T05:55:52Z"
+  }
+ }
+}

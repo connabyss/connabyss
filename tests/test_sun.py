@@ -127,7 +127,7 @@ def test_shift_tiles_say_the_real_numbers():
     assert tiles["runs"][2:5] == ("938", "2 failed runs", "bad")
     assert tiles["merged"][2:4] == ("30", "across 6 repos")
     assert tiles["siege"][2:5] == ("25", "0 got through", "good")
-    assert tiles["hunt"][2:4] == ("17.9T", "17% of the way")
+    assert tiles["hunt"][2:4] == ("17.9T", "a(13) is past this")  # no percent of a made-up end
     flagged = {t[0]: t for t in paint.shift_tiles(shift_cases()[3])}
     assert flagged["merged"][3] == "2 merged by a robot" and flagged["siege"][3:5] == ("1 flagged for a look", "bad")
     quiet = {t[0]: t for t in paint.shift_tiles(shift_cases()[1])}
@@ -136,7 +136,7 @@ def test_shift_tiles_say_the_real_numbers():
     assert paint.short(999) == "999" and paint.short(12345) == "12,345" and paint.short(2_500_000_000) == "2.5B"
 
 
-def test_shift_tiles_paint_the_same_size_side_by_side_and_as_phone_strips():
+def test_shift_tiles_paint_the_same_size_side_by_side_and_two_to_a_row_on_phones():
     tiles = paint.shift_tiles(SHIFT)
     wide = [paint.paint_shift_tile(t, "wide", i) for i, t in enumerate(tiles)]
     phone = [paint.paint_shift_tile(t, "phone", i) for i, t in enumerate(tiles)]
@@ -144,7 +144,7 @@ def test_shift_tiles_paint_the_same_size_side_by_side_and_as_phone_strips():
     w, h = wide[0].size
     assert h < w  # four in a row stay short on a desktop
     pw, ph = phone[0].size
-    assert pw == 820 and ph * 4 < pw * 1.2  # four phone strips together stay shorter than one screen
+    assert ph * 2 < pw * 2 * 1.0  # the 2x2 phone block is no taller than it is wide
 
 
 def test_main_writes_every_shift_picture_even_on_a_bare_day(tmp_path):

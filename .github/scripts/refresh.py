@@ -278,9 +278,10 @@ def is_public(url):
 
 def shift_img(data, hire=False):
     """The shift report's tiles, one line, each tile linked to its receipt. Desktops see the tiles side by side,
-    phones see the same tiles as short strips one under another (the cards' blank.png swap). The address carries
-    the hour of the window's end, so GitHub's phone app fetches fresh tiles. Under it, one small line: the window, and once the night
-    shift kit is public, a link to hire it."""
+    phones see bigger-type tiles two to a row (the cards' blank.png swap; two to a row also keeps the empty lines
+    the hidden phone copies leave on a desktop to two). The small line explaining them sits right above them. The address carries
+    the hour of the window's end, so GitHub's phone app fetches fresh tiles. Once the night shift kit is public,
+    the small line also links to hiring it."""
     shift = json.loads(data)["shift"]
     keys = shift_keys(shift)
     links = shift_links(shift)
@@ -293,13 +294,13 @@ def shift_img(data, hire=False):
         for k in keys)
     stacked = "".join(
         f'<a href="{links[k]}"><picture>{phone.format(src=f"{SUN}/shift-{k}-phone.png?v={v}")}'
-        f'<img src="{SUN}/blank.png" width="100%" alt=""></picture></a>'
+        f'<img src="{SUN}/blank.png" width="50%" alt=""></picture></a>'
         for k in keys)
     note = (f"The night shift's last 24 hours, to {et_hour(shift['at'])}. A robot repaints it through the day; "
             "tap a number to check it.")
     if hire:
         note += f' <a href="{HIRE}">Hire the night shift for your repo →</a>'
-    return desk + stacked + f"\n\n<sub>{note}</sub>"
+    return f"<sub>{note}</sub>\n\n" + desk + stacked
 
 
 ART = "https://raw.githubusercontent.com/connabyss/connabyss/art"

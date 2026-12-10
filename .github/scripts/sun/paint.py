@@ -335,7 +335,8 @@ def shift_tiles(shift):
                           "→ the Siege"))
     hunt = shift.get("hunt")
     if hunt:
-        sub = f"{hunt['done']}% of the way" if hunt.get("done") is not None else "numbers cleared"
+        # no percent: the hunt's end (1e14) is only how far the search tables reach, not a proven bound on a(13)
+        sub = "a(13) is past this"
         tiles.append(("hunt", "HUNT FOR a(13), CLEARED", short(hunt["cleared_to"]), sub, "dim", "→ live status"))
     return tiles
 
@@ -352,55 +353,75 @@ def shift_ground(w, h, seed):
     return Image.fromarray(np.clip(ground, 0, 255).astype(np.uint8)).convert("RGBA")
 
 
+def wrap(text, f, width):
+    """Split text into lines that fit width, at spaces."""
+    lines, line = [], ""
+    for word in text.split():
+        trial = f"{line} {word}".strip()
+        if line and f.getlength(trial) > width:
+            lines.append(line)
+            line = word
+        else:
+            line = trial
+    return lines + [line]
+
+
+def accent(img, h):
+    """One clean bar down the left edge, the avatar's magenta fading into its cyan."""
+    bar = Image.new("RGBA", (3, h - 40), (0, 0, 0, 0))
+    for y in range(h - 40):
+        t = y / max(1, h - 41)
+        col = tuple(int(MAG[i] * (1 - t) + CYA[i] * t) for i in range(3))
+        for x in range(3):
+            bar.putpixel((x, y), col + (230,))
+    img.alpha_composite(bar, (3, 20))
+
+
 def paint_shift_tile(tile, layout="wide", seed=0):
-    """One shift tile. Wide: a near-square tile, four sit side by side at width 25% (clear side margins built in).
-    Phone: a short full-width strip, number on the left, words on the right, so four stack without getting tall."""
+    """One shift tile. Wide: four sit side by side at width 25%. Phone: a bigger-type tile, two side by side at
+    width 50%, so four make a 2x2 block that reads at phone size. Side margins are built in."""
     key, label, big, sub, style, foot = tile
     wide = layout == "wide"
-    margin = 10 if wide else 0
-    w, h = (420, 286) if wide else (820, 196)
+    margin = 10 if wide else 9
+    w = 420
+    c = SHIFT_COLORS
+    pad = 28 if wide else 26
+    fl = font("Bold", 22 if wide else 30)
+    if wide:
+        while fl.getlength(label) > w - 2 * pad and fl.size > 14:
+            fl = font("Bold", fl.size - 1)
+        labels = [label]
+    else:
+        labels = wrap(label, fl, w - 2 * pad)
+    fs = 24 if wide else 30
+    fb = font("Bold", 76 if wide else 96)
+    while fb.getlength(big) > w - 2 * pad:
+        fb = font("Bold", fb.size - 2)
+    lab_h = int(fl.size * 1.25) * 2  # room for two label lines on phones, so every tile is the same size
+    big_y = pad + (fl.size + 12 if wide else lab_h + 4)
+    sub_y = big_y + (106 if wide else 128)
+    line_y = sub_y + int(fs * 1.9)
+    foot_y = line_y + 14
+    h = foot_y + int(fs * 1.25) + pad
     tile_img = shift_ground(w, h, 900 + seed)
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    c = SHIFT_COLORS
-    if wide:
-        pad = 28
-        fl = font("Bold", 22)
-        while fl.getlength(label) > w - 2 * pad and fl.size > 14:
-            fl = font("Bold", fl.size - 1)
-        d.text((pad, pad), label, font=fl, fill=c["label"] + (255,))
-        fb = font("Bold", 76)
-        while fb.getlength(big) > w - 2 * pad:
-            fb = font("Bold", fb.size - 2)
-        d.text((pad - 3, pad + 34), big, font=fb, fill=c["big"] + (255,))
-        d.text((pad, 168), sub, font=font("Medium" if style == "dim" else "Bold", 24), fill=c[style] + (255,))
-        d.line([pad, 214, w - pad, 214], fill=MINT + (60,), width=2)
-        d.text((pad, 228), foot, font=font("Bold", 24), fill=c["cta"] + (255,))
-    else:
-        pad = 34
-        fb = font("Bold", 92)
-        col = 300
-        while fb.getlength(big) > col - pad - 20:
-            fb = font("Bold", fb.size - 2)
-        d.text((pad - 3, h / 2 - 4), big, font=fb, fill=c["big"] + (255,), anchor="lm")
-        x = col + 16
-        fl = font("Bold", 30)
-        while fl.getlength(label) > w - x - pad and fl.size > 18:
-            fl = font("Bold", fl.size - 1)
-        d.text((x, 30), label, font=fl, fill=c["label"] + (255,))
-        d.text((x, 82), sub, font=font("Medium" if style == "dim" else "Bold", 32), fill=c[style] + (255,))
-        d.text((x, 134), foot, font=font("Bold", 32), fill=c["cta"] + (255,))
+    top = pad + (2 - len(labels)) * int(fl.size * 1.25) if not wide else pad  # a short label sits on the number
+    for i, text in enumerate(labels):
+        d.text((pad, top + i * int(fl.size * 1.25)), text, font=fl, fill=c["label"] + (255,))
+    d.text((pad - 3, big_y), big, font=fb, fill=c["big"] + (255,))
+    d.text((pad, sub_y), sub, font=font("Medium" if style == "dim" else "Bold", fs), fill=c[style] + (255,))
+    d.line([pad, line_y, w - pad, line_y], fill=MINT + (60,), width=2)
+    d.text((pad, foot_y), foot, font=font("Bold", fs), fill=c["cta"] + (255,))
     g = np.asarray(layer.filter(ImageFilter.GaussianBlur(6))).astype(np.float32)
     g[..., 3] *= 0.35
     tile_img.alpha_composite(Image.fromarray(g.astype(np.uint8)))
     tile_img.alpha_composite(layer)
-    fr = ImageDraw.Draw(tile_img)
-    fr.line([2, 22, 2, h * 0.42], fill=MAG + (110,), width=2)
-    fr.line([5, h * 0.5, 5, h - 22], fill=CYA + (90,), width=2)
+    accent(tile_img, h)
     corners = Image.new("L", (w, h), 0)
     ImageDraw.Draw(corners).rounded_rectangle([0, 0, w - 1, h - 1], 16, fill=255)
     tile_img.putalpha(corners)
-    out = Image.new("RGBA", (w + 2 * margin, h + (0 if wide else 16)), (0, 0, 0, 0))
+    out = Image.new("RGBA", (w + 2 * margin, h + (0 if wide else 18)), (0, 0, 0, 0))
     out.alpha_composite(tile_img, (margin, 0))
     return out
 

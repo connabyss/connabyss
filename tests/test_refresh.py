@@ -116,7 +116,7 @@ def test_shift_head_links_both_claims():
 
 def test_shift_img_links_every_number_to_its_receipt_with_a_phone_swap():
     tag = refresh.shift_img(json.dumps({**WALL, "shift": SHIFT}))
-    tiles, caption = tag.split("\n\n")
+    caption, tiles = tag.split("\n\n")  # the key sits right above what it explains
     assert "\n" not in tiles and tiles.count("<a href=") == 8 and tiles.count("<picture>") == 8
     assert "<picture>" not in tiles.replace('"><picture>', "")  # every picture sits inside a link
     links = refresh.shift_links(SHIFT)
@@ -124,7 +124,7 @@ def test_shift_img_links_every_number_to_its_receipt_with_a_phone_swap():
         assert tiles.count(f'<a href="{links[k]}"><picture>') == 2  # once for desktops, once for phones
         assert tiles.count(f"shift-{k}.png?v=2026-12-10T23") == 1
         assert tiles.count(f"shift-{k}-phone.png?v=2026-12-10T23") == 1
-    assert tiles.count('width="25%"') == 4 and tiles.count('width="100%"') == 4
+    assert tiles.count('width="25%"') == 4 and tiles.count('width="50%"') == 4
     # the merged tile opens exactly the search the number counted
     assert "merged%3A2026-12-09T23%3A13%3A12Z..2026-12-10T23%3A13%3A12Z" in links["merged"]
     assert "is%3Apublic" in links["merged"] and links["hunt"].endswith("/trawl/issues/127")
@@ -138,7 +138,7 @@ def test_shift_img_hire_link_only_once_the_kit_is_public_and_fewer_tiles_widen()
     assert 'href="https://github.com/connabyss/night-shift">Hire the night shift' in hired
     bare = {k: v for k, v in SHIFT.items() if k not in ("siege", "hunt")}
     tag = refresh.shift_img(json.dumps({**WALL, "shift": bare}))
-    assert tag.count('width="50%"') == 2 and "shift-hunt" not in tag and "shift-siege" not in tag
+    assert tag.count('width="50%"') == 4 and "shift-hunt" not in tag and "shift-siege" not in tag
 
 
 def test_is_public_reads_the_repo_and_says_no_when_it_cant(monkeypatch):

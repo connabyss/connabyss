@@ -36,9 +36,11 @@ class FakeGH:
 
 
 class FakeReader:
-    def __init__(self, runs=None, comments=None, issues=None, labeled=None, closer=None):
+    def __init__(self, runs=None, comments=None, issues=None, labeled=None, closer=None, touched=False, closed=None,
+                 blind=False):
         self._runs, self._comments = runs or {}, comments or []
         self._issues, self._labeled, self._closer = issues or [], labeled or {}, closer
+        self._touched, self._closed, self._blind, self.asked = touched, closed or [], blind, []
 
     def runs(self, repo, wf_id):
         return self._runs.get(wf_id, [])
@@ -54,6 +56,16 @@ class FakeReader:
 
     def closer(self, repo, number):
         return self._closer
+
+    def touched_since(self, repo, path, ref, since):
+        if self._blind:
+            raise R.urllib.error.URLError("down")
+        self.asked.append(("touched", path, since))
+        return self._touched
+
+    def closed_since(self, repo, text, since):
+        self.asked.append(("closed", text, since))
+        return self._closed
 
 
 def run(conclusion, hours_ago, event="schedule"):
@@ -176,3 +188,32 @@ def test_painter_draws_all_three_pictures(tmp_path):
     for layout in ("wide", "phone"):
         assert room_paint.paint_room(room, layout).width in (1680, 820)
     assert room_paint.paint_strip(room).size == (1680, 120)
+
+
+def test_a_failure_fixed_since_is_not_filed_again():
+    # bite #386: the room filed a starter issue about run 48360036897 hours after #382 fixed it (#378 described it)
+    files = {".github/workflows/fuzz.yml": DAILY}
+    rd = FakeReader(runs={0: [run("failure", 5)]}, touched=True)
+    room = gather(files, rd)
+    r = fuzz(room)
+    assert r["state"] == "broken" and r["hold"] == "fix merged" and "waiting for its next run" in r["note"]
+    assert ("touched", ".github/workflows/fuzz.yml", iso(NOW - timedelta(hours=5))) in rd.asked
+    assert R.to_file(room, ROBOTS) == []
+    # an issue about that run, closed since it ran, holds it too (here: one naming the run id)
+    room = gather(files, FakeReader(runs={0: [run("failure", 5)]}, closed=[378]))
+    assert fuzz(room)["hold"] == "issue closed" and "#378" in fuzz(room)["note"] and R.to_file(room, ROBOTS) == []
+    # so does the room's own issue for this robot, closed after the run
+    mine = {"number": 9, "state": "closed", "closed_at": iso(NOW - timedelta(hours=1)), "html_url": "u",
+            "body": "<!-- machine-room:me/pf/.github/workflows/fuzz.yml -->"}
+    room = gather(files, FakeReader(runs={0: [run("failure", 5)]}, issues=[mine]))
+    assert fuzz(room)["hold"] == "issue closed" and R.to_file(room, ROBOTS) == []
+
+
+def test_a_failure_nobody_touched_is_still_filed_and_a_blind_check_holds_it():
+    files = {".github/workflows/fuzz.yml": DAILY}
+    old = {"number": 9, "state": "closed", "closed_at": iso(NOW - timedelta(hours=9)), "html_url": "u",
+           "body": "<!-- machine-room:me/pf/.github/workflows/fuzz.yml -->"}  # closed BEFORE this failure
+    room = gather(files, FakeReader(runs={0: [run("failure", 5)]}, issues=[old]))
+    assert "hold" not in fuzz(room) and [r["name"] for r in R.to_file(room, ROBOTS)] == ["Fuzzer"]
+    room = gather(files, FakeReader(runs={0: [run("failure", 5)]}, blind=True))
+    assert fuzz(room)["hold"] == "couldn't check" and R.to_file(room, ROBOTS) == []

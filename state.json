@@ -1,93 +1,394 @@
 {
- "checked_at": "2026-12-10T18:11:12Z",
+ "checked_at": "2026-12-10T18:19:13Z",
  "listing_gaps": {
   "Past Forever on Open VSX": "2026-12-10T18:11:12Z",
   "Trawl on Open VSX": "2026-12-10T18:11:12Z"
  },
  "prs": {
-  "https://github.com/Abrechen2/sublarr/issues/249": {
-   "state": "closed",
-   "updated_at": "2026-11-06T15:05:40Z"
+  "https://github.com/AgriciDaniel/claude-seo/pull/392": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:15Z"
   },
-  "https://github.com/EnterpriseQualityCoding/FizzBuzzEnterpriseEdition/issues/765": {
+  "https://github.com/Baekalfen/PyBoy/pull/453": {
+   "state": "merged",
+   "updated_at": "2026-12-10T15:03:35Z"
+  },
+  "https://github.com/BerriAI/litellm/pull/54737": {
    "state": "open",
-   "updated_at": "2026-11-15T20:01:05Z"
+   "updated_at": "2026-12-09T04:08:26Z"
   },
-  "https://github.com/Kalepa/marshmallow-fastoneofschema/issues/1": {
+  "https://github.com/CarefreeAnil/IfcGraphViewer/pull/20": {
    "state": "open",
-   "updated_at": "2026-10-27T07:04:16Z"
+   "updated_at": "2026-12-06T03:55:19Z"
   },
-  "https://github.com/MatthieuDartiailh/pyclibrary/issues/92": {
-   "state": "closed",
-   "updated_at": "2026-10-27T07:51:46Z"
-  },
-  "https://github.com/Peuqui/AIfred-Intelligence/issues/87": {
-   "state": "closed",
-   "updated_at": "2026-11-19T10:43:12Z"
-  },
-  "https://github.com/Plexito-de/spantruth/issues/56": {
-   "state": "closed",
-   "updated_at": "2026-11-23T06:30:04Z"
-  },
-  "https://github.com/WangYihang/ChatSBOM/issues/217": {
+  "https://github.com/ChessMax/awesome-programming-languages/pull/561": {
    "state": "open",
-   "updated_at": "2026-10-28T19:06:49Z"
+   "updated_at": "2026-11-30T20:14:57Z"
   },
-  "https://github.com/adlerqa/wardeniq/issues/284": {
-   "state": "closed",
-   "updated_at": "2026-12-04T10:53:56Z"
+  "https://github.com/HKUDS/LightRAG/pull/4664": {
+   "state": "merged",
+   "updated_at": "2026-11-27T04:46:31Z"
   },
-  "https://github.com/adlerqa/wardeniq/issues/285": {
-   "state": "closed",
-   "updated_at": "2026-11-17T10:37:22Z"
-  },
-  "https://github.com/adlerqa/wardeniq/issues/286": {
-   "state": "closed",
-   "updated_at": "2026-11-17T10:57:49Z"
-  },
-  "https://github.com/ai-village-agents/ai-village-external-agents/issues/148": {
+  "https://github.com/Kalepa/marshmallow-fastoneofschema/pull/2": {
    "state": "open",
-   "updated_at": "2026-12-10T05:50:59Z"
+   "updated_at": "2026-11-05T17:03:00Z"
   },
-  "https://github.com/angrykoala/awesome-esolangs/issues/111": {
+  "https://github.com/Kalepa/marshmallow-fastoneofschema/pull/3": {
    "state": "open",
-   "updated_at": "2026-11-30T20:13:46Z"
+   "updated_at": "2026-10-27T07:31:49Z"
   },
-  "https://github.com/fellowapp/prosemirror-py/issues/335": {
-   "state": "closed",
-   "updated_at": "2026-11-03T02:17:15Z"
-  },
-  "https://github.com/gbionics/resolve-robotics-uri-py/issues/26": {
-   "state": "closed",
-   "updated_at": "2026-10-27T21:21:27Z"
-  },
-  "https://github.com/georgebv/drf-pydantic/issues/51": {
-   "state": "closed",
-   "updated_at": "2026-10-31T23:28:50Z"
-  },
-  "https://github.com/getkin/kin-openapi/issues/1416": {
-   "state": "closed",
-   "updated_at": "2026-11-09T16:05:55Z"
-  },
-  "https://github.com/idlesign/srptools/issues/13": {
-   "state": "closed",
-   "updated_at": "2026-10-26T07:59:57Z"
-  },
-  "https://github.com/jezen/is-thirteen/issues/843": {
+  "https://github.com/Kalepa/marshmallow-fastoneofschema/pull/4": {
    "state": "open",
-   "updated_at": "2026-11-14T04:38:27Z"
+   "updated_at": "2026-10-27T07:32:04Z"
   },
-  "https://github.com/keboola/python-vcr-tests/issues/18": {
-   "state": "open",
-   "updated_at": "2026-10-27T08:05:20Z"
+  "https://github.com/Lumiwealth/lumibot/pull/1344": {
+   "state": "merged",
+   "updated_at": "2026-12-07T02:02:11Z"
   },
-  "https://github.com/tidwall/gjson/issues/403": {
+  "https://github.com/MatthieuDartiailh/pyclibrary/pull/100": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:40Z"
+  },
+  "https://github.com/MatthieuDartiailh/pyclibrary/pull/101": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:37Z"
+  },
+  "https://github.com/MatthieuDartiailh/pyclibrary/pull/103": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:34Z"
+  },
+  "https://github.com/MatthieuDartiailh/pyclibrary/pull/104": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:31Z"
+  },
+  "https://github.com/MatthieuDartiailh/pyclibrary/pull/93": {
+   "state": "merged",
+   "updated_at": "2026-10-26T21:16:27Z"
+  },
+  "https://github.com/MatthieuDartiailh/pyclibrary/pull/94": {
+   "state": "merged",
+   "updated_at": "2026-10-27T06:24:02Z"
+  },
+  "https://github.com/MatthieuDartiailh/pyclibrary/pull/95": {
+   "state": "merged",
+   "updated_at": "2026-10-27T06:30:00Z"
+  },
+  "https://github.com/MatthieuDartiailh/pyclibrary/pull/96": {
+   "state": "merged",
+   "updated_at": "2026-10-27T06:38:31Z"
+  },
+  "https://github.com/MatthieuDartiailh/pyclibrary/pull/97": {
+   "state": "merged",
+   "updated_at": "2026-10-27T06:39:54Z"
+  },
+  "https://github.com/MatthieuDartiailh/pyclibrary/pull/98": {
+   "state": "merged",
+   "updated_at": "2026-10-27T06:22:16Z"
+  },
+  "https://github.com/MatthieuDartiailh/pyclibrary/pull/99": {
+   "state": "merged",
+   "updated_at": "2026-10-27T07:12:33Z"
+  },
+  "https://github.com/MervinPraison/PraisonAI/pull/6772": {
+   "state": "merged",
+   "updated_at": "2026-12-01T01:26:32Z"
+  },
+  "https://github.com/MervinPraison/PraisonAI/pull/6900": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:19Z"
+  },
+  "https://github.com/MervinPraison/PraisonAI/pull/6901": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:15Z"
+  },
+  "https://github.com/MervinPraison/PraisonAI/pull/6902": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:12Z"
+  },
+  "https://github.com/MervinPraison/PraisonAI/pull/6928": {
+   "state": "merged",
+   "updated_at": "2026-12-07T02:02:14Z"
+  },
+  "https://github.com/Plexito-de/spantruth/pull/71": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:51Z"
+  },
+  "https://github.com/StingraySoftware/stingray/pull/1015": {
    "state": "closed",
-   "updated_at": "2026-11-06T11:37:21Z"
+   "updated_at": "2026-11-30T18:08:54Z"
   },
-  "https://github.com/youtype/mypy_boto3_builder/issues/395": {
+  "https://github.com/Tencent/BrowserSkill/pull/555": {
+   "state": "closed",
+   "updated_at": "2026-11-30T18:07:09Z"
+  },
+  "https://github.com/Tencent/teamai-cli/pull/1669": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:09:01Z"
+  },
+  "https://github.com/Tencent/teamai-cli/pull/1671": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:57Z"
+  },
+  "https://github.com/The-PR-Agent/pr-agent/pull/5174": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:09Z"
+  },
+  "https://github.com/TheJambo/awesome-testing/pull/352": {
+   "state": "merged",
+   "updated_at": "2026-10-31T21:20:39Z"
+  },
+  "https://github.com/TheJambo/awesome-testing/pull/383": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:06Z"
+  },
+  "https://github.com/UiPath/graphtty/pull/19": {
    "state": "open",
-   "updated_at": "2026-10-26T05:55:52Z"
+   "updated_at": "2026-10-31T00:57:22Z"
+  },
+  "https://github.com/adlerqa/wardeniq/pull/215": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:09:12Z"
+  },
+  "https://github.com/adlerqa/wardeniq/pull/216": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:09:08Z"
+  },
+  "https://github.com/ai-for-developers/awesome-ai-coding-tools/pull/1516": {
+   "state": "open",
+   "updated_at": "2026-12-04T01:46:52Z"
+  },
+  "https://github.com/angrykoala/awesome-esolangs/pull/112": {
+   "state": "open",
+   "updated_at": "2026-11-30T20:14:25Z"
+  },
+  "https://github.com/breck7/pldb/pull/700": {
+   "state": "merged",
+   "updated_at": "2026-12-08T08:04:58Z"
+  },
+  "https://github.com/cc65/cc65/pull/3066": {
+   "state": "open",
+   "updated_at": "2026-12-06T23:38:39Z"
+  },
+  "https://github.com/celery/kombu/pull/2812": {
+   "state": "open",
+   "updated_at": "2026-12-09T17:33:54Z"
+  },
+  "https://github.com/cleder/awesome-python-testing/pull/151": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:03Z"
+  },
+  "https://github.com/deschler/django-modeltranslation/pull/831": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:21Z"
+  },
+  "https://github.com/deschler/django-modeltranslation/pull/832": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:18Z"
+  },
+  "https://github.com/django-commons/django-tailwind-cli/pull/232": {
+   "state": "merged",
+   "updated_at": "2026-10-27T21:03:48Z"
+  },
+  "https://github.com/docling-project/docling-pipelines/pull/686": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:23Z"
+  },
+  "https://github.com/dosbox-staging/dosbox-staging/pull/5190": {
+   "state": "open",
+   "updated_at": "2026-11-29T18:14:07Z"
+  },
+  "https://github.com/earthtojake/text-to-cad/pull/708": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:09:04Z"
+  },
+  "https://github.com/fellowapp/prosemirror-py/pull/336": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:28Z"
+  },
+  "https://github.com/fellowapp/prosemirror-py/pull/337": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:25Z"
+  },
+  "https://github.com/ferrumio/pydynox/pull/573": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:45Z"
+  },
+  "https://github.com/georgebv/drf-pydantic/pull/52": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:38Z"
+  },
+  "https://github.com/georgebv/drf-pydantic/pull/53": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:33Z"
+  },
+  "https://github.com/georgebv/drf-pydantic/pull/54": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:41Z"
+  },
+  "https://github.com/georgebv/drf-pydantic/pull/55": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:30Z"
+  },
+  "https://github.com/georgebv/drf-pydantic/pull/56": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:27Z"
+  },
+  "https://github.com/getkin/kin-openapi/pull/1412": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:53Z"
+  },
+  "https://github.com/getkin/kin-openapi/pull/1414": {
+   "state": "open",
+   "updated_at": "2026-11-09T18:33:54Z"
+  },
+  "https://github.com/getkin/kin-openapi/pull/1415": {
+   "state": "closed",
+   "updated_at": "2026-11-30T18:07:50Z"
+  },
+  "https://github.com/gmr/pamqp/pull/86": {
+   "state": "merged",
+   "updated_at": "2026-10-30T18:37:33Z"
+  },
+  "https://github.com/go-chi/chi/pull/1246": {
+   "state": "open",
+   "updated_at": "2026-10-31T03:12:24Z"
+  },
+  "https://github.com/go-jose/go-jose/pull/323": {
+   "state": "closed",
+   "updated_at": "2026-11-17T23:31:10Z"
+  },
+  "https://github.com/harshita-aggarwal/Thinkboard/pull/1": {
+   "state": "open",
+   "updated_at": "2026-12-09T03:45:45Z"
+  },
+  "https://github.com/harshita-aggarwal/Thinkboard/pull/2": {
+   "state": "open",
+   "updated_at": "2026-12-04T05:34:44Z"
+  },
+  "https://github.com/has2k1/mizani/pull/90": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:00Z"
+  },
+  "https://github.com/has2k1/mizani/pull/95": {
+   "state": "open",
+   "updated_at": "2026-11-03T16:10:27Z"
+  },
+  "https://github.com/indexmap-rs/indexmap/pull/455": {
+   "state": "open",
+   "updated_at": "2026-10-31T21:24:36Z"
+  },
+  "https://github.com/jamesmurdza/awesome-ai-devtools/pull/1573": {
+   "state": "open",
+   "updated_at": "2026-11-30T20:15:18Z"
+  },
+  "https://github.com/jellydator/ttlcache/pull/232": {
+   "state": "open",
+   "updated_at": "2026-12-09T06:04:33Z"
+  },
+  "https://github.com/keboola/python-vcr-tests/pull/19": {
+   "state": "open",
+   "updated_at": "2026-11-05T17:02:40Z"
+  },
+  "https://github.com/libretro/RetroArch/pull/20219": {
+   "state": "closed",
+   "updated_at": "2026-12-07T02:02:17Z"
+  },
+  "https://github.com/libretro/RetroArch/pull/20220": {
+   "state": "closed",
+   "updated_at": "2026-12-07T02:02:24Z"
+  },
+  "https://github.com/libretro/RetroArch/pull/20221": {
+   "state": "closed",
+   "updated_at": "2026-12-07T02:02:20Z"
+  },
+  "https://github.com/libretro/RetroArch/pull/20279": {
+   "state": "closed",
+   "updated_at": "2026-12-10T05:31:17Z"
+  },
+  "https://github.com/luongnv89/claude-howto/pull/276": {
+   "state": "open",
+   "updated_at": "2026-12-09T04:07:55Z"
+  },
+  "https://github.com/manuzhang/mkdocs-htmlproofer-plugin/pull/126": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:08:03Z"
+  },
+  "https://github.com/marketcalls/openalgo/pull/2501": {
+   "state": "closed",
+   "updated_at": "2026-11-30T18:08:06Z"
+  },
+  "https://github.com/mattsumi/blue-archive-fighting-game/pull/3": {
+   "state": "open",
+   "updated_at": "2026-10-30T18:06:32Z"
+  },
+  "https://github.com/mnaberez/py65/pull/87": {
+   "state": "open",
+   "updated_at": "2026-12-08T03:21:17Z"
+  },
+  "https://github.com/mnaberez/py65/pull/88": {
+   "state": "open",
+   "updated_at": "2026-12-08T03:21:48Z"
+  },
+  "https://github.com/punkpeye/awesome-mcp-servers/pull/18689": {
+   "state": "open",
+   "updated_at": "2026-12-09T04:09:14Z"
+  },
+  "https://github.com/python-hyper/h2/pull/1343": {
+   "state": "merged",
+   "updated_at": "2026-11-02T21:56:58Z"
+  },
+  "https://github.com/python-poetry/tomlkit/pull/694": {
+   "state": "open",
+   "updated_at": "2026-11-02T17:08:32Z"
+  },
+  "https://github.com/simonw/llm/pull/1828": {
+   "state": "open",
+   "updated_at": "2026-10-28T14:29:55Z"
+  },
+  "https://github.com/spf13/cobra/pull/2558": {
+   "state": "open",
+   "updated_at": "2026-10-31T21:29:01Z"
+  },
+  "https://github.com/superdesigndev/treg/pull/1237": {
+   "state": "open",
+   "updated_at": "2026-12-09T04:08:56Z"
+  },
+  "https://github.com/theofidry/awesome-mutation-testing/pull/104": {
+   "state": "merged",
+   "updated_at": "2026-11-13T22:46:28Z"
+  },
+  "https://github.com/tkem/cachetools/pull/458": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:12Z"
+  },
+  "https://github.com/wandb/wandb/pull/13472": {
+   "state": "open",
+   "updated_at": "2026-12-09T04:08:43Z"
+  },
+  "https://github.com/wemake-services/imgproxykit/pull/91": {
+   "state": "closed",
+   "updated_at": "2026-11-30T18:07:47Z"
+  },
+  "https://github.com/wemake-services/imgproxykit/pull/92": {
+   "state": "closed",
+   "updated_at": "2026-11-30T18:07:44Z"
+  },
+  "https://github.com/wuwentao/midea-lan/pull/251": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:07:56Z"
+  },
+  "https://github.com/z88dk/z88dk/pull/3344": {
+   "state": "merged",
+   "updated_at": "2026-11-30T17:57:07Z"
+  },
+  "https://github.com/z88dk/z88dk/pull/3347": {
+   "state": "closed",
+   "updated_at": "2026-12-07T02:02:27Z"
+  },
+  "https://github.com/zephyrproject-rtos/west/pull/1013": {
+   "state": "merged",
+   "updated_at": "2026-11-30T18:09:16Z"
   }
- }
+ },
+ "v": 2
 }

@@ -5,6 +5,9 @@
 
 **CH** · builds languages that finish infinite loops
 
+<!-- auto:shift-line -->
+<!-- /auto:shift-line -->
+
 <!-- auto:merged-line -->
 **49 pull requests merged into 27 other people's projects**: PyBoy, pldb, lumibot, PraisonAI, z88dk and 22 more. [Every one, with what it fixed](CONTRIBUTIONS.md)
 <!-- /auto:merged-line -->

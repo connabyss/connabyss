@@ -7,6 +7,8 @@ The page at connabyss.github.io/room/ draws it:
 - siege: the newest attacks on Past Forever from its Siege log (the `siege` branch of past-forever).
 - bite: Bite's verdicts on the newest pull requests, read from its own comment ("<!-- bite-check -->").
 - commits: every commit on each watched repo's default branch in the last 24 hours, as [repo index, seconds].
+- copy_desk: slips Copy Desk (bite's .github/copy_desk.py) fixed in our own words in the last 7 days, read from
+  each repo's ledger (caught.jsonl on its `copy-desk` branch): doubled sign-offs, UK spellings, stray "#N".
 - hunt: the Trawl a(13) hunt's progress, from the issue Night Clerk keeps up to date from CH's PC. Only a
   comment or issue body written by Night Clerk counts, so nobody else can move the counter.
 No AI, no API key, no packages.
@@ -39,6 +41,9 @@ VERDICT = {"✅": "y", "⚠": "h", "➖": "s", "❌": "x"}  # guarded, half guar
 
 
 PR_EVENTS = ("pull_request", "pull_request_target", "merge_group")
+COPY_DESK_REPOS = ["connabyss/bite", "connabyss/trawl", "connabyss/past-forever", "connabyss/connabyss",
+                   "connabyss/connabyss.github.io", "connabyss/trading-desk"]
+WEEK = timedelta(days=7)
 
 
 def code_of(run):
@@ -144,6 +149,28 @@ def hunt_status(items):
     return s
 
 
+def copy_desk_count(ledgers, now):
+    """ledgers: {repo: caught.jsonl text}. Slips fixed in the last 7 days, by kind, with the newest one's link
+    (every line is one fixed text; "n" is how many slips it had). None when no repo has a ledger yet."""
+    if not ledgers:
+        return None
+    since = f"{now - WEEK:%Y-%m-%dT%H:%M:%SZ}"
+    kinds, newest, ledger = {}, None, None
+    for repo, text in ledgers.items():
+        for line in text.splitlines():
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(row, dict) or row.get("at", "") < since:
+                continue
+            kinds[row.get("kind", "?")] = kinds.get(row.get("kind", "?"), 0) + int(row.get("n") or 1)
+            if newest is None or row["at"] > newest["at"]:
+                newest, ledger = row, repo
+    return {"week": sum(kinds.values()), "kinds": kinds, "latest": newest and newest.get("url"),
+            "ledger": f"https://github.com/{ledger or 'connabyss/bite'}/blob/copy-desk/caught.jsonl"}
+
+
 class Reader:
     def __init__(self, gh):
         self.gh = gh
@@ -217,6 +244,14 @@ def gather(rd, watch, now):
             print(f"couldn't read Bite's verdicts on {repo}: {e}")
     rows.sort(key=lambda r: r["at"], reverse=True)
     data["bite"] = rows[:10]
+
+    ledgers = {}
+    for repo in COPY_DESK_REPOS:
+        try:
+            ledgers[repo] = rd.file(repo, "caught.jsonl", "copy-desk")
+        except (urllib.error.URLError, KeyError, ValueError):
+            pass  # no ledger yet: nothing caught there
+    data["copy_desk"] = copy_desk_count(ledgers, now)
 
     try:
         items = []

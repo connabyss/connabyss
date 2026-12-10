@@ -94,3 +94,14 @@ def test_commits_in_the_window_by_repo():
         return {"commit": {"committer": {"date": iso(NOW - timedelta(hours=hours_ago))}}}
     got = L.commit_marks({"a/x": [c(1), c(30)], "a/y": [c(2)]}, ["a/x", "a/y"], NOW)
     assert got == [[1, 22 * 3600], [0, 23 * 3600]]
+
+
+def test_copy_desk_counts_the_last_week_and_links_the_newest():
+    old = json.dumps({"at": iso(NOW - timedelta(days=8)), "kind": "footer", "n": 1, "url": "u-old"})
+    a = json.dumps({"at": iso(NOW - timedelta(days=2)), "kind": "footer", "n": 1, "url": "u-a"})
+    b = json.dumps({"at": iso(NOW - timedelta(hours=1)), "kind": "spelling", "n": 3, "url": "u-b"})
+    got = L.copy_desk_count({"connabyss/bite": old + "\n" + a + "\nnot json\n", "connabyss/trawl": b + "\n"}, NOW)
+    assert got["week"] == 4 and got["kinds"] == {"footer": 1, "spelling": 3}
+    assert got["latest"] == "u-b" and got["ledger"].startswith("https://github.com/connabyss/trawl/blob/copy-desk/")
+    assert L.copy_desk_count({}, NOW) is None
+    assert L.copy_desk_count({"connabyss/bite": old}, NOW)["week"] == 0

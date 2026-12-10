@@ -802,7 +802,9 @@ def _arg(argv, name, default=None):
 
 def dna_page(genome, lineage, c=None):
     """DNA.md: every gene alive now, every gift with its giver, and the newest changes, each linked to its cause."""
-    gifts = [x for x in genome["genes"] if x.get("permanent")]
+    # only merged pull requests are gifts; shiny mutations and milestones are permanent too, but nobody gave them
+    gifts = [x for x in genome["genes"] if x.get("permanent") and x["origin"].get("kind") == "gift"]
+    other = [x for x in genome["genes"] if x.get("permanent") and x["origin"].get("kind") != "gift"]
     awake = [x for x in genome["genes"] if x["kind"] in dna.FIELD_KINDS and not x.get("permanent") and x["on"]]
     asleep = sum(1 for x in genome["genes"] if x["kind"] in dna.FIELD_KINDS and not x["on"])
     intro = ("The profile picture is painted by a genome of painting rules. Each repaint inherits it from the last "
@@ -835,6 +837,12 @@ def dna_page(genome, lineage, c=None):
         o = x["origin"]
         lines.append(f"- {x['kind']} #{x['id']} from [@{o.get('who')}](https://github.com/{o.get('who')}): "
                      f"[{(o.get('title') or 'pull request').replace('[', '(').replace(']', ')')}]({o.get('url')})")
+    if other:
+        lines += ["", "## Rare and milestone genes (permanent)", ""]
+        for x in reversed(other):
+            o = x["origin"]
+            what = "a rare shiny mutation from a failed run" if o.get("kind") == "shiny" else f"milestone: {o.get('label') or 'a big day'}"
+            lines.append(f"- {x['kind']} #{x['id']}: [{what}]({o['url']})" if o.get("url") else f"- {x['kind']} #{x['id']}: {what}")
     sleeping = dna.dormant(genome)
     if sleeping:
         lines += ["", "## Still dormant", ""] + [f"- {m['label']} (wakes a {m['shape']})" for m in sleeping]

@@ -169,3 +169,24 @@ def test_the_palette_gene_only_mixes_the_schemes_own_colours():
             lo = min(sch["thread"][ch], sch["fringe"][ch])
             hi = max(sch["thread"][ch], sch["fringe"][ch])
             assert lo - 0.5 <= col[key][ch] <= hi + 0.5
+
+
+def test_dna_page_credits_only_real_gifts():
+    # 12-10: a shiny mutation (permanent, but nobody gave it) was listed as a gift "from @None", and counted as a person
+    import importlib.util, sys
+    from pathlib import Path
+    art = Path(__file__).resolve().parent.parent / ".github" / "scripts" / "art"
+    sys.path.insert(0, str(art))
+    spec = importlib.util.spec_from_file_location("paint_for_dna_page", art / "paint.py")
+    paint = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(paint)
+    genome = {"generation": 3, "genes": [
+        {"id": 1, "kind": "ring", "permanent": True, "on": True,
+         "origin": {"kind": "gift", "who": "amy", "url": "https://github.com/connabyss/trawl/pull/1", "title": "t"}},
+        {"id": 2, "kind": "spiral", "permanent": True, "on": True,
+         "origin": {"kind": "shiny", "url": "https://github.com/connabyss/trawl/actions/runs/9"}}],
+        "milestones": []}
+    page = paint.dna_page(genome, [])
+    assert "None" not in page
+    assert "1 gifts from 1 people" in page
+    assert "- spiral #2: [a rare shiny mutation from a failed run](https://github.com/connabyss/trawl/actions/runs/9)" in page

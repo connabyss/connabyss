@@ -135,6 +135,18 @@
     "count": 1,
     "uniques": 1
    }
+  ],
+  "2026-12-10": [
+   {
+    "from": "github.com",
+    "count": 10,
+    "uniques": 1
+   },
+   {
+    "from": "connabyss.github.io",
+    "count": 1,
+    "uniques": 1
+   }
   ]
  },
  "paths": {
@@ -199,10 +211,76 @@
     "count": 2,
     "uniques": 1
    }
+  ],
+  "2026-12-10": [
+   {
+    "path": "/connabyss/connabyss/issues/36",
+    "title": "/issues/36",
+    "count": 8,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss",
+    "title": "Overview",
+    "count": 6,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/blob/main/CONTRIBUTIONS.md",
+    "title": "/blob/main/CONTRIBUTIONS.md",
+    "count": 5,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/pull/34",
+    "title": "/pull/34",
+    "count": 5,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/issues",
+    "title": "/issues",
+    "count": 4,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/actions/runs/46823664054",
+    "title": "/actions/runs/46823664054",
+    "count": 3,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/pulls",
+    "title": "/pulls",
+    "count": 3,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/pull/37",
+    "title": "/pull/37",
+    "count": 2,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/connabyss/actions",
+    "title": "/actions",
+    "count": 2,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/connabyss/branches/all",
+    "title": "/branches/all",
+    "count": 2,
+    "uniques": 1
+   }
   ]
  },
  "uniques14": {
   "2026-12-09": {
+   "views": 4,
+   "clones": 301
+  },
+  "2026-12-10": {
    "views": 4,
    "clones": 301
   }

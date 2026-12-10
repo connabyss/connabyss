@@ -140,6 +140,23 @@
     "count": 1,
     "uniques": 1
    }
+  ],
+  "2026-12-10": [
+   {
+    "from": "github.com",
+    "count": 113,
+    "uniques": 10
+   },
+   {
+    "from": "rosettacode.org",
+    "count": 2,
+    "uniques": 2
+   },
+   {
+    "from": "goodfirstissue.org",
+    "count": 1,
+    "uniques": 1
+   }
   ]
  },
  "paths": {
@@ -204,10 +221,76 @@
     "count": 5,
     "uniques": 5
    }
+  ],
+  "2026-12-10": [
+   {
+    "path": "/connabyss/trawl",
+    "title": "Overview",
+    "count": 48,
+    "uniques": 12
+   },
+   {
+    "path": "/connabyss/trawl/pulls",
+    "title": "/pulls",
+    "count": 25,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/trawl/issues",
+    "title": "/issues",
+    "count": 19,
+    "uniques": 6
+   },
+   {
+    "path": "/connabyss/trawl/pull/60",
+    "title": "/pull/60",
+    "count": 9,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/trawl/pull/57",
+    "title": "/pull/57",
+    "count": 8,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/trawl/issues/82",
+    "title": "/issues/82",
+    "count": 7,
+    "uniques": 3
+   },
+   {
+    "path": "/connabyss/trawl/issues/86",
+    "title": "/issues/86",
+    "count": 6,
+    "uniques": 4
+   },
+   {
+    "path": "/connabyss/trawl/pull/95",
+    "title": "/pull/95",
+    "count": 6,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/trawl/pull/56",
+    "title": "/pull/56",
+    "count": 6,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/trawl/actions/workflows/test.yml",
+    "title": "/actions/workflows/test.yml",
+    "count": 5,
+    "uniques": 5
+   }
   ]
  },
  "uniques14": {
   "2026-12-09": {
+   "views": 79,
+   "clones": 456
+  },
+  "2026-12-10": {
    "views": 79,
    "clones": 456
   }

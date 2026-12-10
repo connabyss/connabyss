@@ -60,3 +60,7 @@
 {"at": "2026-12-10T21:50Z", "repo": "connabyss/past-forever", "workflow": "feedback-followup", "why": "no run at all for 3+ hours", "result": "restarted"}
 {"at": "2026-12-10T21:50Z", "repo": "connabyss/bite", "workflow": "feedback-followup", "why": "no run at all for 3+ hours", "result": "restarted"}
 {"at": "2026-12-10T21:50Z", "repo": "connabyss/trawl", "workflow": "feedback-followup", "why": "no run at all for 3+ hours", "result": "restarted"}
+{"at": "2026-12-10T22:29Z", "repo": "connabyss/connabyss", "workflow": "Refresh profile", "why": "missed the Thu 09:17 UTC run", "result": "restarted"}
+{"at": "2026-12-10T22:29Z", "repo": "connabyss/past-forever", "workflow": "Night shift kit trial", "why": "no run at all for 3+ hours", "result": "restarted"}
+{"at": "2026-12-10T22:29Z", "repo": "connabyss/bite", "workflow": "Night shift kit trial", "why": "no run at all for 3+ hours", "result": "restarted"}
+{"at": "2026-12-10T22:29Z", "repo": "connabyss/trawl", "workflow": "Night shift kit trial", "why": "no run at all for 3+ hours", "result": "restarted"}

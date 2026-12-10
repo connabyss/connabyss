@@ -323,9 +323,13 @@ def art_img(data):
 
 
 WALL_JSON = f"{RAW}/connabyss/wall/wall.json"
-PARTS = {
+# The shift report's two parts join PARTS (and their markers the top of README.md) in a second pull request, once the
+# wall branch has the shift pictures: a README pointing at pictures that don't exist yet fails the ship gate.
+SHIFT_PARTS = {
     "shift-head": ("README.md", lambda: shift_head(fetch(WALL_JSON))),
     "shift-img": ("README.md", lambda: shift_img(fetch(WALL_JSON), is_public(HIRE))),
+}
+PARTS = {
     "art-img": ("README.md", lambda: art_img(fetch(f"{ART}/art.json"))),
     "cards-img": ("README.md", lambda: cards_img(fetch(WALL_JSON))),
     "merged-line": ("README.md", lambda: merged_line(prs())),

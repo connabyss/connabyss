@@ -29,6 +29,7 @@ import math
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -43,6 +44,7 @@ GRACE = timedelta(hours=12)  # a release takes a while to reach every store
 ISSUE_MARK = "<!-- desk-listings -->"
 ISSUE_TITLE = "Listings out of date"
 QUEUE_DAYS = 7
+STATE_VERSION = 2  # v1 was filled by the Actions token, whose search hid most outside PRs
 RED = {"failure", "timed_out", "startup_failure"}
 BOT_LOGINS = {"coderabbitai", "codecov", "sonarqubecloud", "cla-bot", "claassistant", "netlify", "vercel",
               "changeset-bot", "allcontributors", "welcome", "stale", "mergify", "renovate", "dependabot"}
@@ -142,7 +144,7 @@ def is_person(user):
 
 
 def repo_of(url):
-    m = re.match(r"https://github\.com/([^/]+/[^/]+)/pull/(\d+)", url)
+    m = re.match(r"https://github\.com/([^/]+/[^/]+)/(?:pull|issues)/(\d+)", url)
     return (m.group(1), int(m.group(2))) if m else (None, None)
 
 
@@ -212,6 +214,9 @@ def watch_outside_prs(state, get, at):
     """Updates state['prs'] and returns (events, merged rows, closed rows). The first run only takes a baseline,
     except that every PR already merged is written to the merged log so the log starts complete."""
     prs = search_outside_prs(get)
+    if state.get("v") != STATE_VERSION:  # older state (or none): start over with a fresh baseline
+        state.pop("prs", None)
+    state["v"] = STATE_VERSION
     old = state.get("prs") or {}
     since = parse_time(state.get("checked_at"))
     first = not old
@@ -443,7 +448,17 @@ def main(argv=None):
     folder = Path(args.state)
     folder.mkdir(parents=True, exist_ok=True)
 
+    # Search goes through a personal token (or none): the Actions token's search only sees a fraction of
+    # connabyss's PRs on other repos (21 of 96 on 12-10). Without a token GitHub allows 10 searches a minute.
+    search_token = os.environ.get("SEARCH_TOKEN", "")
+    gap = 2.5 if search_token else 7.0
+    last = [0.0]
+
     def get(url):
+        if url.startswith(f"{API}/search/"):
+            time.sleep(max(0.0, last[0] + gap - time.monotonic()))
+            last[0] = time.monotonic()
+            return fetch(url, search_token or None)
         return fetch(url, token)
 
     def post(url, body):

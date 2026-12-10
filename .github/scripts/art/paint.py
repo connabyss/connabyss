@@ -119,6 +119,7 @@ def compose(now, today, before, commits, genome=None):
         "seed": seed, "tilt": round(tilt, 3), "turb": round(0.85 + 0.13 * math.sqrt(fails), 3),
         "scale": round(0.8 + 0.6 * min(1, len({e["name"] for e in today}) / 40), 3),
         "sun": sun, "heroes": [{"hour": e["hour"], "dur": e["dur"], "fail": e["fail"]} for e in long_runs],
+        "hero_ids": [e["id"] for e in long_runs[:3]],  # the day's three longest runs get ribbons, once
         "runs": len(today), "fails": fails, "commits": len(commits), "peak_hour": peak, "quiet_hours": quiet,
         "now": now.strftime("%Y-%m-%d %H:%M"), "label": f"{MONTHS[now.month - 1]} {now.day}",
         "colors": dna.colours(dna.scheme(SCHEME), dna.express(genome or dna.genesis(SEED))),
@@ -373,64 +374,79 @@ def colours(c):
     return (np.array(c["colors"][k], float) for k in ("base", "thread", "bright", "fail", "fringe"))
 
 
+RIVERS = 12            # the most rivers a batch draws: the busiest workflows get one each, the rest a faint hairline
+FAIL_HALF_LIFE = 10.0  # hours until a failed run's pink is half gone, so pink means "failed lately"
+
+
+def _start(key, w, h):
+    """Where a workflow's river starts: the same spot every batch, so a workflow that runs all day deepens one river
+    instead of laying down a new thread for every run (CH 12-10: busy days blew out into a white smear)."""
+    g = np.random.default_rng(int(hashlib.sha256("|".join(map(str, key)).encode()).hexdigest()[:12], 16))
+    return g.uniform(-0.05 * w, 0.7 * w), g.uniform(0.06 * h, 0.94 * h)
+
+
 def marks(c, runs, commits, size, ss=2, salt=0):
-    """New light for the canvas: one bundle of threads per run, white threads for commits, wide ribbons for the
-    batch's longest runs. Returns a light layer (H x W x 3, 0..1) to lay over what's already there.
-    runs: events() dicts with "hour" (ET clock hour; it only sets the height a thread starts at, then the currents
-    carry it anywhere); commits: hours."""
+    """New light for the canvas, on a fixed budget whatever the day's volume: one river per workflow (brighter with
+    more runs, a bundle of up to 10 threads), a faint hairline for workflows past the busiest RIVERS, white threads for
+    commits, and wide ribbons for the day's longest runs (c["hero_ids"]). Failed runs are not drawn here: they go in
+    fail_marks(), on their own layer, so pink always shows on top. Returns a light layer (H x W x 3) to lay over the
+    canvas. runs: events() dicts; commits: hours (they only set the height a thread starts at)."""
     W, H = size
     w, h = W * ss, H * ss
     rng = np.random.default_rng([c["seed"], salt, len(runs)])
     _, MINT, WHITE, MAG, CYA = colours(c)
     st = c["dna"]["stroke"]
     pal = c["dna"]["palette"]
-
-    def band(hour, spread=0.012):
-        return (hour % 24) / 24 * h * 0.9 + h * 0.05 + rng.normal(0, h * spread)
-
-    off = max(1, round(5 * w / 3360))  # a failed (pink) thread's magenta and cyan edges sit this far either side
-    groups = {"mid": [], "near": []}
+    groups = {}
     for e in runs:
-        n = 3 + int(3 * math.log2(1 + e["dur"] / 30))
-        n = max(n, 8) if e["fail"] else n
-        key = "mid" if e["dur"] < 300 else "near"
-        for _ in range(n):
-            groups[key].append((rng.uniform(-0.05 * w, w), band(e["hour"]), "f" if e["fail"] else "p"))
-    for hour in commits:
-        groups["near"].append((rng.uniform(-0.05 * w, w), band(hour, 0.02), "c"))
+        groups.setdefault((e["repo"], e["name"]), []).append(e)
+    pts = {0: [], 1: []}  # depth layer -> (x, y, brightness)
+    for rank, (key, rs) in enumerate(sorted(groups.items(), key=lambda kv: (-len(kv[1]), str(kv[0])))):
+        n = len(rs)
+        x0, y0 = _start(key, w, h)
+        river = rank < RIVERS
+        k = int(min(10, 3 + 2 * math.log2(n))) if river else 1
+        spread = h * 0.003 * (1 + math.log2(n)) if river else 0.0
+        bright = n ** 0.6 / k if river else 0.25
+        depth = 0 if np.median([e["dur"] for e in rs]) < 300 else 1
+        for _ in range(k):
+            pts[depth].append((x0 + rng.normal(0, w * 0.008), y0 + rng.normal(0, spread + 1e-6), bright))
+    starts = [(rng.uniform(-0.05 * w, w), (hr % 24) / 24 * h * 0.9 + h * 0.05) for hr in commits[:30]]
     layers = []
-    for i, (key, gain) in enumerate((("mid", 0.016), ("near", 0.024))):
+    for i in (0, 1):
         acc = np.zeros((h, w, 3), np.float32)
-        pts = groups[key]
-        if pts:
-            field = Field(c, w, h, (i + 1) * 7, (1.0, 1.25)[i], (1.0, 1.15)[i])
-            X = np.array([q[0] for q in pts]); Y = np.array([q[1] for q in pts]); C = np.array([q[2] for q in pts])
+        field = Field(c, w, h, (i + 1) * 7, (1.0, 1.25)[i], (1.0, 1.15)[i])
+        if pts[i]:
+            X = np.array([q[0] for q in pts[i]]); Y = np.array([q[1] for q in pts[i]]); B = np.array([q[2] for q in pts[i]])
 
-            def dep(x, y, ang, alive, frac, sidx, C=C, acc=acc, gain=gain, wide=(key == "near")):
-                wgt = (1 - frac) ** st["taper"] * (1 - st["sheen"] + st["sheen"] * np.abs(np.cos(ang - LIGHT)) ** 3)
+            def dep(x, y, ang, alive, frac, sidx, acc=acc, B=B):
+                wgt = (1 - frac) ** st["taper"] * (1 - st["sheen"] + st["sheen"] * np.abs(np.cos(ang - LIGHT)) ** 3) * B
                 ix = np.clip(x.astype(int), 0, w - 1); iy = np.clip(y.astype(int), 0, h - 1)
-                for k, col, g in (("p", MINT, gain * st["gain"]), ("c", WHITE, gain * 2.2 * st["gain"] * pal["white"])):
-                    m = alive & (C == k)
-                    np.add.at(acc, (iy[m], ix[m]), (col * g)[None, :] * wgt[m][:, None])
-                    if wide:
-                        np.add.at(acc, (np.clip(iy[m] + 1, 0, h - 1), ix[m]), (col * g * 0.6)[None, :] * wgt[m][:, None])
-                m = alive & (C == "f")
-                for oy in (-1, 0, 1):
-                    yy = np.clip(iy[m] + oy, 0, h - 1)
-                    np.add.at(acc, (yy, np.clip(ix[m] - off, 0, w - 1)), (MAG * 0.11 * pal["fail"])[None, :] * wgt[m][:, None])
-                    np.add.at(acc, (yy, np.clip(ix[m] + off, 0, w - 1)), (CYA * 0.09 * pal["fail"])[None, :] * wgt[m][:, None])
+                for oy, k in ((0, 1.0), (1, 0.7), (-1, 0.4)):
+                    np.add.at(acc, (np.clip(iy[alive] + oy, 0, h - 1), ix[alive]),
+                              (MINT * 0.05 * st["gain"] * k)[None, :] * wgt[alive][:, None])
 
             trace(field, X, Y, 900, dep, 3 * math.pi)
+        if i == 1 and starts:
+            X = np.array([q[0] for q in starts]); Y = np.array([q[1] for q in starts])
+
+            def dep(x, y, ang, alive, frac, sidx, acc=acc):
+                wgt = np.full(len(x), (1 - frac) ** (st["taper"] * 1.5))
+                ix = np.clip(x.astype(int), 0, w - 1); iy = np.clip(y.astype(int), 0, h - 1)
+                np.add.at(acc, (iy[alive], ix[alive]), (WHITE * 0.05 * pal["white"])[None, :] * wgt[alive][:, None])
+
+            trace(field, X, Y, 500, dep, 3 * math.pi)
         layers.append(acc)
     hero = np.zeros((h, w, 3), np.float32)
-    heroes = longest(runs)
+    ids = set(c.get("hero_ids", []))
+    heroes = [e for e in longest(runs) if e["id"] in ids]
     if heroes:
         field = Field(c, w, h, 14, 1.25, 1.15)
         widest = widest_ribbon(heroes)  # a failed run never gets the widest ribbon
         for j, e in enumerate(heroes):
             col = MAG if e["fail"] else WHITE
             half = max(2, int(6 * ss * W / 1680)) * (3 if j == widest else 1)
-            X = np.array([rng.uniform(-0.05 * w, 0.4 * w)]); Y = np.array([band(e["hour"], 0)])
+            X = np.array([rng.uniform(-0.05 * w, 0.4 * w)]); Y = np.array([(e["hour"] % 24) / 24 * h * 0.9 + h * 0.05])
 
             def dep(x, y, ang, alive, frac, sidx, col=col, half=half):
                 if not alive[0]:
@@ -445,30 +461,85 @@ def marks(c, runs, commits, size, ss=2, salt=0):
             trace(field, X, Y, 1400, dep, 2.5 * math.pi)
 
     # linear light, each layer scaled by its own exposure, so batches simply add up and the tone comes at the end
-    dense = max(1.0, math.sqrt(c.get("threads", 4000) / 4000)) * 3360 / w  # busy days don't blow out
-    mid = _blur(layers[0] / (14 * dense), 0.7 * ss) * 0.9
-    near = layers[1] / (24 * dense)
-    hero_l = _blur(hero / (60 * (3360 / w) ** 0.5), 1.6 * ss)
-    energy = mid + near + hero_l + _blur(hero_l, 10 * ss) * 0.5
+    sc = 3360 / w
+    light = _blur(layers[0] / 14 * sc, 0.8 * ss) + _blur(layers[1] / 14 * sc, 1.1 * ss)
+    light = light + _blur(light, 8 * ss) * 0.1
+    hero_l = _blur(hero / (60 * sc ** 0.5), 1.6 * ss)
+    energy = light + hero_l + _blur(hero_l, 10 * ss) * 0.5
     if ss > 1:
         energy = energy.reshape(H, ss, W, ss, 3).mean(axis=(1, 3))
     return energy.astype(np.float32)
 
 
+def fail_marks(c, runs, size, ss=2, salt=0):
+    """The failed runs, on their own layer (H x W): one thin thread each, starting near its workflow's river, at
+    most 10 a batch. finish() draws this layer on top of everything in pink, with a dark gap round it, so a failure
+    shows however busy the day was. Only real failures count (live.py's "f"), the same ones the caption counts."""
+    W, H = size
+    w, h = W * ss, H * ss
+    out = np.zeros((h, w), np.float32)
+    bad = [e for e in runs if e["fail"]][:10]
+    if not bad:
+        return np.zeros((H, W), np.float32)
+    st = c["dna"]["stroke"]
+    X, Y = [], []
+    for e in bad:
+        x0, y0 = _start((e["repo"], e["name"]), w, h)
+        r = np.random.default_rng(int(hashlib.sha256(str(e["id"]).encode()).hexdigest()[:12], 16))
+        X.append(r.uniform(-0.05 * w, 0.8 * w)); Y.append(y0 + r.normal(0, h * 0.04))
+    field = Field(c, w, h, 7, 1.0, 1.0)
+
+    def dep(x, y, ang, alive, frac, sidx):
+        wgt = np.full(len(x), (1 - frac) ** (st["taper"] * 0.8))
+        ix = np.clip(x.astype(int), 0, w - 1); iy = np.clip(y.astype(int), 0, h - 1)
+        for oy in range(-ss, ss + 1):
+            np.add.at(out, (np.clip(iy[alive] + oy, 0, h - 1), ix[alive]), 0.16 * wgt[alive])
+
+    trace(field, np.array(X), np.array(Y), 900, dep, 3 * math.pi)
+    out = _blur(out, 0.9 * ss)
+    if ss > 1:
+        out = out.reshape(H, ss, W, ss).mean(axis=(1, 3))
+    return out.astype(np.float32)
+
+
+def fade_fails(fail, hours):
+    """Pink fades faster than the rest (FAIL_HALF_LIFE), so the pink on the picture is the failures of about the
+    last day, the ones the caption is about."""
+    return (fail * 0.5 ** (max(0.0, hours) / FAIL_HALF_LIFE)).astype(np.float32)
+
+
+def _nice(n):
+    """The next size the FFT handles fast (only factors 2, 3 and 5)."""
+    while True:
+        m = n
+        for p in (2, 3, 5):
+            while m % p == 0:
+                m //= p
+        if m == 1:
+            return n
+        n += 1
+
+
 def _blur(a, radius):
-    """Gaussian blur of a float image (separable, edge-clamped)."""
+    """Gaussian blur of a float image (edge-clamped), through the FFT: the same blur at any radius in about the
+    same time, which keeps a repaint quick."""
     if radius <= 0:
         return a
     r = int(radius * 3) + 1
-    k = np.exp(-0.5 * (np.arange(-r, r + 1) / radius) ** 2)
-    k /= k.sum()
-    out = a
-    for axis in (0, 1):
-        pad = [(0, 0)] * a.ndim
-        pad[axis] = (r, r)
-        b = np.pad(out, pad, mode="edge")
-        out = sum(k[i] * np.take(b, range(i, i + a.shape[axis]), axis=axis) for i in range(2 * r + 1))
-    return out
+    extra = [(0, 0)] * (a.ndim - 2)
+    b = np.pad(a, [(r, r), (r, r)] + extra, mode="edge").astype(np.float32)
+    h0, w0 = b.shape[:2]
+    H, W = _nice(h0), _nice(w0)
+    b = np.pad(b, [(0, H - h0), (0, W - w0)] + extra, mode="edge")
+    fy = np.fft.fftfreq(H)[:, None]
+    fx = np.fft.rfftfreq(W)[None, :]
+    g = np.exp(-2 * math.pi ** 2 * radius ** 2 * (fy ** 2 + fx ** 2))
+    if a.ndim == 3:
+        g = g[..., None]
+    out = np.fft.irfft2(np.fft.rfft2(b, axes=(0, 1)) * g, s=(H, W), axes=(0, 1))[r:h0 - r, r:w0 - r]
+    if a.min() >= 0:  # light is never negative: drop the FFT's rounding ripples
+        out = np.maximum(out, 0)
+    return out.astype(np.float32)
 
 
 def longest(runs):
@@ -604,10 +675,14 @@ def lens(c, light, sun):
     return out, ring
 
 
-def finish(c, light, labels=True):
-    """The finished picture: dark ground, the canvas of marks (linear light), the black sun, bloom and grain, the key."""
+def finish(c, light, labels=True, fail=None):
+    """The finished picture: dark ground, the canvas of marks (linear light), the black sun, the failed runs in pink
+    on top, bloom and grain, the key. The light is exposed by the picture itself, so the brightest current never
+    blows out on a busy day and a quiet day isn't left dim, with nobody tuning it."""
     BASE, _, _, MAG, CYA = colours(c)
     h, w = light.shape[:2]
+    hi = float(np.percentile(light.sum(-1) / 3, 99.8))
+    light = light * float(np.clip(4.5 / max(hi, 1e-6), 0.05, 8))
     yy, xx = np.mgrid[0:h, 0:w]
     img = np.ones((h, w, 3)) * BASE / 255
     img *= (1 - 0.55 * (((xx / w - 0.55) ** 2) * 1.6 + ((yy / h - 0.5) ** 2) * 1.2))[..., None]
@@ -621,6 +696,14 @@ def finish(c, light, labels=True):
     tone = lambda l: (1 - np.exp(-l * 24 / TAU)) ** 1.6  # a steady stream of marks looks like one full day
     light, ring = lens(c, light + falling(c, w, h, sun), sun)
     img = 1 - (1 - img) * (1 - tone(light))
+    if fail is not None and fail.max() > 0:  # failures on top: a dark gap, then the pink thread with a soft glow
+        bent, _ = lens(c, np.repeat(fail[..., None], 3, -1), sun)
+        a = 0.92 * (1 - np.exp(-np.clip(bent[..., 0], 0, None) * 140))
+        s = w / 1680 if w > h else w / 1000
+        img *= (1 - 0.7 * np.clip(_blur(a, 4 * s) * 1.6, 0, 1))[..., None]
+        pink = (MAG * 0.75 + 255 * 0.25) / 255
+        img = img * (1 - a[..., None]) + pink * a[..., None]
+        img = 1 - (1 - img) * (1 - pink * np.clip(_blur(a, 3 * s), 0, 1)[..., None] * 0.9)
     if sun:  # a soft dark halo hugging the disc (light that came too close and fell in), then the photon ring on it
         void = np.clip((1.12 - rr) / 0.3, 0, 1) ** 1.4 * 0.85
         img = img * (1 - void[..., None]) + BASE / 255 * 0.3 * void[..., None]
@@ -642,14 +725,23 @@ def finish(c, light, labels=True):
 
 def start_canvas(c, today, before, commits, size, ss=2):
     """A first canvas from the last 24 hours (yesterday already weathered), lifted to look like a canvas that has
-    been collecting marks for days."""
+    been collecting marks for days. Returns (light, fail): the marks and the failed runs' own layer."""
     light = weather(marks(c, before, [], size, ss, salt=1), 18, c["seed"])
-    return lay(light, marks(c, today, commits, size, ss, salt=2)) * (TAU / 24 * 0.75)
+    fail = fade_fails(fail_marks(c, before, size, ss, salt=1), 18)
+    for k in range(8):  # today in 3-hour batches, as the half-hourly repaints would have laid it: rivers fill in
+        batch = [e for e in today if k * 3 <= e["hour"] < k * 3 + 3]
+        light = weather(light, 3, [c["seed"], k])
+        fail = fade_fails(fail, 3)
+        if batch:
+            light = lay(light, marks(c, batch, [h for h in commits if k * 3 <= h < k * 3 + 3], size, ss, salt=2 + k))
+            fail = fail + fail_marks(c, batch, size, ss, salt=2 + k)
+    return light * (TAU / 24 * 0.75), fail
 
 
 def paint(c, today, before, commits, size, ss=2, labels=True):
     """A finished picture from a first canvas (used by the tests and when there's nothing saved)."""
-    return finish(c, start_canvas(c, today, before, commits, size, ss), labels)
+    light, fail = start_canvas(c, today, before, commits, size, ss)
+    return finish(c, light, labels, fail)
 
 
 def caption(c, phone, soft=(0, 0, 0), pink=(0, 0, 0)):
@@ -774,23 +866,30 @@ def main(argv):
     c["painted"] = sorted(e["id"] for e in today + before if e["done"])
     for name, size in SIZES.items():
         saved = out / ("canvas.png" if name == "art.png" else "canvas-phone.png")
+        saved_fail = saved.with_name(saved.stem + "-fail.png")  # the failed runs' own layer, drawn on top in pink
         old = _arg(argv, "--canvas-dir")
-        light = None
-        if since and old and (Path(old) / saved.name).exists():
+        light = fail = None
+        # a canvas saved before the pink layer existed was painted one thread per run (the white smear): start
+        # that one over from the last 24 hours instead of carrying it on; the genome carries on either way
+        if since and old and (Path(old) / saved.name).exists() and (Path(old) / saved_fail.name).exists():
             im = Image.open(Path(old) / saved.name)
             if im.size == size:
                 light = decode(im, int(since.timestamp()))
+                fail = decode(Image.open(Path(old) / saved_fail.name), int(since.timestamp()))[..., 0]
         if light is not None:
             hours = (when(live["at"]) - since).total_seconds() / 3600
             painted = set(prev.get("painted", []))  # runs already on the canvas; a run still going waits
             fresh = [e for e in today + before if e["done"] and e["id"] not in painted]
             fresh_commits = [h for h, t in commits_at(live) if t > since]
-            light = weather(light, hours, [c["seed"], int(since.timestamp())])
-            light = lay(light, marks(c, fresh, fresh_commits, size, salt=int(since.timestamp())))
+            salt = int(since.timestamp())
+            light = weather(light, hours, [c["seed"], salt])
+            light = lay(light, marks(c, fresh, fresh_commits, size, salt=salt))
+            fail = np.minimum(fade_fails(fail, hours) + fail_marks(c, fresh, size, salt=salt), EMAX)
         else:  # no saved canvas yet: start from the last 24 hours, as if it had been running all along
-            light = start_canvas(c, today, before, commits, size)
+            light, fail = start_canvas(c, today, before, commits, size)
         encode(light).save(saved, optimize=True)
-        pic = finish(c, light)
+        encode(fail).save(saved_fail, optimize=True)
+        pic = finish(c, light, fail=fail)
         pic.save(out / name, optimize=True)
         if name == "art.png":  # the Machine Room page still asks for this name; it's a still now (motion was dropped)
             pic.save(out / "art-pulse.webp", quality=88, method=4)

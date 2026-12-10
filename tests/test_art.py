@@ -287,3 +287,30 @@ def test_the_sun_goes_by_the_current_people_see_not_one_blown_out_thread():
     light[150:154, 300:700] = 60.0   # one thin blown-out thread far from it
     cx, cy, r = A.place_sun(c, light)
     assert 900 - 2.2 * r <= cx <= 1500 + 2.2 * r, f"sun at x={cx:.0f}, not by the big current"
+
+
+def test_a_busy_day_deepens_rivers_instead_of_piling_up_threads():
+    # CH 12-10: "the art kinda looks like a mess on a busy day". Ten times the runs from the same 8 workflows must not
+    # lay down ten times the light: each workflow is one river, brighter with more runs, on a fixed budget.
+    def light_for(per_workflow):
+        runs = [run(9 + (i % 24) * 0.5, run_id=w * 1000 + i, name=w) for w in range(8) for i in range(per_workflow)]
+        now, today, before, commits = A.events(live(runs))
+        c = A.compose(now, today, before, commits)
+        return A.marks(c, today, [], (210, 95), ss=1).sum()
+    quiet, busy = light_for(8), light_for(80)
+    assert busy < quiet * 5, f"10x the runs gave {busy / quiet:.1f}x the light"
+
+
+def test_pink_is_only_the_real_failures():
+    # the pink layer holds the runs the caption counts as failed (live.py's "f"), and nothing for a red check on a
+    # pull request ("c"), which stopped a change before it reached main
+    def pink(states):
+        runs = [run(10 + i * 0.1, run_id=i + 1, state=s, name=i) for i, s in enumerate(states)]
+        now, today, before, commits = A.events(live(runs))
+        c = A.compose(now, today, before, commits)
+        return c["fails"], A.fail_marks(c, today, (210, 95), ss=1)
+    fails, layer = pink(["p", "c", "c", "p"])
+    assert fails == 0 and layer.max() == 0
+    fails, layer = pink(["p", "f", "c", "f"])
+    assert fails == 2 and layer.max() > 0
+    assert A.fade_fails(np.ones((2, 2)), A.FAIL_HALF_LIFE).max() == 0.5  # pink fades faster than the rest

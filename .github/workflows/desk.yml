@@ -64,6 +64,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          SEARCH_TOKEN: ${{ secrets.WATCHDOG_TOKEN }}
           SCOUT: ${{ (github.event.schedule == '53 21 * * 0' || inputs.scout) && '--scout' || '' }}
         run: python .github/scripts/desk.py --state "$RUNNER_TEMP/desk" $SCOUT
       - name: Save to the desk branch

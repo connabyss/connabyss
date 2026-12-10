@@ -40,7 +40,7 @@ def test_first_run_is_a_baseline_but_logs_old_merges():
 
 
 def test_merge_and_close_are_logged_once():
-    state = {"checked_at": "2026-12-10T08:00:00Z",
+    state = {"v": d.STATE_VERSION, "checked_at": "2026-12-10T08:00:00Z",
              "prs": {PR: {"state": "open", "updated_at": "a"}, PR2: {"state": "open", "updated_at": "a"}}}
     items = [item(PR, merged="2026-12-10T11:00:00Z"), item(PR2, closed="2026-12-10T11:00:00Z")]
     events, merged, closed = d.watch_outside_prs(state, fake_get(items), T0)
@@ -51,7 +51,7 @@ def test_merge_and_close_are_logged_once():
 
 
 def test_person_reply_and_changes_requested_but_not_bots_or_me():
-    state = {"checked_at": "2026-12-10T08:00:00Z", "prs": {PR: {"state": "open", "updated_at": "old"}}}
+    state = {"v": d.STATE_VERSION, "checked_at": "2026-12-10T08:00:00Z", "prs": {PR: {"state": "open", "updated_at": "old"}}}
     extra = {
         "/issues/3066/comments": [
             {"user": {"login": "avolkov76", "type": "User"}, "created_at": "2026-12-10T09:00:00Z"},
@@ -74,7 +74,7 @@ def test_person_reply_and_changes_requested_but_not_bots_or_me():
 
 
 def test_own_push_alone_makes_no_event():
-    state = {"checked_at": "2026-12-10T08:00:00Z", "prs": {PR: {"state": "open", "updated_at": "old"}}}
+    state = {"v": d.STATE_VERSION, "checked_at": "2026-12-10T08:00:00Z", "prs": {PR: {"state": "open", "updated_at": "old"}}}
     events, _, _ = d.watch_outside_prs(state, fake_get([item(PR)]), T0)
     assert events == []
 
@@ -165,3 +165,12 @@ def test_queue_lists_recent_needs():
 def test_tried_list_is_valid_json():
     names = json.loads((Path(d.ROOT) / "desk" / "tried_lists.json").read_text(encoding="utf-8"))
     assert "punkpeye/awesome-mcp-servers" in names
+
+
+def test_old_state_starts_a_fresh_baseline_and_issue_urls_work():
+    state = {"checked_at": "2026-12-10T08:00:00Z", "prs": {"https://github.com/x/y/issues/1": {"state": "open",
+                                                                                         "updated_at": "a"}}}
+    items = [item(PR2, merged="2026-12-01T00:00:00Z")]
+    events, merged, _ = d.watch_outside_prs(state, fake_get(items), T0)
+    assert events == [] and [m["url"] for m in merged] == [PR2] and state["v"] == d.STATE_VERSION
+    assert d.repo_of("https://github.com/a/b/issues/5") == ("a/b", 5)

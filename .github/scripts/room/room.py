@@ -21,6 +21,7 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -74,6 +75,18 @@ class Reader:
 
     def open_with_label(self, repo, label):
         return self.gh.get(f"/repos/{repo}/issues?labels={label}&state=open&per_page=5")
+
+    def touched_since(self, repo, path, ref, since):
+        """Did a commit on the default branch change this workflow file after `since` (the failed run)?"""
+        return bool(self.gh.get(f"/repos/{repo}/commits?sha={ref}&path={path}&since={since}&per_page=1"))
+
+    def closed_since(self, repo, text, since):
+        """Closed issues that name `text` (the failed run's id) and were closed at or after `since`."""
+        q = urllib.parse.quote(f'repo:{repo} is:issue is:closed "{text}" closed:>={since}')
+        found = self.gh.get(f"/search/issues?q={q}&per_page=5")
+        if found.get("incomplete_results"):
+            raise urllib.error.URLError("search came back incomplete")
+        return [i["number"] for i in found.get("items", [])]
 
     def closer(self, repo, number):
         """Who fixed a closed issue: the author of the commit that closed it, if a commit did."""
@@ -153,9 +166,10 @@ def gather(gh, watch, robots, now, reader=None):
                      "state": "awake" if awake else "asleep", "note": note})
 
     # Starter issues about broken robots, and who fixed one lately.
+    issues_by_repo = {}
     for repo in robots.get("issue_repos", []):
         try:
-            issues = rd.room_issues(repo)
+            issues = issues_by_repo[repo] = rd.room_issues(repo)
         except (urllib.error.URLError, KeyError):
             continue
         for iss in issues:
@@ -187,6 +201,29 @@ def gather(gh, watch, robots, now, reader=None):
             row.update(issue=known[0]["number"], issue_url=known[0]["html_url"], known=True,
                        note=f"broken · known, issue #{known[0]['number']}")
 
+    # A failure someone already dealt with: the workflow changed after the failed run (a fix waiting for its next
+    # run), or an issue about that run was closed since. Filing then hands a stranger a solved problem (bite #386
+    # pointed at the run bite #378 described and #382 fixed). A check that can't look holds the filing too.
+    for row in rows:
+        if row["state"] != "broken" or "issue" in row or row["repo"] not in robots.get("issue_repos", []):
+            continue
+        since = row.get("last")
+        run_id = (row.get("run") or "").rstrip("/").rsplit("/", 1)[-1]
+        try:
+            if since and rd.touched_since(row["repo"], row["path"], gh.default_branch(row["repo"]), since):
+                row.update(hold="fix merged", note=f"{row['note']} · fix merged since, waiting for its next run")
+                continue
+            closed = rd.closed_since(row["repo"], run_id, since) if since and run_id.isdigit() else []
+            mine = [i["number"] for i in issues_by_repo.get(row["repo"], []) if i["state"] == "closed"
+                    and marker_of(i.get("body")) == row["key"] and since and i.get("closed_at")
+                    and w.when(i["closed_at"]) >= w.when(since)]
+            if closed or mine:
+                n = (closed or mine)[0]
+                row.update(hold="issue closed", note=f"{row['note']} · issue #{n} closed since, waiting for its next run")
+        except (urllib.error.URLError, KeyError) as e:
+            row.update(hold="couldn't check")
+            print(f"couldn't check whether {row['key']} was already fixed: {e}")
+
     order = robots.get("groups", [])
     rows.sort(key=lambda r: (order.index(r["group"]) if r["group"] in order else len(order), r["name"]))
     count = {s: sum(1 for r in rows if r["state"] == s) for s in ("running", "late", "broken", "awake", "asleep")}
@@ -194,9 +231,10 @@ def gather(gh, watch, robots, now, reader=None):
 
 
 def to_file(room, robots):
-    """Broken robots in a repo that can file its own starter issues and doesn't have one open yet."""
+    """Broken robots in a repo that can file its own starter issues, with no open issue yet and nothing that says the
+    failure was already dealt with (hold)."""
     return [r for r in room["robots"] if r["state"] == "broken" and r["repo"] in robots.get("issue_repos", [])
-            and "issue" not in r]
+            and "issue" not in r and "hold" not in r]
 
 
 def file_issues(room, robots, dispatch, cap=1):

@@ -1,0 +1,77 @@
+name: Front desk
+# The routine half of three old Claude jobs, for $0: watches every pull request connabyss opened on other
+# people's repos (merged, closed, a person replied, changes asked, CI red), checks that PyPI, npm, the MCP
+# Registry, the VS Code Marketplace and Open VSX serve the same version as each repo, and once a week scouts
+# active awesome lists that fit and don't ban AI help. Results go on the `desk` branch (QUEUE.md first);
+# a stale store opens ONE "Listings out of date" issue that closes itself. A Claude session only reads
+# QUEUE.md and writes the replies. No AI, no API key. Code: .github/scripts/desk.py
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"  # every 4 hours
+    - cron: "53 21 * * 0"  # Sundays 21:53 UTC: also the weekly list scout (ready for the Monday digest)
+  workflow_dispatch:
+    inputs:
+      scout:
+        description: "Also run the list scout"
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - ".github/scripts/desk.py"
+      - ".github/workflows/desk.yml"
+      - "desk/**"
+      - "tests/test_desk.py"
+
+permissions:
+  contents: write  # the desk branch (never main)
+  issues: write  # the one "Listings out of date" issue
+
+concurrency:
+  group: desk
+  cancel-in-progress: false
+
+jobs:
+  desk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Test the desk (offline)
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest -q tests/test_desk.py
+      - name: Dry run on pull requests (reads live data, writes nothing)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python .github/scripts/desk.py --dry-run --scout --state "$RUNNER_TEMP/desk"
+      - name: Fetch the desk branch
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/desk" && cd "$RUNNER_TEMP/desk" && git init -q
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git fetch -q --depth 1 origin desk; then git checkout -q -B desk FETCH_HEAD; else git checkout -q --orphan desk; fi
+      - name: Run the desk
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SCOUT: ${{ (github.event.schedule == '53 21 * * 0' || inputs.scout) && '--scout' || '' }}
+        run: python .github/scripts/desk.py --state "$RUNNER_TEMP/desk" $SCOUT
+      - name: Save to the desk branch
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          cd "$RUNNER_TEMP/desk"
+          git add -A
+          git diff --cached --quiet && { echo "Nothing changed."; exit 0; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Front desk: update the queue"
+          git push -q origin desk

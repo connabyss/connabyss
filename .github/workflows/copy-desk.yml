@@ -20,6 +20,8 @@ permissions: {}
 
 jobs:
   desk:
+    # checked here too, so the switch works even if the shared copy ever ignores it
+    if: vars.COPY_DESK_OFF != 'true'
     uses: connabyss/bite/.github/workflows/copy-desk.yml@main
     permissions:
       contents: write       # the ledger on the copy-desk branch

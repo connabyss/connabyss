@@ -1,6 +1,7 @@
 name: Machine room wall
 
-# Repaints "Black sun", the living picture at the top of the profile, from real numbers (pull requests merged
+# Repaints the night shift report (the tiles at the top of the profile: last 24 hours of robot runs, merges, Siege
+# attacks and the a(13) hunt) and the project cards. Also "Black sun" (pull requests merged
 # upstream, Past Forever's days without being broken, OEIS terms found with Trawl). Runs every hour, so a new merge
 # or a new Past Forever breaker shows up within the hour. What it means lives in the README as text (refresh.py). The
 # pictures live alone on the `wall` branch (one commit, replaced each time), so main's history stays clean. No AI, no
@@ -71,6 +72,7 @@ jobs:
             ${{ runner.temp }}/card-trawl.png
             ${{ runner.temp }}/cards-phone.png
             ${{ runner.temp }}/blank.png
+            ${{ runner.temp }}/shift-*.png
             ${{ runner.temp }}/wall.json
 
   publish:
@@ -95,6 +97,7 @@ jobs:
           git init -q pub && cd pub
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
           FILES="sun.png sun-phone.png card-bite.png card-pf.png card-trawl.png cards-phone.png blank.png wall.json"
+          for k in runs merged siege hunt; do FILES="$FILES shift-$k.png shift-$k-phone.png"; done
           same=0
           if git fetch -q --depth 1 origin wall 2>/dev/null; then
             same=1

@@ -204,6 +204,104 @@ def prs():
     return _prs
 
 
+ROOM_PAGE = "https://connabyss.github.io/room/"
+HIRE = "https://github.com/connabyss/night-shift"
+SIEGE = "https://github.com/connabyss/past-forever/blob/main/siege/README.md"
+
+
+def merged_query(since, at):
+    """The GitHub search behind the "merged" tile (wall/data.py counts it, the tile links it): pull requests merged
+    on my public repos inside the shift's window, so a visitor sees exactly the list the number counted."""
+    return f"is:pr is:merged is:public user:connabyss merged:{since}..{at}"
+
+
+def shift_head(data):
+    """The line at the very top: one person, how many robots, what they cost. Each claim links to its receipt."""
+    robots = json.loads(data)["shift"]["robots"]
+    return (f"### One person. [{robots} robots]({ROOM_PAGE}). [$0 in robot wages](CREW.md).")
+
+
+def shift_links(shift):
+    """Where each tile's number can be checked."""
+    q = urllib.parse.quote(merged_query(shift["since"], shift["at"]))
+    links = {"runs": ROOM_PAGE, "merged": f"https://github.com/search?type=pullrequests&q={q}", "siege": SIEGE}
+    if shift.get("hunt"):
+        links["hunt"] = f"https://github.com/connabyss/trawl/issues/{shift['hunt']['issue']}"
+    return links
+
+
+def shift_keys(shift):
+    """Which tiles the painter drew, in order (sun/paint.py shift_tiles leaves out the same parts)."""
+    keys = ["runs", "merged"]
+    siege = shift.get("siege")
+    if siege is not None and (siege["loops"] or siege.get("days") is not None):
+        keys.append("siege")
+    if shift.get("hunt"):
+        keys.append("hunt")
+    return keys
+
+
+def shift_alt(key, s):
+    """What a tile says, for screen readers."""
+    if key == "runs":
+        return f"{s['runs']:,} robot runs in the last 24 hours, {s['failed']} failed. Opens the Machine Room."
+    if key == "merged":
+        robots = f", {s['by_robots']} merged by a robot" if s.get("by_robots") else ""
+        return f"{s['merged']} pull requests merged on my public repos in the last 24 hours{robots}. Opens the list."
+    if key == "siege":
+        g = s["siege"]
+        if not g["loops"]:
+            return f"Past Forever unbroken {g['days']} days, no attacks in the last 24 hours. Opens the Siege."
+        return (f"{g['loops']} loops thrown at Past Forever in the last 24 hours, {g['flagged']} flagged for a look. "
+                "Opens the Siege.")
+    return (f"The hunt for the 13th term of OEIS A343507 has cleared every number up to {s['hunt']['cleared_to']:,}. "
+            "Opens its live status.")
+
+
+def et_hour(stamp):
+    """2026-12-10T23:13:12Z -> "6 PM ET" (US Eastern, daylight time included)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    t = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=ZoneInfo("UTC"))
+    t = t.astimezone(ZoneInfo("America/New_York"))
+    return f"{t.hour % 12 or 12} {'AM' if t.hour < 12 else 'PM'} ET"
+
+
+def is_public(url):
+    """True once a repo can be opened by a stranger (a private repo answers 404 even with this token)."""
+    try:
+        return not json.loads(fetch(url.replace("https://github.com/", "https://api.github.com/repos/"),
+                                    token=True)).get("private", True)
+    except (OSError, ValueError):
+        return False
+
+
+def shift_img(data, hire=False):
+    """The shift report's tiles, one line, each tile linked to its receipt. Desktops see the tiles side by side,
+    phones see the same tiles as short strips one under another (the cards' blank.png swap). The address carries
+    the hour of the window's end, so GitHub's phone app fetches fresh tiles. Under it, one small line: the window, and once the night
+    shift kit is public, a link to hire it."""
+    shift = json.loads(data)["shift"]
+    keys = shift_keys(shift)
+    links = shift_links(shift)
+    v = shift["at"][:13]
+    width = f"{100 // len(keys)}%"
+    phone = '<source media="(max-width: 600px)" srcset="{src}">'
+    desk = "".join(
+        f'<a href="{links[k]}"><picture>{phone.format(src=f"{SUN}/blank.png")}'
+        f'<img src="{SUN}/shift-{k}.png?v={v}" width="{width}" alt="{shift_alt(k, shift)}"></picture></a>'
+        for k in keys)
+    stacked = "".join(
+        f'<a href="{links[k]}"><picture>{phone.format(src=f"{SUN}/shift-{k}-phone.png?v={v}")}'
+        f'<img src="{SUN}/blank.png" width="100%" alt=""></picture></a>'
+        for k in keys)
+    note = (f"The night shift's last 24 hours, to {et_hour(shift['at'])}. A robot repaints it through the day; "
+            "tap a number to check it.")
+    if hire:
+        note += f' <a href="{HIRE}">Hire the night shift for your repo →</a>'
+    return desk + stacked + f"\n\n<sub>{note}</sub>"
+
+
 ART = "https://raw.githubusercontent.com/connabyss/connabyss/art"
 ART_ALT = ("Black Sun currents: abstract light on dark green, an evolving painting of my bots' real GitHub activity. "
            "Every thread is one real automated run; every half hour the newest are laid on top while older days fade "
@@ -225,6 +323,8 @@ def art_img(data):
 
 WALL_JSON = f"{RAW}/connabyss/wall/wall.json"
 PARTS = {
+    "shift-head": ("README.md", lambda: shift_head(fetch(WALL_JSON))),
+    "shift-img": ("README.md", lambda: shift_img(fetch(WALL_JSON), is_public(HIRE))),
     "art-img": ("README.md", lambda: art_img(fetch(f"{ART}/art.json"))),
     "cards-img": ("README.md", lambda: cards_img(fetch(WALL_JSON))),
     "merged-line": ("README.md", lambda: merged_line(prs())),

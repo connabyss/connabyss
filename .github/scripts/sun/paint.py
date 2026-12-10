@@ -303,6 +303,108 @@ def paint_projects(days, layout="wide"):
     return out
 
 
+def short(n):
+    """17890709825264 -> "17.9T", 938 -> "938", 12345 -> "12,345": big numbers fit a tile."""
+    for size, word in ((10 ** 12, "T"), (10 ** 9, "B"), (10 ** 6, "M")):
+        if n >= size:
+            return f"{n / size:.1f}{word}"
+    return f"{n:,}"
+
+
+def plural(n, word):
+    return f"{n:,} {word}{'' if n == 1 else 's'}"
+
+
+def shift_tiles(shift):
+    """The night shift report: one tile per number, in order. Each is (key, label, big number, sub line, its style,
+    footer). A part with nothing to read is left out, never shown as a made-up zero. refresh.py links each tile to
+    its receipt by key."""
+    tiles = [("runs", "ROBOT RUNS", short(shift["runs"]),
+              plural(shift["failed"], "failed run") if shift["failed"] else "none failed",
+              "bad" if shift["failed"] else "good", "→ every log")]
+    merged_sub = (f"{shift['by_robots']} merged by a robot" if shift.get("by_robots")
+                  else f"across {plural(shift.get('repos', 0), 'repo')}" if shift["merged"] else "a quiet day")
+    tiles.append(("merged", "PULL REQUESTS MERGED", short(shift["merged"]), merged_sub, "dim", "→ the list"))
+    siege = shift.get("siege")
+    if siege is not None:
+        if siege["loops"]:
+            sub, style = (f"{siege['flagged']} flagged for a look", "bad") if siege["flagged"] else ("0 got through", "good")
+            tiles.append(("siege", "ATTACKS ON PAST FOREVER", short(siege["loops"]), sub, style, "→ the Siege"))
+        elif siege.get("days") is not None:
+            tiles.append(("siege", "PAST FOREVER UNBROKEN", plural(siege["days"], "day"), "no attacks today", "dim",
+                          "→ the Siege"))
+    hunt = shift.get("hunt")
+    if hunt:
+        sub = f"{hunt['done']}% of the way" if hunt.get("done") is not None else "numbers cleared"
+        tiles.append(("hunt", "HUNT FOR a(13), CLEARED", short(hunt["cleared_to"]), sub, "dim", "→ live status"))
+    return tiles
+
+
+SHIFT_KEYS = ("runs", "merged", "siege", "hunt")
+SHIFT_COLORS = {"label": (150, 200, 176), "big": (236, 255, 244), "dim": (150, 214, 184), "good": CYA,
+                "bad": (240, 70, 140), "cta": CYA}
+
+
+def shift_ground(w, h, seed):
+    """The cards' green screen, set well back, with a short torn fringe and rounded corners."""
+    ground = grid(w, h, 40) * 0.32 + np.array([5, 18, 13], np.float32) * 0.5
+    ground *= (0.94 + 0.12 * noise(w, h, 30, seed))[..., None]
+    return Image.fromarray(np.clip(ground, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
+def paint_shift_tile(tile, layout="wide", seed=0):
+    """One shift tile. Wide: a near-square tile, four sit side by side at width 25% (clear side margins built in).
+    Phone: a short full-width strip, number on the left, words on the right, so four stack without getting tall."""
+    key, label, big, sub, style, foot = tile
+    wide = layout == "wide"
+    margin = 10 if wide else 0
+    w, h = (420, 286) if wide else (820, 196)
+    tile_img = shift_ground(w, h, 900 + seed)
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    c = SHIFT_COLORS
+    if wide:
+        pad = 28
+        fl = font("Bold", 22)
+        while fl.getlength(label) > w - 2 * pad and fl.size > 14:
+            fl = font("Bold", fl.size - 1)
+        d.text((pad, pad), label, font=fl, fill=c["label"] + (255,))
+        fb = font("Bold", 76)
+        while fb.getlength(big) > w - 2 * pad:
+            fb = font("Bold", fb.size - 2)
+        d.text((pad - 3, pad + 34), big, font=fb, fill=c["big"] + (255,))
+        d.text((pad, 168), sub, font=font("Medium" if style == "dim" else "Bold", 24), fill=c[style] + (255,))
+        d.line([pad, 214, w - pad, 214], fill=MINT + (60,), width=2)
+        d.text((pad, 228), foot, font=font("Bold", 24), fill=c["cta"] + (255,))
+    else:
+        pad = 34
+        fb = font("Bold", 92)
+        col = 300
+        while fb.getlength(big) > col - pad - 20:
+            fb = font("Bold", fb.size - 2)
+        d.text((pad - 3, h / 2 - 4), big, font=fb, fill=c["big"] + (255,), anchor="lm")
+        x = col + 16
+        fl = font("Bold", 30)
+        while fl.getlength(label) > w - x - pad and fl.size > 18:
+            fl = font("Bold", fl.size - 1)
+        d.text((x, 30), label, font=fl, fill=c["label"] + (255,))
+        d.text((x, 82), sub, font=font("Medium" if style == "dim" else "Bold", 32), fill=c[style] + (255,))
+        d.text((x, 134), foot, font=font("Bold", 32), fill=c["cta"] + (255,))
+    g = np.asarray(layer.filter(ImageFilter.GaussianBlur(6))).astype(np.float32)
+    g[..., 3] *= 0.35
+    tile_img.alpha_composite(Image.fromarray(g.astype(np.uint8)))
+    tile_img.alpha_composite(layer)
+    fr = ImageDraw.Draw(tile_img)
+    fr.line([2, 22, 2, h * 0.42], fill=MAG + (110,), width=2)
+    fr.line([5, h * 0.5, 5, h - 22], fill=CYA + (90,), width=2)
+    corners = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(corners).rounded_rectangle([0, 0, w - 1, h - 1], 16, fill=255)
+    tile_img.putalpha(corners)
+    out = Image.new("RGBA", (w + 2 * margin, h + (0 if wide else 16)), (0, 0, 0, 0))
+    out.alpha_composite(tile_img, (margin, 0))
+    return out
+
+
 def numbers(data):
     return data["merged"], (data.get("pf") or {}).get("days"), data["oeis_terms"]
 
@@ -318,6 +420,13 @@ def main():
         paint_card(c, "wide").save(out / f"card-{c[0]}.png", optimize=True)
     paint_projects(days, "phone").save(out / "cards-phone.png", optimize=True)
     Image.new("RGBA", (1600, 1), (0, 0, 0, 0)).save(out / "blank.png", optimize=True)
+    for key in SHIFT_KEYS:  # every name exists, so the wall branch always has the full set
+        Image.new("RGBA", (1600, 1), (0, 0, 0, 0)).save(out / f"shift-{key}.png", optimize=True)
+        Image.new("RGBA", (1600, 1), (0, 0, 0, 0)).save(out / f"shift-{key}-phone.png", optimize=True)
+    if data.get("shift"):
+        for i, t in enumerate(shift_tiles(data["shift"])):
+            paint_shift_tile(t, "wide", i).save(out / f"shift-{t[0]}.png", optimize=True)
+            paint_shift_tile(t, "phone", i).save(out / f"shift-{t[0]}-phone.png", optimize=True)
     print("painted", numbers(data))
 
 

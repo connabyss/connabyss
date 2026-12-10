@@ -98,3 +98,25 @@ def test_art_img_is_one_line_and_its_address_changes_each_day():
     assert "\n" not in tag and tag.count("?v=2026-12-08") == 2
     assert refresh.art_img(json.dumps({"now": "2026-12-09 00:30"})) != tag
     assert "top = midnight" not in tag and "11 pm" not in tag
+
+
+LIVE = json.dumps({"count": {"runs": 1653, "failed": 2}, "hunt": {"cleared_to": 16610709825264}, "hunt_issue": 127})
+
+
+def test_shift_line_links_every_number_and_the_hire_button():
+    merges = [{"repo": "connabyss/bite", "number": 381, "url": "https://github.com/connabyss/bite/pull/381",
+               "by": "night-clerk-bite[bot]"},
+              {"repo": "connabyss/trawl", "number": 9, "url": "u9", "by": "connabyss"}]
+    line = refresh.shift_line(LIVE, merges)
+    assert "\n" not in line
+    assert "[1,653 runs](https://connabyss.github.io/room/) (2 failed)" in line
+    assert "2 pull requests merged, 1 by robots with no human ([bite 381](" in line
+    assert "[a(13) hunt cleared to 16.6 trillion](https://github.com/connabyss/trawl/issues/127)" in line
+    assert "$0 in robot wages" in line and line.endswith("(https://github.com/connabyss/night-shift)**")
+    assert not re.search(r"(?<![\w/\[])#\d", line)  # no bare #N: GitHub would link it to this repo
+
+
+def test_shift_line_with_a_quiet_day_says_less_not_zero_merges():
+    line = refresh.shift_line(json.dumps({"count": {"runs": 40, "failed": 0}}), [])
+    assert "failed" not in line and "merged" not in line and "hunt" not in line
+    assert "[40 runs]" in line

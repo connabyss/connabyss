@@ -138,6 +138,58 @@ def merged_line(prs, names=5):
             f"[Every one, with what it fixed](CONTRIBUTIONS.md)")
 
 
+SHIFT_REPOS = ("connabyss/bite", "connabyss/trawl", "connabyss/past-forever")
+ROBOT_MERGERS = {"night-clerk-bite[bot]", "github-actions[bot]", "connabyss-bots[bot]"}
+HIRE = "https://github.com/connabyss/night-shift"
+
+
+def fmt_big(n):
+    """16610709825264 -> "16.6 trillion"; small numbers with commas."""
+    for size, word in ((10**12, "trillion"), (10**9, "billion"), (10**6, "million")):
+        if n >= size:
+            return f"{n / size:.1f} {word}"
+    return f"{n:,}"
+
+
+def shift_line(live, merges):
+    """Last 24 hours of the robot crew, one line, every number linked to its receipt. live = the Machine Room's
+    live.json; merges = pull requests merged in the window on SHIFT_REPOS, as {"repo", "number", "url", "by"}.
+    "$0" is robot wages only (Actions on public repos, a local model on my PC), never the whole operation."""
+    data = json.loads(live)
+    count = data["count"]
+    parts = [f"[{count['runs']:,} runs](https://connabyss.github.io/room/)"
+             + (f" ({count['failed']} failed)" if count["failed"] else "")]
+    robots = [m for m in merges if m["by"] in ROBOT_MERGERS]
+    if merges:
+        line = f"{len(merges)} pull request{'s' if len(merges) != 1 else ''} merged"
+        if robots:
+            links = ", ".join(f"[{m['repo'].split('/')[1]} {m['number']}]({m['url']})" for m in robots[:3])
+            line += f", {len(robots)} by robots with no human ({links}{', ...' if len(robots) > 3 else ''})"
+        parts.append(line)
+    hunt = data.get("hunt") or {}
+    if hunt.get("cleared_to") and data.get("hunt_issue"):
+        parts.append(f"[a(13) hunt cleared to {fmt_big(hunt['cleared_to'])}]"
+                     f"(https://github.com/connabyss/trawl/issues/{data['hunt_issue']})")
+    parts.append("$0 in robot wages")
+    return (f"🌙 **The night shift, last 24 hours:** {' · '.join(parts)}. "
+            f"**[Hire the night shift for your repo →]({HIRE})**")
+
+
+def shift_merges():
+    """Pull requests merged in the last 24 hours on SHIFT_REPOS, and who merged each (the list leaves that out)."""
+    from datetime import datetime, timedelta, timezone
+    since = (datetime.now(timezone.utc) - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out = []
+    for repo in SHIFT_REPOS:
+        url = f"https://api.github.com/repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=50"
+        for p in json.loads(fetch(url, token=True)):
+            if p.get("merged_at") and p["merged_at"] >= since:
+                full = json.loads(fetch(p["url"], token=True))
+                out.append({"repo": repo, "number": p["number"], "url": p["html_url"],
+                            "by": (full.get("merged_by") or {}).get("login", "")})
+    return out
+
+
 CARDS = [  # (picture name, where the card goes, alt text); {streak} is filled in live
     ("bite", "https://github.com/connabyss/bite",
      "Bite: did your fix really fix it? Two fixes from bite --demo, each taken back out: the tests fail without the "
@@ -228,6 +280,7 @@ PARTS = {
     "art-img": ("README.md", lambda: art_img(fetch(f"{ART}/art.json"))),
     "cards-img": ("README.md", lambda: cards_img(fetch(WALL_JSON))),
     "merged-line": ("README.md", lambda: merged_line(prs())),
+    "shift-line": ("README.md", lambda: shift_line(fetch(f"{RAW}/connabyss/room/live.json"), shift_merges())),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),
     "merged-all": ("CONTRIBUTIONS.md", lambda: merged_list(prs())),
 }

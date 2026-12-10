@@ -53,3 +53,6 @@
 {"at": "2026-12-10T17:08Z", "repo": "connabyss/bite", "workflow": "readme smoke", "why": "missed the Thu 13:41 UTC run", "result": "restarted"}
 {"at": "2026-12-10T17:08Z", "repo": "connabyss/trawl", "workflow": "readme smoke", "why": "missed the Thu 13:41 UTC run", "result": "restarted"}
 {"at": "2026-12-10T18:17Z", "repo": "connabyss/connabyss", "workflow": "Lessons", "why": "missed the Thu 14:47 UTC run", "result": "restarted"}
+{"at": "2026-12-10T19:24Z", "repo": "connabyss/past-forever", "workflow": "stale-claims", "why": "missed the Thu 15:23 UTC run", "result": "restarted"}
+{"at": "2026-12-10T19:24Z", "repo": "connabyss/bite", "workflow": "stale-claims", "why": "missed the Thu 15:23 UTC run", "result": "restarted"}
+{"at": "2026-12-10T19:24Z", "repo": "connabyss/trawl", "workflow": "stale-claims", "why": "missed the Thu 15:23 UTC run", "result": "restarted"}

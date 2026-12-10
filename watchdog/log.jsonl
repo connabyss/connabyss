@@ -52,3 +52,4 @@
 {"at": "2026-12-10T17:08Z", "repo": "connabyss/past-forever", "workflow": "readme smoke", "why": "missed the Thu 13:41 UTC run", "result": "restarted"}
 {"at": "2026-12-10T17:08Z", "repo": "connabyss/bite", "workflow": "readme smoke", "why": "missed the Thu 13:41 UTC run", "result": "restarted"}
 {"at": "2026-12-10T17:08Z", "repo": "connabyss/trawl", "workflow": "readme smoke", "why": "missed the Thu 13:41 UTC run", "result": "restarted"}
+{"at": "2026-12-10T18:17Z", "repo": "connabyss/connabyss", "workflow": "Lessons", "why": "missed the Thu 14:47 UTC run", "result": "restarted"}

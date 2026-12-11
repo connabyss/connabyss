@@ -105,3 +105,28 @@ def test_copy_desk_counts_the_last_week_and_links_the_newest():
     assert got["latest"] == "u-b" and got["ledger"].startswith("https://github.com/connabyss/trawl/blob/copy-desk/")
     assert L.copy_desk_count({}, NOW) is None
     assert L.copy_desk_count({"connabyss/bite": old}, NOW)["week"] == 0
+
+
+class CappedGitHub:
+    """A fake Actions API with GitHub's real limit: one filtered list hands back at most 1,000 runs."""
+
+    def __init__(self, times):
+        self.runs = [{"id": i, "created_at": iso(t)} for i, t in enumerate(sorted(times, reverse=True))]
+
+    def get(self, path):
+        from urllib.parse import parse_qs, urlparse
+        q = parse_qs(urlparse(path).query)
+        lo, hi = q["created"][0].split("..")
+        inside = [r for r in self.runs if lo <= r["created_at"] <= hi][:1000]
+        page, per = int(q["page"][0]), int(q["per_page"][0])
+        return {"workflow_runs": inside[(page - 1) * per:page * per]}
+
+
+def test_a_day_over_githubs_1000_run_cap_is_read_whole():
+    # 12-11: Bite ran 1,700 times in a day; the pen got the newest 1,000 and drew its first 12 hours flat
+    times = [NOW - timedelta(seconds=50 * m) for m in range(1700)]
+    rd = L.Reader(CappedGitHub(times))
+    got = rd.runs("connabyss/bite", NOW - timedelta(hours=24), NOW)
+    assert len(got) == len(times)
+    assert len({r["id"] for r in got}) == len(times)
+    assert min(r["created_at"] for r in got) == iso(min(times))

@@ -175,14 +175,26 @@ class Reader:
     def __init__(self, gh):
         self.gh = gh
 
-    def runs(self, repo, since):
+    CAP = 1000  # GitHub hands back at most 1,000 runs for one filtered list, however many pages you ask for
+
+    def runs(self, repo, since, until=None):
+        """Every run created in since..until (default: now). A busy repo can pass GitHub's 1,000-run cap in a day
+        (12-11: Bite ran 1,700 and the pen drew only the newest 1,000, a flat line for its first 12 hours), so a
+        window that hits the cap is split in half and each half read on its own."""
+        until = until or datetime.now(timezone.utc)
+        span = f"{since:%Y-%m-%dT%H:%M:%SZ}..{until:%Y-%m-%dT%H:%M:%SZ}"
         out = []
         for page in range(1, 11):
-            got = self.gh.get(f"/repos/{repo}/actions/runs?per_page=100&page={page}"
-                              f"&created=%3E%3D{since:%Y-%m-%dT%H:%M:%SZ}")["workflow_runs"]
-            out += got
-            if len(got) < 100:
+            got = self.gh.get(f"/repos/{repo}/actions/runs?per_page=100&page={page}&created={span}")
+            out += got["workflow_runs"]
+            if len(got["workflow_runs"]) < 100:
                 break
+        if len(out) >= self.CAP and until - since > timedelta(minutes=2):
+            mid = since + (until - since) / 2
+            newer = self.runs(repo, mid + timedelta(seconds=1), until)
+            older = self.runs(repo, since, mid)
+            seen = set()
+            return [r for r in newer + older if not (r.get("id") in seen or seen.add(r.get("id")))]
         return out
 
     def commits(self, repo, since):

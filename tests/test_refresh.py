@@ -208,3 +208,11 @@ def test_the_tiles_and_the_art_read_their_numbers_fresh_not_from_the_5_minute_ra
     assert len(files) == 4
     assert all(u.startswith("https://api.github.com/repos/connabyss/connabyss/contents/") for u in files), files
     assert all(a == "application/vnd.github.raw" for u, a in seen if u in files)
+
+
+def test_art_caption_link_sits_in_a_sentence():
+    # a lone small link fails the tap-size check; inside a sentence it is exempt (WCAG 2.5.8)
+    import re as _re
+    text = _re.sub(r"<[^>]+>", "", refresh.ART_CAPTION)
+    link = _re.search(r">([^<]+)</a>", refresh.ART_CAPTION).group(1)
+    assert len(text.strip()) > len(link) + 10

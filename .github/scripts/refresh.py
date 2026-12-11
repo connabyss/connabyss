@@ -313,7 +313,8 @@ ART_ALT = ("A chart of my robots' last 24 hours, one row per project: the line s
            "pink dots are failures and gold diamonds are pull requests other people got merged. "
            "Opens the Machine Room, where each run links to its log.")
 
-ART_CAPTION = ("<p><sub><a href=\"https://connabyss.github.io/room/\">Every run, with its log →</a></sub></p>")
+ART_CAPTION = ("<p><sub>A robot redraws this chart from the last 24 hours of real runs. "
+               "<a href=\"https://connabyss.github.io/room/\">Every run, with its log →</a></sub></p>")
 
 
 def art_img(data):

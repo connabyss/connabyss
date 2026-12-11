@@ -91,6 +91,16 @@ def test_a_busy_repo_starts_its_line_where_githubs_1000_runs_start(monkeypatch):
     assert right.max() > 200 and left.max() < 120
 
 
+def test_a_busy_repo_read_in_full_draws_its_whole_day_with_no_plus(monkeypatch):
+    # connabyss PR 111: live.py now reads past GitHub's 1,000-run cap, so 1,700 runs are the whole day
+    data = live([run(k * 24 / 1700, run_id=k) for k in range(1700)])
+    im, said = words(monkeypatch, data, {}, [])
+    assert "1,700 runs" in said or "1,700" in said and "1,700+" not in said
+    w, h = P.SIZES["pen.png"]
+    px = np.asarray(im.convert("RGB"), float)
+    assert px[int(h * .33):int(h * .48), int(w * .2):int(w * .45)].max() > 200
+
+
 def test_a_quiet_day_still_reads_as_a_chart():
     im, _ = P.draw(live([]), {}, [])
     px = np.asarray(im.convert("RGB"), float)

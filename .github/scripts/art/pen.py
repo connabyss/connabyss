@@ -4,7 +4,8 @@ look (the Black Sun green grid, mint glow, magenta and cyan edges).
 One row per project. The line is how many automated runs (GitHub Actions) started in each 15 minutes, a pink dot is
 a failure (failures close together make one bigger dot, so dots never pile up), and a gold diamond is a pull request
 someone else got merged. Time reads "24 h ago" to "now", so it means the same in every time zone. GitHub hands over
-at most the newest 1,000 runs of a repo, so a busy row starts where its data starts and says "1,000+ runs".
+at most 1,000 runs per list; live.py splits busy days to read them all, and a row that still stops at exactly
+1,000 starts where its data starts and says "1,000+ runs".
 
 draw(live, genome, lineage, phone=False) -> (picture, []) . paint.py calls it on every repaint. The genome no longer
 bends the line (CH 12-11 picked a plain, readable chart); it's still passed in so paint.py doesn't change.
@@ -155,7 +156,7 @@ def draw(live, genome=None, lineage=(), phone=False):
         amp = lh - px(46)
         mine = [r for r in runs if r[0] == li]
         fails = [r[1] for r in mine if r[2] == "f"]
-        more = "+" if len(mine) >= CAP else ""
+        more = "+" if len(mine) == CAP else ""  # exactly 1,000: GitHub cut the list off (live.py now splits busy days, so rare)
         count = f"{len(mine):,}{more} runs"
         if phone:
             ly = base - amp - px(14)
@@ -180,7 +181,7 @@ def draw(live, genome=None, lineage=(), phone=False):
         pts = [(x0 + (x1 - x0) * (k + .5) / N,
                 base - amp * math.sqrt(((b[k - 1] if k else b[0]) + 2 * b[k] + b[min(N - 1, k + 1)]) / 4 / peak))
                for k in range(N)]
-        if len(mine) >= CAP:  # before GitHub's oldest run we don't know: start the line where the data starts
+        if len(mine) == CAP:  # before GitHub's oldest run we don't know: start the line where the data starts
             first = min(r[1] for r in mine)
             pts = pts[min(N - 1, int(first / span * N)):]
         fd.polygon(pts + [(pts[-1][0], base), (pts[0][0], base)], fill=46)

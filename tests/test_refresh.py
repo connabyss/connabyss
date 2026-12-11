@@ -133,7 +133,7 @@ def test_shift_img_links_every_number_to_its_receipt_with_a_phone_swap():
     assert "merged%3A2026-12-09T23%3A13%3A12Z..2026-12-10T23%3A13%3A12Z" in links["merged"]
     assert "is%3Apublic" in links["merged"] and links["hunt"].endswith("/trawl/issues/127")
     assert "938 robot runs" in tiles and "1 merged by a robot" in tiles and "17,890,709,825,264" in tiles
-    assert caption.startswith("<sub>") and "to 6 PM ET" in caption and "night-shift" not in caption
+    assert caption.startswith("<sub>") and "to 6:13 PM ET" in caption and "night-shift" not in caption
     assert not re.search(r"(?<![\w/&])#\d", tag)  # no bare "#N" for GitHub to autolink
 
 
@@ -157,9 +157,9 @@ def test_is_public_reads_the_repo_and_says_no_when_it_cant(monkeypatch):
 
 
 def test_et_hour_follows_daylight_time():
-    assert refresh.et_hour("2026-12-10T23:13:12Z") == "6 PM ET"
-    assert refresh.et_hour("2026-07-10T04:00:00Z") == "12 AM ET"
-    assert refresh.et_hour("2026-07-10T16:59:00Z") == "12 PM ET"
+    assert refresh.et_hour("2026-12-10T23:13:12Z") == "6:13 PM ET"
+    assert refresh.et_hour("2026-07-10T04:00:00Z") == "12:00 AM ET"
+    assert refresh.et_hour("2026-07-10T16:59:00Z") == "12:59 PM ET"
 
 
 def test_shift_report_sits_at_the_very_top():

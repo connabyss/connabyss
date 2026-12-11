@@ -259,12 +259,13 @@ def shift_alt(key, s):
 
 
 def et_hour(stamp):
-    """2026-12-10T23:13:12Z -> "6 PM ET" (US Eastern, daylight time included)."""
+    """2026-12-10T23:13:12Z -> "6:13 PM ET" (US Eastern, daylight time included). The minutes stay: the art's stamp
+    and the window's search link use the exact minute, so a rounded-down hour read as a different time."""
     from datetime import datetime
     from zoneinfo import ZoneInfo
     t = datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=ZoneInfo("UTC"))
     t = t.astimezone(ZoneInfo("America/New_York"))
-    return f"{t.hour % 12 or 12} {'AM' if t.hour < 12 else 'PM'} ET"
+    return f"{t.hour % 12 or 12}:{t.minute:02d} {'AM' if t.hour < 12 else 'PM'} ET"
 
 
 def is_public(url):

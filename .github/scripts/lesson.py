@@ -126,7 +126,10 @@ def fetch_file(repo, path, opener=urllib.request.urlopen):
         return r.read().decode("utf-8", "replace")
 
 
-def remote_problems(lessons, fetch=fetch_file):
+def remote_problems(lessons, fetch=fetch_file, here=None, root=ROOT):
+    """Every guard file must exist (and hold its text). A guard in THIS repo is read from the checkout, so a pull
+    request can add a lesson and its guard test together (on GitHub's main the test isn't there yet)."""
+    here = (here or os.environ.get("GITHUB_REPOSITORY") or "connabyss/connabyss").lower()
     out = []
     for x in lessons:
         g = x.get("guard", "")
@@ -134,11 +137,18 @@ def remote_problems(lessons, fetch=fetch_file):
             continue
         repo, _, rest = g.partition(":")
         path, _, needle = rest.partition("#")
-        try:
-            text = fetch(repo, path)
-        except urllib.error.HTTPError as e:
-            out.append(f"guard {g}: {path} not found in {repo} (HTTP {e.code})")
-            continue
+        if repo.lower() == here:
+            local = Path(root) / path
+            if not local.is_file():
+                out.append(f"guard {g}: {path} not found in this repo")
+                continue
+            text = local.read_text(encoding="utf-8", errors="replace")
+        else:
+            try:
+                text = fetch(repo, path)
+            except urllib.error.HTTPError as e:
+                out.append(f"guard {g}: {path} not found in {repo} (HTTP {e.code})")
+                continue
         if needle and needle not in text:
             out.append(f"guard {g}: {path} no longer contains {needle!r}")
     return out

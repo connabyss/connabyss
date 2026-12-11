@@ -72,11 +72,31 @@ def test_the_real_day_whose_labels_crashed_on_the_live_profile_now_has_every_lab
         assert texts.count("failed") == 5
 
 
+def test_ch_s_crowded_past_forever_corner_now_reads_as_one_line():
+    # 12-11 05:24Z (CH's screenshot): "Welcome keeper failed ×4" and "Copy Desk failed ×5" stacked on each other and
+    # on PR 164's flag at Past Forever's right edge, crosses touching the words
+    fx = json.loads((Path(__file__).parent / "fixtures" / "pen_live_1211b.json").read_text(encoding="utf-8"))
+    for phone in (False, True):
+        _, boxes = P.draw(fx["live"], {}, fx["lineage"], phone=phone)
+        assert not overlaps(boxes)
+        texts = [b[4] for b in boxes]
+        assert "failed: Copy Desk ×5, Welcome keeper ×4" in texts  # close failures share one tag
+        assert not any(t.endswith(" more") for t in texts)  # and still every robot is named
+        assert {"200msEthan's PR 164", "200msEthan's PR 145"} <= {t.split("gene: ")[-1] for t in texts}
+        pf = [b for b in boxes if b[1] < (452 if phone else 242)]  # Past Forever's band
+        assert len(pf) == 2  # one pink line, one gold flag: never a stack of three
+    _, boxes = P.draw(fx["live"], {}, fx["lineage"])
+    for b in boxes:  # the cross never touches its words: at least 8 px of air between them
+        if b[5] is not None:
+            assert b[5][0] < b[0] - 8 or b[5][0] > b[2] + 8, b[4]
+
+
 def test_every_failing_robot_is_named_or_counted_and_strangers_are_always_credited():
     data, gifts = busy()
     for phone in (False, True):
         _, boxes = P.draw(data, {}, gifts, phone=phone)
         named = sum(1 for b in boxes if b[4].endswith("failed") or " failed ×" in b[4])
+        named += sum(len(b[4][len("failed: "):].split(", ")) for b in boxes if b[4].startswith("failed: "))
         counted = sum(int(b[4].split()[0][1:]) for b in boxes if b[4].endswith(" more"))
         assert named + counted == 30 and counted > 0  # 30 different robots failed: each named, or in "+N more"
         credited = [b[4] for b in boxes if "PR " in b[4]]

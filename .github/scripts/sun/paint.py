@@ -319,31 +319,31 @@ def shift_tiles(shift):
     """The night shift report: one tile per number, in order. Each is (key, label, big number, sub line, its style,
     footer). A part with nothing to read is left out, never shown as a made-up zero. refresh.py links each tile to
     its receipt by key."""
-    tiles = [("runs", "ROBOT RUNS", short(shift["runs"]),
+    tiles = [("runs", "robot runs", short(shift["runs"]),
               plural(shift["failed"], "failed run") if shift["failed"] else "none failed",
               "bad" if shift["failed"] else "good", "→ every log")]
     merged_sub = (f"{shift['by_robots']} merged by a robot" if shift.get("by_robots")
                   else f"across {plural(shift.get('repos', 0), 'repo')}" if shift["merged"] else "a quiet day")
-    tiles.append(("merged", "PULL REQUESTS MERGED", short(shift["merged"]), merged_sub, "dim", "→ the list"))
+    tiles.append(("merged", "pull requests merged", short(shift["merged"]), merged_sub, "dim", "→ the list"))
     siege = shift.get("siege")
     if siege is not None:
         if siege["loops"]:
             sub, style = (f"{siege['flagged']} flagged for a look", "bad") if siege["flagged"] else ("0 got through", "good")
-            tiles.append(("siege", "ATTACKS ON PAST FOREVER", short(siege["loops"]), sub, style, "→ the Siege"))
+            tiles.append(("siege", "attacks on Past Forever", short(siege["loops"]), sub, style, "→ the Siege"))
         elif siege.get("days") is not None:
-            tiles.append(("siege", "PAST FOREVER UNBROKEN", plural(siege["days"], "day"), "no attacks today", "dim",
+            tiles.append(("siege", "Past Forever unbroken", plural(siege["days"], "day"), "no attacks today", "dim",
                           "→ the Siege"))
     hunt = shift.get("hunt")
     if hunt:
         # no percent: the hunt's end (1e14) is only how far the search tables reach, not a proven bound on a(13)
         sub = "a(13) is past this"
-        tiles.append(("hunt", "HUNT FOR a(13), CLEARED", short(hunt["cleared_to"]), sub, "dim", "→ live status"))
+        tiles.append(("hunt", "hunt for a(13), cleared", short(hunt["cleared_to"]), sub, "dim", "→ live status"))
     return tiles
 
 
 SHIFT_KEYS = ("runs", "merged", "siege", "hunt")
-SHIFT_COLORS = {"label": (150, 200, 176), "big": (236, 255, 244), "dim": (150, 214, 184), "good": CYA,
-                "bad": (240, 70, 140), "cta": CYA}
+SHIFT_COLORS = {"label": (206, 236, 220), "big": (240, 255, 247), "dim": (206, 236, 220), "good": (90, 230, 240),
+                "bad": (255, 150, 190), "cta": (90, 230, 240)}
 
 
 def shift_ground(w, h, seed):
@@ -386,10 +386,10 @@ def paint_shift_tile(tile, layout="wide", seed=0):
     w = 420
     c = SHIFT_COLORS
     pad = 28 if wide else 26
-    fl = font("Bold", 22 if wide else 30)
+    fl = font("Medium", 22 if wide else 30)
     if wide:
         while fl.getlength(label) > w - 2 * pad and fl.size > 14:
-            fl = font("Bold", fl.size - 1)
+            fl = font("Medium", fl.size - 1)
         labels = [label]
     else:
         labels = wrap(label, fl, w - 2 * pad)
@@ -410,13 +410,10 @@ def paint_shift_tile(tile, layout="wide", seed=0):
     for i, text in enumerate(labels):
         d.text((pad, top + i * int(fl.size * 1.25)), text, font=fl, fill=c["label"] + (255,))
     d.text((pad - 3, big_y), big, font=fb, fill=c["big"] + (255,))
-    d.text((pad, sub_y), sub, font=font("Medium" if style == "dim" else "Bold", fs), fill=c[style] + (255,))
+    d.text((pad, sub_y), sub, font=font("Medium", fs), fill=c[style] + (255,))
     d.line([pad, line_y, w - pad, line_y], fill=MINT + (60,), width=2)
-    d.text((pad, foot_y), foot, font=font("Bold", fs), fill=c["cta"] + (255,))
-    g = np.asarray(layer.filter(ImageFilter.GaussianBlur(6))).astype(np.float32)
-    g[..., 3] *= 0.35
-    tile_img.alpha_composite(Image.fromarray(g.astype(np.uint8)))
-    tile_img.alpha_composite(layer)
+    d.text((pad, foot_y), foot, font=font("Medium", fs), fill=c["cta"] + (255,))
+    tile_img.alpha_composite(layer)  # no glow here: at tile size a halo washes thin letters into the ground
     accent(tile_img, h)
     corners = Image.new("L", (w, h), 0)
     ImageDraw.Draw(corners).rounded_rectangle([0, 0, w - 1, h - 1], 16, fill=255)

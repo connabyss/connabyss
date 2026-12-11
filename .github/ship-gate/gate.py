@@ -39,7 +39,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 VIEWPORTS = {"phone": (390, 844), "desktop": (1280, 800)}
@@ -242,6 +242,11 @@ COLLECT_JS = r"""
     let b = el.getBoundingClientRect();
     const kids = el.querySelectorAll ? [...el.querySelectorAll('img,svg,picture,video,canvas')] : [];
     if (kids.length && !(el.textContent || '').trim() && kids.every(k => k.tagName === 'IMG' && k.getAttribute('alt') === '')) continue;  // invisible spacer
+    // the copy of a linked picture meant for the other screen size: <picture> swaps it for a 1-pixel-high blank here,
+    // so nothing shows and nobody can aim at it (README cards and shift tiles keep a desktop and a phone copy)
+    const pics = kids.filter(k => k.tagName === 'IMG');
+    if (pics.length && !(el.textContent || '').trim() && kids.every(k => k.tagName === 'IMG' || k.tagName === 'PICTURE')
+        && pics.every(k => k.complete && k.naturalWidth && k.naturalHeight <= 2 && k.getBoundingClientRect().height < 2)) continue;
     for (const k of kids) { const q = k.getBoundingClientRect(); if (q.width && q.height) {
       const l = Math.min(b.left, q.left), t = Math.min(b.top, q.top), r = Math.max(b.right, q.right), bo = Math.max(b.bottom, q.bottom);
       b = {left: l, top: t, right: r, bottom: bo, width: r - l, height: bo - t}; } }
@@ -326,7 +331,33 @@ def ocr_words(img):
     tallest = {}
     for wd in words:
         tallest[wd[6]] = max(tallest.get(wd[6], 0), wd[5])
-    return [(*wd[:6], tallest[wd[6]]) for wd in words]
+    return [(*wd[:6], tallest[wd[6]], 1 + neighbors(wd, words)) for wd in words]
+
+
+def neighbors(wd, words):
+    """How many other confident hits (OCR sure of them, conf 70+) sit on the same baseline close by. OCR's own line
+    numbers split painted captions, and the junk it reads in texture doesn't vouch for anything."""
+    _, _, x, y, w, h, _ = wd
+    n = 0
+    for o in words:
+        if o is wd:
+            continue
+        _, conf, ox, oy, ow, oh, _ = o
+        if conf < 70:
+            continue
+        size = max(h, oh)
+        gap = max(ox - (x + w), x - (ox + ow), 0)
+        if abs((y + h / 2) - (oy + oh / 2)) < size / 2 and gap < 4 * size:
+            n += 1
+    return n
+
+
+def real_word(text, on_line):
+    """Whether an OCR hit is text someone painted, not texture. A lone hit of two letters or digits ("Fd" in the
+    profile art's threads, 12-10) is what OCR makes of noise; a short real word ("NO" in "UNDO IT: NO TEST FAILS")
+    sits next to other words on the same baseline. Three or more letters always count."""
+    alnum = sum(c.isalnum() for c in text)
+    return alnum >= 3 or (alnum >= 2 and on_line >= 2)
 
 
 def image_text(crop, css_per_px=1 / SCALE):
@@ -341,12 +372,12 @@ def image_text(crop, css_per_px=1 / SCALE):
     if words is None:
         return None
     started = time.time()  # the budget starts once OCR has answered
-    for text, conf, x, y, w, h, line_h in words:
+    for text, conf, x, y, w, h, line_h, on_line in words:
         if time.time() - started > 20:  # a picture full of noise never stalls the gate, but it isn't called clean
             return None
         alnum = sum(c.isalnum() for c in text)
         css_h = line_h * css_per_px
-        if alnum >= 2 and conf >= 70 and css_h >= 2.5:
+        if real_word(text, on_line) and conf >= 70 and css_h >= 2.5:
             k = max(3, int(h * 0.7)) | 1
             m = k
             box = (max(0, x - m), max(0, y - m), min(gray.width, x + w + m), min(gray.height, y + h + m))
@@ -815,6 +846,21 @@ def cmd_selftest(args):
         subprocess.run = real_run
     print(f"{'ok  ' if honest else 'MISS'} OCR that times out or fails means the picture isn't checked")
     ok &= honest
+    # a faint mark OCR reads as a lone two-letter word is texture; the same mark inside a line of words is faint text
+    global ocr_words
+    real_ocr = ocr_words
+    dark = Image.new("RGB", (120, 60), (20, 20, 20))
+    ImageDraw.Draw(dark).rectangle([24, 20, 30, 34], fill=(40, 40, 40))
+    try:
+        ocr_words = lambda img: [("Fd", 90.0, 15, 15, 24, 24, 24, 1)]
+        texture = image_text(dark, 1.0)
+        ocr_words = lambda img: [("NO", 90.0, 15, 15, 24, 24, 24, 3)]
+        words = image_text(dark, 1.0)
+    finally:
+        ocr_words = real_ocr
+    noise = texture == ([], []) and bool(words and words[0])
+    print(f"{'ok  ' if noise else 'MISS'} a lone two-letter OCR hit in a painting is texture, a short word in a line isn't")
+    ok &= noise
     ok &= more
     return 0 if ok else 1
 

@@ -1,5 +1,6 @@
 """Offline tests for .github/scripts/art/pen.py (the chart recorder the profile shows)."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -68,8 +69,8 @@ def test_the_real_day_whose_labels_crashed_on_the_live_profile_now_has_every_lab
         texts = " | ".join(b[4] for b in boxes)
         assert "more" not in texts  # nothing had to be left out today
         for who in ("200msEthan's PR 164", "200msEthan's PR 145", "dongheun89's PR 383", "chenxiaokeng666-prog's PR 382"):
-            assert who in texts
-        assert texts.count("failed") == 5
+            assert (who.replace("'s PR", " PR") if phone else who) in texts
+        assert owed(boxes) == 5 and "+" not in texts.replace("+ gene", "")  # all 5 failing robots named
 
 
 def test_ch_s_crowded_past_forever_corner_now_reads_as_one_line():
@@ -80,9 +81,10 @@ def test_ch_s_crowded_past_forever_corner_now_reads_as_one_line():
         _, boxes = P.draw(fx["live"], {}, fx["lineage"], phone=phone)
         assert not overlaps(boxes)
         texts = [b[4] for b in boxes]
-        assert "failed: Copy Desk ×5, Welcome keeper ×4" in texts  # close failures share one tag
+        assert P.fail_label(["Copy Desk ×5", "Welcome keeper ×4"], phone) in texts  # close failures share one tag
         assert not any(t.endswith(" more") for t in texts)  # and still every robot is named
-        assert {"200msEthan's PR 164", "200msEthan's PR 145"} <= {t.split("gene: ")[-1] for t in texts}
+        own = " PR" if phone else "'s PR"
+        assert {f"200msEthan{own} 164", f"200msEthan{own} 145"} <= {t.split("gene: ")[-1] for t in texts}
         pf = [b for b in boxes if b[1] < (452 if phone else 242)]  # Past Forever's band
         assert len(pf) == 2  # one pink line, one gold flag: never a stack of three
     _, boxes = P.draw(fx["live"], {}, fx["lineage"])
@@ -106,12 +108,10 @@ def owed(boxes):
     n = 0
     for b in boxes:
         s = b[4]
-        if s.startswith("failed: "):
-            n += len(s[len("failed: "):].split(", "))
-        elif s.endswith(" failed") or " failed ×" in s:
-            n += 1
-        elif s.endswith(" more"):
+        if s.endswith(" more"):
             n += int(s.split()[0][1:])
+        elif not re.search(r" PR \d+(,|$)", s):  # a failure tag; the phone drops "failed" (its pink ✕ says it)
+            n += len(s.removeprefix("failed: ").split(", "))
     return n
 
 
@@ -130,10 +130,8 @@ def test_every_failing_robot_is_named_or_counted_and_strangers_are_always_credit
     data, gifts = busy()
     for phone in (False, True):
         _, boxes = P.draw(data, {}, gifts, phone=phone)
-        named = sum(1 for b in boxes if b[4].endswith("failed") or " failed ×" in b[4])
-        named += sum(len(b[4][len("failed: "):].split(", ")) for b in boxes if b[4].startswith("failed: "))
         counted = sum(int(b[4].split()[0][1:]) for b in boxes if b[4].endswith(" more"))
-        assert named + counted == 30 and counted > 0  # 30 different robots failed: each named, or in "+N more"
+        assert owed(boxes) == 30 and counted > 0  # 30 different robots failed: each named, or in "+N more"
         credited = [b[4] for b in boxes if "PR " in b[4]]
         assert len(credited) == 6 and all(f"stranger{k}" in " ".join(credited) for k in range(6))
 
@@ -177,3 +175,19 @@ def test_the_genome_changes_the_pens_hand_and_only_that():
     a, ba = P.draw(data, g1, [])
     b, bb = P.draw(data, g2, [])
     assert ba == bb and not np.array_equal(np.asarray(a), np.asarray(b))
+
+
+def test_every_word_is_12_px_or_more_where_readme_shows_it_and_the_key_stays_inside(monkeypatch):
+    # CH 12-11: "no one should have to squint". README shows pen.png 830 px wide and pen-phone.png 358 px wide.
+    data, gifts = busy()
+    used = []
+    real = P.font
+    monkeypatch.setattr(P, "font", lambda px, bold=False: used.append(px) or real(px, bold))
+    for phone, shown in ((False, 830), (True, 358)):
+        used.clear()
+        im, _ = P.draw(data, {}, gifts, phone=phone)
+        assert min(used) / P.SS * shown / P.SIZES["pen-phone.png" if phone else "pen.png"][0] >= 12, (phone, min(used))
+    rows = P.wrap_parts([("each wiggle is a real run", "a"), ("  ·  ", "b"), ("pink = failed", "c")], 300,
+                        lambda t: 20 * len(t))
+    assert all(sum(20 * len(t) for t, _ in r) <= 300 for r in rows)
+    assert all(r[0][0].strip() != "·" and r[-1][0].strip() != "·" for r in rows)

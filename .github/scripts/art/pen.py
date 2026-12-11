@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ET = ZoneInfo("America/New_York")
 FONTS = Path(__file__).resolve().parent.parent / "sun" / "fonts"
-SIZES = {"pen.png": (1680, 820), "pen-phone.png": (1000, 1640)}
+SIZES = {"pen.png": (1680, 960), "pen-phone.png": (1000, 1880)}
 SS = 2  # drawn at twice the size, then scaled down, for clean lines
 
 BASE = (4, 15, 11)          # the Black Sun's green-black
@@ -34,7 +34,7 @@ CYAN_TEXT = (128, 228, 238)
 RIM = (48, 72, 62)          # the panel's edge
 LANES = ["Past Forever", "Bite", "Trawl", "Profile & site"]
 GIFT_LANE = {"past-forever": 0, "bite": 1, "trawl": 2}
-MAX_ROWS = {False: 2, True: 3}  # tag rows a lane has room for (desktop, phone); the rest are counted, never stacked
+MAX_ROWS = {False: 3, True: 4}  # tag rows a lane has room for (desktop, phone); the rest are counted, never stacked
 
 
 def when(s):
@@ -45,8 +45,12 @@ def font(px, bold=False):
     return ImageFont.truetype(str(FONTS / ("JetBrainsMono-Bold.ttf" if bold else "JetBrainsMono-Medium.ttf")), int(px))
 
 
-def fail_label(parts):
-    """One failing robot: "Copy Desk failed ×5". Several close together: "failed: Copy Desk ×5, Welcome keeper ×4"."""
+def fail_label(parts, short=False):
+    """One failing robot: "Copy Desk failed ×5". Several close together: "failed: Copy Desk ×5, Welcome keeper ×4".
+    short (the phone, where 12 px type leaves no room for the word): "Copy Desk ×5, Welcome keeper ×4"; the pink ✕
+    beside it and the key's "pink ✕ = failed" say it failed."""
+    if short:
+        return ", ".join(parts)
     if len(parts) == 1:
         nm, _, n = parts[0].partition(" ×")
         return f"{nm} failed" + (f" ×{n}" if n else "")
@@ -118,7 +122,11 @@ def place(tags, headers, rows, th, x_lo, x_hi, gap, taken=(), mark=0, order=Fals
                 a = min(tx, t["x"] - mark) if t["x"] is not None else tx
                 b = max(tx + t["w"], t["x"] + mark) if t["x"] is not None else tx + t["w"]
                 free = all(a > q + gap or b < p - gap for p, q in spans.get((t["lane"], row), []))
-                clear = all(not (a - gap <= sx <= b + gap) for sx, sr in stalks.get(t["lane"], []) if sr < row)
+                # a stalk from a tag above may pass this tag's own marker when the two marks sit at one spot (two
+                # PRs merged minutes apart): the line runs through the dot, never through the words
+                clear = all(not (a - gap <= sx <= b + gap) or (t["x"] is not None and abs(sx - t["x"]) <= 2 * mark
+                                                               and not (tx - gap <= sx <= tx + t["w"] + gap))
+                            for sx, sr in stalks.get(t["lane"], []) if sr < row)
                 below = t["x"] is None or all(not (p - gap <= t["x"] <= q + gap)
                                               for r in range(row + 1, rows) for p, q in spans.get((t["lane"], r), []))
                 if free and clear and below:
@@ -159,6 +167,39 @@ def place_best(tags, *args, **kw):
     return placed, dropped
 
 
+def wrap_parts(parts, width, measure):
+    """Colored text [(text, color)] broken at spaces into rows no wider than width. A " · " separator never starts
+    or ends a row."""
+    import re
+    toks = [(t, c) for text, c in parts for t in re.findall(r"\s*\S+|\s+$", text)]
+    rows, cur, w = [], [], 0
+    for t, c in toks:
+        if cur and w + measure(t) > width:
+            rows.append(cur)
+            cur, w = [], 0
+        if not cur:
+            t = t.lstrip()
+            if t == "·" or not t:
+                continue
+        cur.append((t, c))
+        w += measure(t)
+    if cur:
+        rows.append(cur)
+    out = []
+    for row in rows:
+        while row and row[-1][0].strip() in ("·", ""):
+            row.pop()
+        merged = []
+        for t, c in row:  # one run of text per color, so a phrase is drawn (and read back) whole
+            if merged and merged[-1][1] == c:
+                merged[-1] = (merged[-1][0] + t, c)
+            else:
+                merged.append((t, c))
+        if merged:
+            out.append(merged)
+    return out
+
+
 def draw(live, genome=None, lineage=(), phone=False):
     """The chart recorder picture, and the boxes its tags landed in, for the tests: (x0, y0, x1, y1, text, stalk),
     stalk = (x, top, bottom) of the line from its marker down to the pen, or None for "+N more"."""
@@ -178,13 +219,13 @@ def draw(live, genome=None, lineage=(), phone=False):
         return GIFT_LANE.get(repo.split("/")[-1], nl - 1)
     runs = [[lane_of(r)] + list(r[1:]) for r in live.get("runs", [])]
 
-    padL = (40 if phone else 290) * S
+    padL = (40 if phone else 320) * S
     padR = (40 if phone else 72) * S
     top = (150 if phone else 100) * S
-    bottom = (280 if phone else 150) * S
+    bottom = (400 if phone else 210) * S
     laneH = (H2 - top - bottom) / nl
     x0, x1 = padL, W2 - padR
-    mid_at = 0.70 if phone else 0.62
+    mid_at = 0.75 if phone else 0.74  # below the tag rows (4 on a phone, 3 on a PC)
     amp_max = laneH * (0.26 if phone else 0.30)
 
     def X(off):
@@ -193,12 +234,14 @@ def draw(live, genome=None, lineage=(), phone=False):
     def mid(li):
         return top + laneH * li + laneH * mid_at
 
-    hour_font = font((29 if phone else 22) * S)
-    lane_font = font((34 if phone else 26) * S, bold=True)
-    sub_font = font((29 if phone else 21) * S)
-    tag_font = font((28 if phone else 21) * S)
-    head_font = font((40 if phone else 31) * S, bold=True)
-    key_font = font((28 if phone else 21) * S)
+    # README shows pen.png 830 px wide (0.49) and pen-phone.png 358 px wide (0.36): 25 px here is 12 px on a PC
+    # and 34 px is 12 px on a phone (36 here: OCR reads 34 as 8.9 px, a hair under the gate's 9). CH 12-11: no one should have to squint.
+    hour_font = font((36 if phone else 25) * S)
+    lane_font = font((38 if phone else 28) * S, bold=True)
+    sub_font = font((36 if phone else 25) * S)
+    tag_font = font((36 if phone else 25) * S)
+    head_font = font((42 if phone else 32) * S, bold=True)
+    key_font = font((36 if phone else 25) * S)
 
     # chart paper: a fine line every 15 minutes, every lane split in four, a heavy line every 3 hours
     im = Image.new("RGB", (W2, H2), BASE)
@@ -215,6 +258,8 @@ def draw(live, genome=None, lineage=(), phone=False):
         heavy = h % 3 == 0
         d.line([(x, top - 6 * S), (x, H2 - bottom + 6 * S)], fill=GRID if heavy else FINE, width=S if heavy else 1)
     for h in range(0, 25, 6):
+        if phone and h == 18:  # at 12 px "24 h ago" reaches it on a phone: leave the gap, the grid still marks it
+            continue
         lab = "Now" if h == 0 else (f"{h} h ago" if h == 24 else f"{h} h")
         x = X(span - h * 3600)
         tw = d.textlength(lab, font=hour_font)
@@ -306,24 +351,34 @@ def draw(live, genome=None, lineage=(), phone=False):
         parts = sorted(((X(min(offs)), nm + (f" ×{len(offs)}" if len(offs) > 1 else "")) for nm, offs in groups.items()))
         bunch = []
         for x, part in parts:
-            if bunch and x - bunch[-1][0] < d.textlength(fail_label(bunch[-1][1]), font=tag_font) + 40 * S:
+            if bunch and x - bunch[-1][0] < d.textlength(fail_label(bunch[-1][1], phone), font=tag_font) + 40 * S:
                 bunch[-1][1].append(part)
             else:
                 bunch.append((x, [part]))
         for x, ps in bunch:  # the lane is placed both ways, and keeps whichever names every robot in fewer rows
-            tags.append({"x": x, "lane": li, "text": fail_label(ps), "col": PINK, "rank": 1, "n": len(ps), "way": "m"})
+            tags.append({"x": x, "lane": li, "text": fail_label(ps, phone), "col": PINK, "rank": 1, "n": len(ps), "way": "m"})
         for x, part in parts:
-            tags.append({"x": x, "lane": li, "text": fail_label([part]), "col": PINK, "rank": 1, "n": 1, "way": "u"})
+            tags.append({"x": x, "lane": li, "text": fail_label([part], phone), "col": PINK, "rank": 1, "n": 1, "way": "u"})
 
     # gold flags: someone else's merged pull request, now a permanent gene
+    owner = "" if phone else "'s"  # "200msEthan PR 164" on the phone: two credits fit side by side at 12 px
     near = []  # gifts merged within an hour of each other in one lane share one flag, so the credits never pile up
     for g in sorted(gifts_in(lineage, start, end), key=lambda g: g["t"]):
         li = min(GIFT_LANE.get(g["repo"], nl - 1), nl - 1)
         if near and near[-1]["lane"] == li and (g["t"] - near[-1]["last"]).total_seconds() < 3600:
-            near[-1]["who"].append(f"{g['who']}'s PR {g['num']}")
+            near[-1]["who"].append(f"{g['who']}{owner} PR {g['num']}")
             near[-1]["last"] = g["t"]
         else:
-            near.append({"lane": li, "t": g["t"], "last": g["t"], "who": [f"{g['who']}'s PR {g['num']}"]})
+            near.append({"lane": li, "t": g["t"], "last": g["t"], "who": [f"{g['who']}{owner} PR {g['num']}"]})
+    if phone:  # names that don't fit side by side at 12 px get a flag each (two long logins are wider than a phone)
+        roomy = (W2 - padR + 20 * S - padL) * 0.9
+        split = []
+        for n_ in near:
+            if len(n_["who"]) > 1 and d.textlength(", ".join(n_["who"]), font=tag_font) > roomy:
+                split += [dict(n_, who=[w]) for w in n_["who"]]
+            else:
+                split.append(n_)
+        near = split
     for n_ in near:
         lab = ", ".join(n_["who"]) if phone else ("+ gene: " if len(n_["who"]) == 1 else "+ genes: ") + ", ".join(n_["who"])
         tags.append({"x": X((n_["t"] - start).total_seconds()), "lane": n_["lane"], "text": lab, "col": GOLD,
@@ -408,8 +463,8 @@ def draw(live, genome=None, lineage=(), phone=False):
     stamp = f"as of {end.astimezone(ZoneInfo('UTC')):%H:%M} UTC"
     gifts = sum(1 for g in genome.get("genes", []) if g.get("permanent") and (g.get("origin") or {}).get("kind") == "gift")
     if phone:
-        lines = [[("each wiggle is a real run, taller = ran longer", INK)], [("pink ✕ = failed", PINK_TEXT)],
-                 [("gold ◆ = a stranger's merged PR, kept as a gene", GOLD)],
+        lines = [[("each wiggle is a real run,", INK)], [("taller = ran longer", INK)], [("pink ✕ = failed", PINK_TEXT)],
+                 [("gold ◆ = a stranger's merged PR,", GOLD)], [("kept as a gene", GOLD)],
                  [(f"{total:,} runs · {fails} failed · {stamp}", DIM)],
                  [(f"the pen's wobble: genome gen {gen}", DIM)]]
     else:
@@ -417,14 +472,17 @@ def draw(live, genome=None, lineage=(), phone=False):
                   ("  ·  ", DIM), ("gold ◆ = a stranger's merged PR, now a permanent gene", GOLD)],
                  [(f"{total:,} runs · {fails} failed · {stamp} · the pen's wobble is set by a genome: {gen} generations, "
                    f"{gifts} genes from strangers' PRs", DIM)]]
-    lh = (38 if phone else 29) * S
+    lh = (44 if phone else 33) * S
     ky = H2 - bottom + (66 if phone else 50) * S
-    for k, parts in enumerate(lines):
-        x = x0 if phone else 40 * S
-        y = ky + k * lh + (4 * S if k >= (3 if phone else 1) else 0)
-        for text, col in parts:
-            d.text((x, y), text, font=key_font, fill=col)
-            x += d.textlength(text, font=key_font)
+    left = x0 if phone else 40 * S
+    k = 0
+    for parts in lines:  # each key line wraps at words to fit, so bigger type never runs off the edge
+        for row in wrap_parts(parts, W2 - 40 * S - left, lambda t: d.textlength(t, font=key_font)):
+            x = left
+            for text, col in row:
+                d.text((x, ky + k * lh), text, font=key_font, fill=col)
+                x += d.textlength(text, font=key_font)
+            k += 1
 
     # rounded corners see-through, and a thin rim so the panel has an edge on GitHub's light theme too
     ImageDraw.Draw(im).rounded_rectangle([0, 0, W2 - 1, H2 - 1], radius=18 * S, outline=RIM, width=2 * S)

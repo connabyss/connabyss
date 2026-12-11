@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-11T01:50:40Z",
+ "checked_at": "2026-12-11T06:44:20Z",
  "listing_gaps": {
   "Past Forever on Open VSX": "2026-12-10T18:11:12Z",
   "Trawl on Open VSX": "2026-12-10T18:11:12Z"
@@ -274,8 +274,8 @@
    "updated_at": "2026-11-03T16:10:27Z"
   },
   "https://github.com/indexmap-rs/indexmap/pull/455": {
-   "state": "open",
-   "updated_at": "2026-10-31T21:24:36Z"
+   "state": "merged",
+   "updated_at": "2026-12-11T04:13:03Z"
   },
   "https://github.com/jamesmurdza/awesome-ai-devtools/pull/1573": {
    "state": "open",

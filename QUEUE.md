@@ -1,4 +1,4 @@
-# Front desk queue (updated 2026-12-11T01:50:40Z)
+# Front desk queue (updated 2026-12-11T06:44:20Z)
 
 Read this first. A robot filled it; a Claude session only acts on what's here.
 
@@ -6,11 +6,11 @@ Read this first. A robot filled it; a Claude session only acts on what's here.
 
 - none
 
-## Merged outside PRs (0, last 7 days)
+## Merged outside PRs (1, last 7 days)
 
-- none
+- 2026-12-11 [indexmap-rs/indexmap](https://github.com/indexmap-rs/indexmap/pull/455) Add tests for get_key_value_mut and split_at_checked
 
-## Listings (all match)
+## Listings (needs a look)
 
 - [Bite on PyPI](https://pypi.org/project/bite-check/): 1.0.13, matches
 - [Bite on the MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.connabyss/bite): 1.0.13, matches

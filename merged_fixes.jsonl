@@ -51,3 +51,4 @@
 {"url": "https://github.com/MatthieuDartiailh/pyclibrary/pull/94", "repo": "MatthieuDartiailh/pyclibrary", "title": "Search the system include directories on Linux in find_header", "merged_at": "2026-10-27T06:24:02Z"}
 {"url": "https://github.com/MatthieuDartiailh/pyclibrary/pull/98", "repo": "MatthieuDartiailh/pyclibrary", "title": "Fix building a typedef of an array typedef altering the parent typedef", "merged_at": "2026-10-27T06:22:16Z"}
 {"url": "https://github.com/MatthieuDartiailh/pyclibrary/pull/93", "repo": "MatthieuDartiailh/pyclibrary", "title": "Fix lock_calls=True raising NameError on every function call", "merged_at": "2026-10-26T21:16:27Z"}
+{"url": "https://github.com/indexmap-rs/indexmap/pull/455", "repo": "indexmap-rs/indexmap", "title": "Add tests for get_key_value_mut and split_at_checked", "merged_at": "2026-12-11T04:13:03Z"}

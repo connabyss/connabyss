@@ -125,8 +125,13 @@ def test_open_vsx_extension_hidden_by_an_unverified_namespace_says_so(monkeypatc
     assert "hidden: the connabyss namespace isn't verified" in lines[0] and "not found" not in lines[0]
     assert "claim pending: https://github.com/EclipseFdn/open-vsx.org/issues/17081" in lines[0]
     verified["v"] = True
+    monkeypatch.setattr(d, "OPENVSX_CLAIMS", {})
     _, lines = d.check_listings({}, get, None, read, T0)
     assert "not found" in lines[0] and "namespace is verified" in lines[0]
+    # the live 12-11 run: the namespace API answered 404 too, so a filed claim is what tells them apart
+    monkeypatch.setattr(d, "OPENVSX_CLAIMS", {"connabyss": "https://github.com/EclipseFdn/open-vsx.org/issues/17081"})
+    _, lines = d.check_listings({}, lambda url: (404, {"error": "Namespace not found: connabyss"}), None, read, T0)
+    assert "hidden" in lines[0] and "issues/17081" in lines[0]
 
 
 def test_ai_rule():

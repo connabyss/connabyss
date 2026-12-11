@@ -157,6 +157,7 @@ def test_filing_is_capped_at_one_per_run_and_goes_to_the_robots_own_repo():
     out = R.file_issues(room, ROBOTS, lambda repo, path, inputs: asked.append((repo, path, inputs)))
     assert len(asked) == 1 and asked[0][1] == ".github/workflows/room-issue.yml"
     assert asked[0][2]["robot"] == "me/pf/.github/workflows/a.yml" and len(out) == 1
+    assert asked[0][2]["what"] == ""  # never the name again: "..., which welcome keeper." (PF issue 179)
 
 
 def test_a_chained_run_counts_as_a_run():

@@ -99,7 +99,7 @@ def test_art_img_and_its_caption_and_its_address_changes_each_hour():
     tag = refresh.art_img(json.dumps({"now": "2026-12-08 13:30", "canvas_at": "2026-12-08T18:30:00Z"}))
     picture, caption = tag.split("\n")
     assert picture.count("?v=2026-12-08T18") == 2 and "art/pen.png" in picture and "art/pen-phone.png" in picture
-    assert caption.startswith("<p><sub>") and "room/" in caption and "DNA.md" in caption and len(caption) < 260
+    assert caption.startswith("<p><sub>") and "room/" in caption and "genome" not in caption and len(caption) < 260
     assert refresh.art_img(json.dumps({"now": "2026-12-08 14:30", "canvas_at": "2026-12-08T19:30:00Z"})) != tag
     assert refresh.art_img(json.dumps({"now": "2026-12-09 00:30"})).count("?v=2026-12-09T00") == 2
     assert "top = midnight" not in tag and "11 pm" not in tag
@@ -208,3 +208,11 @@ def test_the_tiles_and_the_art_read_their_numbers_fresh_not_from_the_5_minute_ra
     assert len(files) == 4
     assert all(u.startswith("https://api.github.com/repos/connabyss/connabyss/contents/") for u in files), files
     assert all(a == "application/vnd.github.raw" for u, a in seen if u in files)
+
+
+def test_art_caption_link_sits_in_a_sentence():
+    # a lone small link fails the tap-size check; inside a sentence it is exempt (WCAG 2.5.8)
+    import re as _re
+    text = _re.sub(r"<[^>]+>", "", refresh.ART_CAPTION)
+    link = _re.search(r">([^<]+)</a>", refresh.ART_CAPTION).group(1)
+    assert len(text.strip()) > len(link) + 10

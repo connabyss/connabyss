@@ -261,8 +261,10 @@ def file_issues(room, robots, dispatch, cap=1):
     """Ask each repo's room-issue.yml to file one issue. At most `cap` per run, so a bad hour can't flood a repo;
     room-issue.yml checks for an existing or claimed issue and caps open ones per repo itself."""
     asked = []
+    # No description means no "which ..." clause: falling back to the name wrote "welcome keeper, ..., which welcome
+    # keeper." (PF issue 179, 12-11 structure audit). room-issue.yml drops the clause when "what" is empty.
     for r in to_file(room, robots)[:cap]:
-        inputs = {"robot": r["key"], "name": r["name"], "what": r["what"] or r["name"], "run": r.get("run") or ""}
+        inputs = {"robot": r["key"], "name": r["name"], "what": r["what"] or "", "run": r.get("run") or ""}
         try:
             dispatch(r["repo"], ".github/workflows/room-issue.yml", inputs)
             asked.append(f"asked {r['repo']} to file an issue for {r['name']}")

@@ -1,0 +1,229 @@
+name: welcome
+
+# Says hi to people the first time they open an issue or pull request here, and thanks them when their pull
+# request is merged. It only posts comments: it never checks out or runs anyone's code.
+#
+# Pull requests are handled by a sweep instead of pull_request_target. GitHub blocks
+# pull_request_target on public repos by default from December 2, 2026, and a sweep needs no exception to
+# that safety rule. The sweep runs on every push to main (a merge is a push, so thanks come within a minute),
+# and every hour (so a new pull request gets its hello within the hour). Copied from connabyss/trawl's welcome.yml.
+# It only reads main's own copy of this file. Each comment carries a hidden marker, so nobody is greeted or
+# thanked twice. A merged PR the maintainer already thanked by hand after the merge gets no second thank-you,
+# and an open PR the maintainer already commented on or reviewed gets no hello.
+on:
+  issues:
+    types: [opened]
+  push:
+    branches: [main]  # a merge: thank the author right away
+  schedule:
+    - cron: "17 * * * *"  # every hour, at minute 17
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  OWNER_LOGIN: connabyss
+  DISCUSS: ""  # no Discussions here (empty: the line is left out)
+  GUIDE: ""  # no contributing guide here (empty: the line is left out)
+  EASY: ""  # no starter-issue list here yet (empty: an open "good first issue" is still offered when one exists)
+  PLAY_URL: ""  # where the playground lives (empty: none)
+  TREE: https://github.com/connabyss/connabyss/tree/main
+  NAME: the profile repo
+  RELEASE_NOTE: ""
+  GENE: ""  # profile-art genes come only from bite, trawl and past-forever merges (empty: no gene line)
+  HELLO_CI: "Its checks run on every push, and if anything goes red, the log says why."
+  PLAYGROUND: ""  # changed files that show up in the playground (a grep -E pattern, empty: none)
+  AUTO: "<sub>This hello is automatic.</sub>"
+  # One optional question for first-timers. Answers that say how they got here are collected by the daily
+  # Insights run in connabyss/connabyss (the marker finds this comment); nobody is ever asked twice.
+  ASK: "One question, only if you feel like it: what brought you here? A search, a link, a post, a friend, an AI agent? A few words help me learn how people find this project. Skipping it is totally fine."
+  ASK_MARK: "<!-- welcome:asked-door -->"
+
+jobs:
+  first-issue:
+    if: >-
+      github.event_name == 'issues'
+      && github.repository == 'connabyss/connabyss'
+      && github.event.issue.user.login != 'connabyss'
+      && github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+      AUTHOR: ${{ github.event.issue.user.login }}
+    steps:
+      - run: |
+          set -euo pipefail
+          issues=$(gh api -X GET search/issues -f q="repo:$REPO author:$AUTHOR is:issue" --jq .total_count)
+          prs=$(gh api -X GET search/issues -f q="repo:$REPO author:$AUTHOR is:pull-request" --jq .total_count)
+          if [ $((issues + prs)) -gt 1 ]; then echo "@$AUTHOR has been here before."; exit 0; fi
+          # a re-run of this job replays the same event: never greet (or ask) twice. Only the bot's own comments
+          # count (anyone can paste the marker), and a failed lookup stops here (set -e) instead of posting again.
+          said=$(gh api --paginate "repos/$REPO/issues/$NUMBER/comments?per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | .body')
+          if grep -qF "$ASK_MARK" <<<"$said"; then echo "#$NUMBER: already greeted"; exit 0; fi
+          more=""
+          if [ -n "$DISCUSS" ]; then more="
+
+          Questions and ideas are welcome in [Discussions]($DISCUSS) too."; fi
+          body="Hi @$AUTHOR, thanks for opening your first issue on $NAME! I'll take a look soon.$more
+
+          $ASK
+
+          $AUTO
+          $ASK_MARK"
+          gh api "repos/$REPO/issues/$NUMBER/comments" -f body="$(printf '%s\n' "$body" | sed 's/^          //')" --silent
+
+  pull-requests:
+    if: github.event_name != 'issues' && github.repository == 'connabyss/connabyss'
+    # one check at a time, so a hand-started run and the hourly one can't both post the same comment
+    concurrency:
+      group: welcome-pull-requests
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          set -euo pipefail
+          hi_mark="<!-- welcome:first-pr -->"
+          thanks_mark="<!-- welcome:merged -->"
+          owner_mark="<!-- welcome:owner-thanked -->"  # never posted: only marks an owner comment in $said
+          since=${SINCE:-$(date -u -d '-2 days' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-2d +%Y-%m-%dT%H:%M:%SZ)}  # GNU date, else BSD/macOS
+          # A thank-you in CH's voice (dry, one or two specific lines, then "Thanks @them"): what they did (the PR title
+          # without its "feat(x):" prefix or a trailing "(#52)", so the issue isn't named twice), a link to try it where it
+          # shows up, the issues it closes, a milestone line on their 1st, 5th and 10th merge (with the gene it earned in
+          # the profile art), and ONE open starter issue that nobody has claimed, picked to look like their past work.
+          thank_you() {
+            local number=$1 author=$2 merged=$3 title=$4 closes=$5 what files doc try before n suf open past pick text
+            what=$(sed -E -e 's/^[a-z]+(\([^)]*\))?!?: *//' -e 's/ *\(#[0-9]+\)$//' <<<"$title")
+            # "docs(x): the nine numbers" reads as "The nine numbers" (tr, not ${what^}: macOS has bash 3.2)
+            what="$(printf '%s' "${what:0:1}" | tr '[:lower:]' '[:upper:]')${what:1}"
+            files=$(gh api --paginate "repos/$REPO/pulls/$number/files?per_page=100" --jq '.[] | select(.status != "removed") | .filename') || return
+            try=""
+            if [ -n "$PLAYGROUND" ] && grep -qE "$PLAYGROUND" <<<"$files"; then try=" [Try it in the playground]($PLAY_URL)."
+            elif grep -q '^examples/' <<<"$files"; then try=" It's in the [examples]($TREE/examples) now."
+            elif grep -qiE '(^docs/|\.md$)' <<<"$files"; then
+              doc=$(grep -iE '(^docs/|\.md$)' <<<"$files" | head -n 1)
+              try=" It's in [${doc##*/}](${TREE%/tree/main}/blob/main/$doc) now."
+            fi
+            # merged before this one, so the count is right even before search has seen this merge
+            before=$(gh api -X GET search/issues -f q="repo:$REPO author:$author is:pull-request is:merged merged:<$merged" --jq .total_count) || return
+            n=$((before + 1))
+            case $((n % 100)) in 11|12|13) suf=th ;; *) case $((n % 10)) in 1) suf=st ;; 2) suf=nd ;; 3) suf=rd ;; *) suf=th ;; esac ;; esac
+            case $n in
+              1) text="Merged. One more contributor here who isn't me or a robot." ;;
+              5) text="Merged. That's five here, so you're not really visiting anymore." ;;
+              10) text="Merged. Ten pull requests. I've run out of clever ways to say it, so here's the plain one." ;;
+              *) text="Merged, your $n$suf here." ;;
+            esac
+            text="$text **$what** made it in${closes:+ and closes #${closes// /, #}}.$try"
+            if [ -n "$RELEASE_NOTE" ]; then text="$text $RELEASE_NOTE"; fi
+            if [ "$n" -eq 1 ]; then text="$text Thanks @$author, clean work."; else text="$text Thanks @$author."; fi
+            case $n in 1|5|10) [ -z "$GENE" ] || text="$text
+
+          It also earned a permanent gene in the [profile art](https://github.com/connabyss/connabyss/blob/art/DNA.md), credited to you. You can watch it in the [Machine Room](https://connabyss.github.io/room/)." ;; esac
+            # one starter issue: open, unassigned and with no comments yet (a claim is a comment), closest to their past
+            # titles; a failed lookup just falls back to the list
+            open=$(gh api "repos/$REPO/issues?state=open&labels=good%20first%20issue&per_page=100" \
+              --jq '.[] | select(.pull_request == null and (.assignees | length) == 0 and .comments == 0) | [.number, .title, .html_url] | @tsv' 2>/dev/null) || open=""
+            past=$(gh api -X GET search/issues -f q="repo:$REPO author:$author is:pull-request is:merged" --jq '.items[].title' 2>/dev/null) || past=""
+            pick=""
+            if [ -n "$open" ]; then
+              pick=$(OPEN="$open" PAST="$past $title" python3 -c '
+          import os, re
+          stop = set("the and for with from that this into when what your than then them they have only make adds about".split())
+          def words(s):
+              return {w for w in re.findall(r"[a-z]{4,}", re.sub(r"^[a-z]+(\([^)]*\))?!?: *", "", s.lower())) if w not in stop}
+          past = words(os.environ["PAST"])
+          best = None
+          for line in os.environ["OPEN"].splitlines():
+              num, title, url = line.split("\t")
+              score = len(words(title) & past)
+              if best is None or score > best[0]:
+                  best = (score, num, title, url)
+          if best:
+              # the title is shown as plain link text: no nested links, code or @mentions from an editable title
+              safe = best[2].replace("[", "(").replace("]", ")").replace(chr(96), "").replace("@", "@\u200b")
+              print("\t".join([str(best[0]), safe, best[3]]))
+          ' 2>/dev/null) || pick=""
+            fi
+            if [ -n "$pick" ]; then
+              local score ptitle purl
+              IFS=$'\t' read -r score ptitle purl <<<"$pick"
+              if [ "$score" -gt 0 ]; then text="$text
+
+          Want another? [$ptitle]($purl) is close to what you've done here, and nobody has picked it up yet."
+              else text="$text
+
+          Want another? [$ptitle]($purl) is open, and nobody has picked it up yet."; fi
+            elif [ -n "$EASY" ]; then text="$text
+
+          Want another? Here are the [good first issues]($EASY)."; fi
+            printf '%s\n%s' "$text" "$thanks_mark"
+          }
+          # collect every recent PR first (all pages), so our own comments can't reorder the list mid-read
+          recent=$(gh api --paginate "repos/$REPO/pulls?state=all&sort=updated&direction=desc&per_page=100" \
+            --jq ".[] | select(.updated_at > \"$since\") | [.number, .user.login, .user.type, .state, (.merged_at // \"-\"), .created_at, .title,
+                  ([(.body // \"\") | scan(\"(?i)\\\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):? +#([0-9]+)\") | .[0]] | unique | join(\" \"))] | @tsv")
+          while IFS=$'\t' read -r number author type state merged created title closes; do
+            if [ -z "$number" ]; then continue; fi
+            if [ "$author" = "$OWNER_LOGIN" ] || [ "$type" = "Bot" ]; then continue; fi
+            # the bot's own comments, plus a marker line if the owner commented after the merge (a hand-written thanks)
+            # or, on an open PR (merged is "-", which sorts before every date), at all
+            said=$(gh api --paginate "repos/$REPO/issues/$number/comments?per_page=100" \
+              --jq ".[] | if .user.login == \"github-actions[bot]\" then .body
+                    elif .user.login == \"$OWNER_LOGIN\" and .created_at >= \"$merged\" then \"$owner_mark\" else empty end")
+            body=""
+            if [ "$merged" != "-" ]; then
+              # only merges from the last 2 days: an old merged PR that just got a comment or label is
+              # "recently updated" too, and thanking it now would land weeks late (or twice, if it was
+              # thanked by hand or by an older version of this file)
+              if [[ "$merged" < "$since" ]]; then continue; fi
+              if grep -qF "$thanks_mark" <<<"$said"; then continue; fi
+              # the maintainer already thanked them by hand after the merge: one thank-you per merge, never two
+              if grep -qF "$owner_mark" <<<"$said"; then echo "#$number: already thanked by @$OWNER_LOGIN"; continue; fi
+              # a failed lookup posts nothing (no marker), so the next run tries again
+              body=$(thank_you "$number" "$author" "$merged" "$title" "$closes") || { echo "#$number: lookup failed, will retry"; continue; }
+            elif [ "$state" = "open" ]; then
+              if grep -qF "$hi_mark" <<<"$said"; then continue; fi
+              # first-timer = nothing by them here before this PR (later PRs don't count against it)
+              issues=$(gh api -X GET search/issues -f q="repo:$REPO author:$author is:issue created:<$created" --jq .total_count)
+              prs=$(gh api -X GET search/issues -f q="repo:$REPO author:$author is:pull-request created:<$created" --jq .total_count)
+              if [ $((issues + prs)) -gt 0 ]; then continue; fi
+              # the maintainer already commented or reviewed: a "thanks, I'll review it soon" hello would read backwards
+              if grep -qF "$owner_mark" <<<"$said"; then echo "#$number: @$OWNER_LOGIN already replied"; continue; fi
+              # CodeRabbit's review already landed: a cheerful hello squeezed between its findings reads like it missed
+              # them (CH on bite #371). Its quick summary comment doesn't count, only a review with findings.
+              reviews=$(gh api --paginate "repos/$REPO/pulls/$number/reviews?per_page=100" \
+                --jq ".[] | select(.user.login == \"$OWNER_LOGIN\" or .user.login == \"coderabbitai[bot]\") | .id") || continue
+              if [ -n "$reviews" ]; then echo "#$number: @$OWNER_LOGIN or CodeRabbit already reviewed"; continue; fi
+              more=""
+              if [ -n "$GUIDE" ]; then more="
+
+          The [contributing guide]($GUIDE) has the short checklist."; fi
+              if [ -n "$DISCUSS" ]; then more="$more
+
+          [Discussions]($DISCUSS) is open for any questions."; fi
+              body="Hi @$author, thanks for your first pull request to $NAME! $HELLO_CI I'll review it soon.$more
+
+          $ASK
+
+          $AUTO
+          $hi_mark
+          $ASK_MARK"
+            fi
+            if [ -n "$body" ]; then
+              echo "Commenting on #$number for @$author"
+              gh api "repos/$REPO/issues/$number/comments" -f body="$(printf '%s\n' "$body" | sed 's/^          //')" --silent
+            fi
+          done <<<"$recent"

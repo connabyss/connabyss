@@ -74,3 +74,5 @@
 {"at": "2026-12-11T11:17Z", "repo": "connabyss/connabyss.github.io", "workflow": "welcome", "why": "no run at all for 3+ hours", "result": "restarted"}
 {"at": "2026-12-11T11:59Z", "repo": "connabyss/connabyss.github.io", "workflow": "company", "why": "no run at all for 3+ hours", "result": "restarted"}
 {"at": "2026-12-11T13:07Z", "repo": "connabyss/connabyss", "workflow": "Insights", "why": "missed the Fri 09:29 UTC run", "result": "restarted"}
+{"at": "2026-12-11T14:17Z", "repo": "connabyss/connabyss.github.io", "workflow": "repair log", "why": "missed the Fri 10:41 UTC run", "result": "restarted"}
+{"at": "2026-12-11T14:17Z", "repo": "connabyss/trawl", "workflow": "Fresh Catch", "why": "missed the Fri 10:23 UTC run", "result": "restarted"}

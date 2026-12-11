@@ -245,7 +245,7 @@ def paint_card(card, layout="wide"):
     margin = 10 if wide else 0
     cw = 540 if wide else 820
     # README shows a wide card at 33% of an ~830 px column (0.49 of its 560 px), so 27 px here is 13 px there
-    fn, fh, fs = (46, 28, 27) if wide else (52, 30, 36)
+    fn, fh, fs = (46, 27, 27) if wide else (52, 30, 36)
     pad = 24 if wide else 40
     lh = int(fs * 1.62)
     ch = pad * 2 + fn + 14 + fh + 30 + lh * len(rows) + 22 + lh

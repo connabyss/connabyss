@@ -12,6 +12,7 @@
   },
   "crowd_words": 70,
   "min_font_px": 12,
-  "min_image_text_px": 7,
-  "ignore": []
+  "min_image_text_px": 9,
+  "ignore": [],
+  "_why_min_image_text_px": "9 px is the OCR line height of 12 px text (measured 12-11: 12 px text reads 9 to 11.5). The old 7 let 9 px text through. CH 12-11: no one should have to squint."
 }

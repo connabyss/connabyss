@@ -242,10 +242,11 @@ def paint_card(card, layout="wide"):
     """One card. Wide cards carry clear side margins so three sit side by side at width 33%."""
     key, name, hook, rows, foot = card
     wide = layout == "wide"
-    margin = 15 if wide else 0
+    margin = 10 if wide else 0
     cw = 540 if wide else 820
-    fn, fh, fs = (46, 25, 26) if wide else (52, 30, 36)
-    pad = 32 if wide else 40
+    # README shows a wide card at 33% of an ~830 px column (0.49 of its 560 px), so 27 px here is 13 px there
+    fn, fh, fs = (46, 27, 27) if wide else (52, 30, 36)
+    pad = 24 if wide else 40
     lh = int(fs * 1.62)
     ch = pad * 2 + fn + 14 + fh + 30 + lh * len(rows) + 22 + lh
     colors = {"code": (150, 214, 184), "out": (236, 255, 244), "dim": (120, 178, 152), "good": CYA,
@@ -385,15 +386,15 @@ def paint_shift_tile(tile, layout="wide", seed=0):
     margin = 10 if wide else 9
     w = 420
     c = SHIFT_COLORS
-    pad = 28 if wide else 26
-    fl = font("Medium", 22 if wide else 30)
+    # README shows a wide tile at 25% of an ~830 px column (0.47 of its 440 px) and a phone tile at 50% of ~358 px
+    # (0.41), so 27 px wide and 30 px phone type is 12 px or more on screen. CH 12-11: no one should squint.
+    pad = 22 if wide else 20
+    fl = font("Medium", 27 if wide else 30)
     if wide:
-        while fl.getlength(label) > w - 2 * pad and fl.size > 14:
-            fl = font("Medium", fl.size - 1)
         labels = [label]
     else:
         labels = wrap(label, fl, w - 2 * pad)
-    fs = 24 if wide else 30
+    fs = 27 if wide else 30
     fb = font("Bold", 76 if wide else 96)
     while fb.getlength(big) > w - 2 * pad:
         fb = font("Bold", fb.size - 2)

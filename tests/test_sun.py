@@ -158,3 +158,20 @@ def test_main_writes_every_shift_picture_even_on_a_bare_day(tmp_path):
         sizes = [Image.open(out / f"shift-{k}.png").size for k in paint.SHIFT_KEYS]
         assert sum(1 for s in sizes if s[1] > 1) == painted  # the rest are clear 1-pixel strips, never missing
         assert all((out / f"shift-{k}-phone.png").exists() for k in paint.SHIFT_KEYS)
+
+
+def test_tiles_and_cards_are_12_px_or_more_where_readme_shows_them(monkeypatch):
+    # CH 12-11: "no one should have to squint". README shows a tile at 25% of an ~830 px column (phones: 50% of
+    # 358) and a card at 33%. The old 22 to 25 px type came out at 10 to 11 px there.
+    used = []
+    real = paint.font
+    monkeypatch.setattr(paint, "font", lambda w, size: used.append(size) or real(w, size))
+    for layout, shown in (("wide", 830 * 0.25), ("phone", 358 * 0.5)):
+        for i, t in enumerate(paint.shift_tiles(SHIFT)):
+            used.clear()
+            im = paint.paint_shift_tile(t, layout, i)
+            assert min(used) * shown / im.width >= 12, (layout, t[0], min(used))
+    for c in paint.projects(12):
+        used.clear()
+        im = paint.paint_card(c, "wide")
+        assert min(used) * 830 * 0.33 / im.width >= 12, (c[0], min(used))

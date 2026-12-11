@@ -123,6 +123,7 @@ def test_open_vsx_extension_hidden_by_an_unverified_namespace_says_so(monkeypatc
     read = lambda repo, path: '{"version": "0.1.0"}'  # noqa: E731
     _, lines = d.check_listings({}, get, None, read, T0)
     assert "hidden: the connabyss namespace isn't verified" in lines[0] and "not found" not in lines[0]
+    assert "claim pending: https://github.com/EclipseFdn/open-vsx.org/issues/17081" in lines[0]
     verified["v"] = True
     _, lines = d.check_listings({}, get, None, read, T0)
     assert "not found" in lines[0] and "namespace is verified" in lines[0]

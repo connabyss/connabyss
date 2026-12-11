@@ -19,5 +19,11 @@
  ],
  "ignore": {
   "connabyss/bite/.github/workflows/bot.yml": "hourly welcome bot that GitHub runs about twice a day; a by-hand start defaults to a dry run, so restarting it does nothing. A missed hour only delays a welcome issue."
+ },
+ "welcome": {
+  "note": "Every public, non-fork repo of this owner that has had a pull request from someone else must have this file (the hello + thank-you bot). skip: repos left out on purpose, with the reason.",
+  "owner": "connabyss",
+  "file": ".github/workflows/welcome.yml",
+  "skip": {}
  }
 }

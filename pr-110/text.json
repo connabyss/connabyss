@@ -1,0 +1,92 @@
+{
+ "head_sha": "2b99c6a5684a0ca8ea5fe11db1b70f0d59931a80",
+ "pr": 110,
+ "pages": {
+  "profile": {
+   "phone": {
+    "title": "README.md",
+    "headings": [
+     "One person. 66 robots. $0 in robot wages."
+    ],
+    "first_screen_text": "One person. 66 robots . $0 in robot wages . What my robots did in the last 24 hours, as of 21:16 UTC. A GitHub Actions job redraws these tiles through the day; tap one to see where its number comes from.",
+    "all_text": "One person. 66 robots. $0 in robot wages.\n\nWhat my robots did in the last 24 hours, as of 21:16 UTC. A GitHub Actions job redraws these tiles through the day; tap one to see where its number comes from.\n\nA robot redraws this chart from the last 24 hours of real runs. Every run, with its log \u2192\n\nCH \u00b7 builds languages that finish infinite loops\n\n50 pull requests merged into 28 other people's projects: indexmap, PyBoy, pldb, lumibot, PraisonAI and 23 more. Every one, with what it fixed\n\nHow they work, and how sure they are",
+    "images": [
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/shift-runs-phone.png",
+      "alt": ""
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/shift-merged-phone.png",
+      "alt": ""
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/shift-siege-phone.png",
+      "alt": ""
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/shift-hunt-phone.png",
+      "alt": ""
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/art/pen-phone.png",
+      "alt": "A chart of my robots' last 24 hours, one row per project: the line shows how many automated runs started, pink dots are failures and gold diamonds are pull requests other people got merged. Opens the Machine Room, where each run links to its log."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-bite.png",
+      "alt": ""
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-pf.png",
+      "alt": ""
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-trawl.png",
+      "alt": ""
+     }
+    ]
+   },
+   "desktop": {
+    "title": "README.md",
+    "headings": [
+     "One person. 66 robots. $0 in robot wages."
+    ],
+    "first_screen_text": "One person. 66 robots . $0 in robot wages . What my robots did in the last 24 hours, as of 21:16 UTC. A GitHub Actions job redraws these tiles through the day; tap one to see where its number comes from.",
+    "all_text": "One person. 66 robots. $0 in robot wages.\n\nWhat my robots did in the last 24 hours, as of 21:16 UTC. A GitHub Actions job redraws these tiles through the day; tap one to see where its number comes from.\n\nA robot redraws this chart from the last 24 hours of real runs. Every run, with its log \u2192\n\nCH \u00b7 builds languages that finish infinite loops\n\n50 pull requests merged into 28 other people's projects: indexmap, PyBoy, pldb, lumibot, PraisonAI and 23 more. Every one, with what it fixed\n\nHow they work, and how sure they are",
+    "images": [
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/shift-runs.png",
+      "alt": "4,023 robot runs in the last 24 hours, 19 failed. Opens the Machine Room."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/shift-merged.png",
+      "alt": "93 pull requests merged on my public repos in the last 24 hours. Opens the list."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/shift-siege.png",
+      "alt": "25 tries to break Past Forever (make it give a wrong answer) in the last 24 hours, 0 flagged for a look. Opens the break-it game."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/shift-hunt.png",
+      "alt": "The hunt for the 13th term of OEIS A343507 has cleared every number up to 23,090,709,825,264. Opens its live status."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/art/pen.png",
+      "alt": "A chart of my robots' last 24 hours, one row per project: the line shows how many automated runs started, pink dots are failures and gold diamonds are pull requests other people got merged. Opens the Machine Room, where each run links to its log."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-bite.png",
+      "alt": "Bite: did your fix really fix it? Two fixes from bite --demo, each taken back out: the tests fail without the no-negative-prices fix, and no test fails without the no-0.30000000000000004 fix. pip install bite-check."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-pf.png",
+      "alt": "Past Forever: start at x = 5, forever x = x \u00d7 x gives \u2026918212890625, and show x \u00d7 x = x says yes (proved). 4,311 random loops checked against plain arithmetic, 0 wrong. Unbroken 21 days. Try to break it in your browser."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-trawl.png",
+      "alt": "Trawl: three new terms of OEIS A343507, a(10) = 19295451536, a(11) = 91328826321, a(12) = 1490709825264."
+     }
+    ]
+   }
+  }
+ }
+}

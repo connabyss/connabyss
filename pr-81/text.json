@@ -1,0 +1,56 @@
+{
+ "head_sha": "ce921f128df7fb566248ba756165662cf18d7044",
+ "pr": 81,
+ "pages": {
+  "profile": {
+   "phone": {
+    "title": "README.md",
+    "headings": [],
+    "first_screen_text": "Painted from my bots' real runs: every thread is one run, white passed, pink failed. Every half hour the newest runs are laid on top and older days fade away. A genome decides how the threads flow: failed runs mutate it, and every merged pull request from someone else adds a permanent gene , credited. Every run, with its log, in the Machine Room \u2192 CH \u00b7 builds languages that finish infinite loops 49 pull requests merged into 27 other people's projects : PyBoy, pldb, lumibot, PraisonAI, z88dk and 22 more. Every one, with what it fixed",
+    "all_text": "Painted from my bots' real runs: every thread is one run, white passed, pink failed. Every half hour the newest runs are laid on top and older days fade away. A genome decides how the threads flow: failed runs mutate it, and every merged pull request from someone else adds a permanent gene, credited. Every run, with its log, in the Machine Room \u2192\n\nCH \u00b7 builds languages that finish infinite loops\n\n49 pull requests merged into 27 other people's projects: PyBoy, pldb, lumibot, PraisonAI, z88dk and 22 more. Every one, with what it fixed\n\nHow they work, and how sure they are",
+    "images": [
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/art/art-phone.png",
+      "alt": "Black Sun currents: abstract light on dark green, an evolving painting of my bots' real GitHub activity. Every thread is one real automated run; every half hour the newest are laid on top while older days fade and wear away. White passed, pink failed. The way the threads flow comes from a genome of painting rules: failed runs mutate it, and every merged pull request from someone else adds a permanent gene. The key in the corner gives today's run count, failures, the generation and how many milestone genes still sleep. Opens the Machine Room, where each run links to its log."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-bite.png",
+      "alt": ""
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-pf.png",
+      "alt": ""
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-trawl.png",
+      "alt": ""
+     }
+    ]
+   },
+   "desktop": {
+    "title": "README.md",
+    "headings": [],
+    "first_screen_text": "Painted from my bots' real runs: every thread is one run, white passed, pink failed. Every half hour the newest runs are laid on top and older days fade away. A genome decides how the threads flow: failed runs mutate it, and every merged pull request from someone else adds a permanent gene , credited. Every run, with its log, in the Machine Room \u2192 CH \u00b7 builds languages that finish infinite loops 49 pull requests merged into 27 other people's projects : PyBoy, pldb, lumibot, PraisonAI, z88dk and 22 more. Every one, with what it fixed",
+    "all_text": "Painted from my bots' real runs: every thread is one run, white passed, pink failed. Every half hour the newest runs are laid on top and older days fade away. A genome decides how the threads flow: failed runs mutate it, and every merged pull request from someone else adds a permanent gene, credited. Every run, with its log, in the Machine Room \u2192\n\nCH \u00b7 builds languages that finish infinite loops\n\n49 pull requests merged into 27 other people's projects: PyBoy, pldb, lumibot, PraisonAI, z88dk and 22 more. Every one, with what it fixed\n\nHow they work, and how sure they are",
+    "images": [
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/art/art.png",
+      "alt": "Black Sun currents: abstract light on dark green, an evolving painting of my bots' real GitHub activity. Every thread is one real automated run; every half hour the newest are laid on top while older days fade and wear away. White passed, pink failed. The way the threads flow comes from a genome of painting rules: failed runs mutate it, and every merged pull request from someone else adds a permanent gene. The key in the corner gives today's run count, failures, the generation and how many milestone genes still sleep. Opens the Machine Room, where each run links to its log."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-bite.png",
+      "alt": "Bite: did your fix really fix it? Two fixes from bite --demo, each taken back out: the tests fail without the no-negative-prices fix, and no test fails without the no-0.30000000000000004 fix. pip install bite-check."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-pf.png",
+      "alt": "Past Forever: start at x = 5, forever x = x \u00d7 x gives \u2026918212890625, and show x \u00d7 x = x says yes (proved). 4,311 random loops checked against plain arithmetic, 0 wrong. Unbroken 20 days. Try to break it in your browser."
+     },
+     {
+      "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-trawl.png",
+      "alt": "Trawl: three new terms of OEIS A343507, a(10) = 19295451536, a(11) = 91328826321, a(12) = 1490709825264."
+     }
+    ]
+   }
+  }
+ }
+}

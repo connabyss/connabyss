@@ -1,0 +1,152 @@
+{
+ "pages": {
+  "profile": {
+   "findings": [
+    {
+     "check": "tap",
+     "viewport": "phone",
+     "target": "body > article.markdown-body > p > a",
+     "detail": "118.1 x 17 px, needs 44 x 44",
+     "sel": "body > article.markdown-body > p > a",
+     "example": "Bite: did your fix really fix it? Two fixes from b",
+     "count": 3
+    },
+    {
+     "check": "tap",
+     "viewport": "phone",
+     "target": "body > article.markdown-body > details > summary",
+     "detail": "358 x 24 px, needs 44 x 44",
+     "sel": "body > article.markdown-body > details > summary",
+     "example": "How they work, and how sure they are",
+     "count": 1
+    },
+    {
+     "check": "crowded",
+     "viewport": "phone",
+     "target": "first phone screen",
+     "detail": "97 words on the first screen, max 70",
+     "sel": "",
+     "example": "first phone screen",
+     "count": 1
+    },
+    {
+     "check": "contrast",
+     "viewport": "phone",
+     "target": "text in picture card-bite.png",
+     "detail": "hard to read against what's behind it: \"undo\" 2.6:1, \"test\" 3.2:1, \"UNDO\" 2.1:1, \"NO\" 1.8:1, \"TEST\" 2.9:1, \"FAILS\" 2.9:1",
+     "sel": "",
+     "example": "text in picture card-bite.png",
+     "count": 1
+    },
+    {
+     "check": "contrast",
+     "viewport": "phone",
+     "target": "text in picture card-pf.png",
+     "detail": "hard to read against what's behind it: \"end\" 3.0:1, \"xX\" 3.0:1, \"yes\" 3.0:1, \"unbroken\" 3.4:1, \"break\" 2.6:1",
+     "sel": "",
+     "example": "text in picture card-pf.png",
+     "count": 1
+    },
+    {
+     "check": "contrast",
+     "viewport": "phone",
+     "target": "text in picture card-trawl.png",
+     "detail": "hard to read against what's behind it: \"numbers\" 3.3:1, \"new\" 2.2:1, \"how\" 2.4:1, \"were\" 1.8:1, \"found\" 2.9:1",
+     "sel": "",
+     "example": "text in picture card-trawl.png",
+     "count": 1
+    },
+    {
+     "check": "tap",
+     "viewport": "desktop",
+     "target": "body > article.markdown-body > p > a",
+     "detail": "830 x 17 px, needs 24 x 24",
+     "sel": "body > article.markdown-body > p > a",
+     "example": "a",
+     "count": 3
+    },
+    {
+     "check": "contrast",
+     "viewport": "desktop",
+     "target": "text in picture card-bite.png",
+     "detail": "hard to read against what's behind it: \"undo\" 2.6:1, \"UNDO\" 1.8:1, \"NO\" 1.5:1",
+     "sel": "",
+     "example": "text in picture card-bite.png",
+     "count": 1
+    },
+    {
+     "check": "contrast",
+     "viewport": "desktop",
+     "target": "text in picture card-pf.png",
+     "detail": "hard to read against what's behind it: \"Past\" 2.9:1, \"break\" 3.4:1",
+     "sel": "",
+     "example": "text in picture card-pf.png",
+     "count": 1
+    },
+    {
+     "check": "contrast",
+     "viewport": "desktop",
+     "target": "text in picture card-trawl.png",
+     "detail": "hard to read against what's behind it: \"Trawl\" 3.0:1, \"new\" 2.5:1, \"how\" 2.7:1, \"were\" 1.5:1",
+     "sel": "",
+     "example": "text in picture card-trawl.png",
+     "count": 1
+    }
+   ],
+   "text": {
+    "phone": {
+     "title": "README.md",
+     "headings": [],
+     "first_screen_text": "Painted from my bots' real runs: every thread is one run, white passed, pink failed. Every half hour the newest runs are laid on top and older days fade away. A genome decides how the threads flow: failed runs mutate it, and every merged pull request from someone else adds a permanent gene , credited. Every run, with its log, in the Machine Room \u2192 CH \u00b7 builds languages that finish infinite loops 49 pull requests merged into 27 other people's projects : PyBoy, pldb, lumibot, PraisonAI, z88dk and 22 more. Every one, with what it fixed",
+     "all_text": "Painted from my bots' real runs: every thread is one run, white passed, pink failed. Every half hour the newest runs are laid on top and older days fade away. A genome decides how the threads flow: failed runs mutate it, and every merged pull request from someone else adds a permanent gene, credited. Every run, with its log, in the Machine Room \u2192\n\nCH \u00b7 builds languages that finish infinite loops\n\n49 pull requests merged into 27 other people's projects: PyBoy, pldb, lumibot, PraisonAI, z88dk and 22 more. Every one, with what it fixed\n\nHow they work, and how sure they are",
+     "images": [
+      {
+       "src": "https://raw.githubusercontent.com/connabyss/connabyss/art/art-phone.png",
+       "alt": "Black Sun currents: abstract light on dark green, an evolving painting of my bots' real GitHub activity. Every thread is one real automated run; every half hour the newest are laid on top while older days fade and wear away. White passed, pink failed. The way the threads flow comes from a genome of painting rules: failed runs mutate it, and every merged pull request from someone else adds a permanent gene. The key in the corner gives today's run count, failures, the generation and how many milestone genes still sleep. Opens the Machine Room, where each run links to its log."
+      },
+      {
+       "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-bite.png",
+       "alt": ""
+      },
+      {
+       "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-pf.png",
+       "alt": ""
+      },
+      {
+       "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-trawl.png",
+       "alt": ""
+      }
+     ]
+    },
+    "desktop": {
+     "title": "README.md",
+     "headings": [],
+     "first_screen_text": "Painted from my bots' real runs: every thread is one run, white passed, pink failed. Every half hour the newest runs are laid on top and older days fade away. A genome decides how the threads flow: failed runs mutate it, and every merged pull request from someone else adds a permanent gene , credited. Every run, with its log, in the Machine Room \u2192 CH \u00b7 builds languages that finish infinite loops 49 pull requests merged into 27 other people's projects : PyBoy, pldb, lumibot, PraisonAI, z88dk and 22 more. Every one, with what it fixed",
+     "all_text": "Painted from my bots' real runs: every thread is one run, white passed, pink failed. Every half hour the newest runs are laid on top and older days fade away. A genome decides how the threads flow: failed runs mutate it, and every merged pull request from someone else adds a permanent gene, credited. Every run, with its log, in the Machine Room \u2192\n\nCH \u00b7 builds languages that finish infinite loops\n\n49 pull requests merged into 27 other people's projects: PyBoy, pldb, lumibot, PraisonAI, z88dk and 22 more. Every one, with what it fixed\n\nHow they work, and how sure they are",
+     "images": [
+      {
+       "src": "https://raw.githubusercontent.com/connabyss/connabyss/art/art.png",
+       "alt": "Black Sun currents: abstract light on dark green, an evolving painting of my bots' real GitHub activity. Every thread is one real automated run; every half hour the newest are laid on top while older days fade and wear away. White passed, pink failed. The way the threads flow comes from a genome of painting rules: failed runs mutate it, and every merged pull request from someone else adds a permanent gene. The key in the corner gives today's run count, failures, the generation and how many milestone genes still sleep. Opens the Machine Room, where each run links to its log."
+      },
+      {
+       "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-bite.png",
+       "alt": "Bite: did your fix really fix it? Two fixes from bite --demo, each taken back out: the tests fail without the no-negative-prices fix, and no test fails without the no-0.30000000000000004 fix. pip install bite-check."
+      },
+      {
+       "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-pf.png",
+       "alt": "Past Forever: start at x = 5, forever x = x \u00d7 x gives \u2026918212890625, and show x \u00d7 x = x says yes (proved). 4,311 random loops checked against plain arithmetic, 0 wrong. Unbroken 20 days. Try to break it in your browser."
+      },
+      {
+       "src": "https://raw.githubusercontent.com/connabyss/connabyss/wall/card-trawl.png",
+       "alt": "Trawl: three new terms of OEIS A343507, a(10) = 19295451536, a(11) = 91328826321, a(12) = 1490709825264."
+      }
+     ]
+    }
+   },
+   "skipped": null,
+   "fingerprint": "03dc40530f1e42f9"
+  }
+ },
+ "sha": "ce921f128df7fb566248ba756165662cf18d7044",
+ "repo": "connabyss/connabyss"
+}

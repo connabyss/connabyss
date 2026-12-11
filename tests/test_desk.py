@@ -206,3 +206,18 @@ def test_old_state_starts_a_fresh_baseline_and_issue_urls_work():
     events, merged, _ = d.watch_outside_prs(state, fake_get(items), T0)
     assert events == [] and [m["url"] for m in merged] == [PR2] and state["v"] == d.STATE_VERSION
     assert d.repo_of("https://github.com/a/b/issues/5") == ("a/b", 5)
+
+
+def test_a_listing_gap_that_only_waits_on_someone_else_opens_no_issue_and_closes_an_open_one():
+    # 12-11 structure audit: connabyss issue 101 stayed open saying "nothing to do yet"
+    waiting = "[Trawl on Open VSX](u) is hidden: ... (repo says 0.1.0; claim pending: https://x/17081), since t"
+    for found, want in (([], []), ([{"state": "open", "number": 101, "body": d.ISSUE_MARK}], ["POST", "PATCH"])):
+        writes = []
+        d.sync_issue([waiting], lambda url: (200, {"items": found}), lambda m, url, body: writes.append((m, body)), False)
+        assert [w[0] for w in writes] == want
+        if want:
+            assert "QUEUE.md" in writes[0][1]["body"] and writes[1][1] == {"state": "closed"}
+    writes = []  # a gap CH can act on still opens it
+    d.sync_issue(["[Bite on PyPI](u) is serving 1.0.12, repo says 1.0.13"], lambda url: (200, {"items": []}),
+                 lambda m, url, body: writes.append((m, body)), False)
+    assert writes[0][0] == "POST" and "@connabyss" in writes[0][1]["body"]

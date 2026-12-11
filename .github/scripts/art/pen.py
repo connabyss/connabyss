@@ -3,8 +3,8 @@
 One pen per project, the last 24 hours from left to right (US Eastern clock), and every real run in live.json kicks
 the pen once: a longer run swings it harder and rings longer. A failed run turns the pen pink and gets a tag with
 its name. A pull request someone else merged gets a gold flag with their name: it is also a permanent gene in the
-genome (dna.py), and the genome sets the pen's slow wobble, so the hand that draws the chart is the one that
-failures mutate and gifts grow. Nothing is decoration: every wiggle, tag and flag is a real event.
+genome (dna.py), and the genome sets the line's slow drift, so the hand that draws the chart is the one that
+failures mutate and gifts grow. Nothing is decoration: every spike, tag and flag is a real event.
 
 draw(live, genome, lineage, phone=False) -> (picture, tag boxes). paint.py calls it on every repaint.
 """
@@ -268,7 +268,7 @@ def draw(live, genome=None, lineage=(), phone=False):
     for i in range(nl + 1):
         d.line([(x0, top + laneH * i), (x1, top + laneH * i)], fill=GRID, width=S)
 
-    # the genome's waves set the pen's slow wobble, so the hand changes as failures mutate it and gifts grow it
+    # the genome's waves set the line's slow drift, so the hand changes as failures mutate it and gifts grow it
     waves = [(g["params"].get("kx", 1), g["params"].get("phase", 0), g["params"].get("ky", 1), g["params"].get("amp", .3))
              for g in genome.get("genes", []) if g.get("kind") == "wave" and isinstance(g.get("params"), dict)]
     waves = waves or [(1.0, 1.0, 1.0, 0.3)]
@@ -288,7 +288,7 @@ def draw(live, genome=None, lineage=(), phone=False):
             off, dur, state = r[1], max(1, r[2]), r[3]
             c = X(off) - x0
             k = xs - c
-            if state == "f":  # the pen jumps hard and rings: a failure is never a small wiggle
+            if state == "f":  # the pen jumps hard and rings: a failure is never a small spike
                 m = (k >= 0) & (k < 54 * S)
                 sig[m] += 1.6 * np.exp(-k[m] / (9 * S)) * np.sin(k[m] * 0.5 / S + 1.57)
                 fenv[max(0, int(c) - 2 * S):min(n, int(c) + 46 * S)] = 1
@@ -463,14 +463,14 @@ def draw(live, genome=None, lineage=(), phone=False):
     stamp = f"as of {end.astimezone(ZoneInfo('UTC')):%H:%M} UTC"
     gifts = sum(1 for g in genome.get("genes", []) if g.get("permanent") and (g.get("origin") or {}).get("kind") == "gift")
     if phone:
-        lines = [[("each wiggle is a real run,", INK)], [("taller = ran longer", INK)], [("pink ✕ = failed", PINK_TEXT)],
+        lines = [[("each spike is a real run,", INK)], [("taller = ran longer", INK)], [("pink ✕ = failed", PINK_TEXT)],
                  [("gold ◆ = a stranger's merged PR,", GOLD)], [("kept as a gene", GOLD)],
                  [(f"{total:,} runs · {fails} failed · {stamp}", DIM)],
-                 [(f"the pen's wobble: genome gen {gen}", DIM)]]
+                 [(f"the line's slow drift: genome gen {gen}", DIM)]]
     else:
-        lines = [[("each wiggle is a real run, taller = ran longer", INK), ("  ·  ", DIM), ("pink ✕ = failed", PINK_TEXT),
+        lines = [[("each spike is a real run, taller = ran longer", INK), ("  ·  ", DIM), ("pink ✕ = failed", PINK_TEXT),
                   ("  ·  ", DIM), ("gold ◆ = a stranger's merged PR, now a permanent gene", GOLD)],
-                 [(f"{total:,} runs · {fails} failed · {stamp} · the pen's wobble is set by a genome: {gen} generations, "
+                 [(f"{total:,} runs · {fails} failed · {stamp} · the line's slow drift is set by a genome: {gen} generations, "
                    f"{gifts} genes from strangers' PRs", DIM)]]
     lh = (44 if phone else 33) * S
     ky = H2 - bottom + (66 if phone else 50) * S

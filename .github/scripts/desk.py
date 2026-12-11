@@ -363,6 +363,10 @@ def sync_issue(problems, get, write, dry):
     if dry:
         print(f"(dry run) listings issue: {'open/update' if problems else 'close if open'}")
         return
+    # 12-11 structure audit: an open issue whose own text said "nothing to do yet" (connabyss issue 101) only added
+    # noise. A gap waiting on someone else stays in QUEUE.md on the desk branch; the issue is for work a person can do.
+    waiting = any("claim pending:" in p for p in problems)
+    problems = [p for p in problems if "claim pending:" not in p]
     if problems:
         body = listings_issue_body(problems)
         if open_one:
@@ -372,7 +376,9 @@ def sync_issue(problems, get, write, dry):
             write("POST", f"{API}/repos/{HOME}/issues", {"title": ISSUE_TITLE, "body": body})
     elif open_one:
         write("POST", f"{API}/repos/{HOME}/issues/{open_one['number']}/comments",
-              {"body": "Every store matches its repo again. Closing."})
+              {"body": "Nothing here needs a person now: what's left waits on someone else and is tracked in "
+                       "[QUEUE.md](https://github.com/connabyss/connabyss/blob/desk/QUEUE.md). Closing." if waiting
+               else "Every store matches its repo again. Closing."})
         write("PATCH", f"{API}/repos/{HOME}/issues/{open_one['number']}", {"state": "closed"})
 
 

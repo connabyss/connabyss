@@ -309,7 +309,7 @@ def shift_img(data, hire=False):
 
 
 ART = "https://raw.githubusercontent.com/connabyss/connabyss/art"
-ART_ALT = ("A chart recorder of my robots' last 24 hours, one pen per project: every wiggle is a real automated run, "
+ART_ALT = ("A chart recorder of my robots' last 24 hours, one pen per project: every spike is a real automated run, "
            "pink marks and names the ones that failed, and gold flags credit pull requests other people merged. "
            "Opens the Machine Room, where each run links to its log.")
 

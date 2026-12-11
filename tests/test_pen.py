@@ -187,7 +187,7 @@ def test_every_word_is_12_px_or_more_where_readme_shows_it_and_the_key_stays_ins
         used.clear()
         im, _ = P.draw(data, {}, gifts, phone=phone)
         assert min(used) / P.SS * shown / P.SIZES["pen-phone.png" if phone else "pen.png"][0] >= 12, (phone, min(used))
-    rows = P.wrap_parts([("each wiggle is a real run", "a"), ("  ·  ", "b"), ("pink = failed", "c")], 300,
+    rows = P.wrap_parts([("each spike is a real run", "a"), ("  ·  ", "b"), ("pink = failed", "c")], 300,
                         lambda t: 20 * len(t))
     assert all(sum(20 * len(t) for t, _ in r) <= 300 for r in rows)
     assert all(r[0][0].strip() != "·" and r[-1][0].strip() != "·" for r in rows)

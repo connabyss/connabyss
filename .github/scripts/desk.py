@@ -291,6 +291,18 @@ def live_version(live, get, post):
     return None
 
 
+def openvsx_gap(name, want, get):
+    """Open VSX hides extensions published under a namespace nobody has verified yet: they stay inactive, so its
+    API answers 404 even though the owner's page lists them (12-11: Past Forever and Trawl, 0.1.0, ~85 downloads
+    each, reported here as "not found"). Say which of the two it is, so nobody re-publishes what's already there."""
+    ns = name.split("/", 1)[0]
+    status, d = get(f"https://open-vsx.org/api/{ns}")
+    if status == 200 and isinstance(d, dict) and d.get("verified") is False:
+        return (f"hidden: the {ns} namespace isn't verified yet, so Open VSX keeps its extensions inactive "
+                f"(repo says {want}; claim it at open-vsx.org under Namespaces > Claim Ownership)")
+    return f"not found (repo says {want}; if it was published, check the {ns} namespace is verified)"
+
+
 def version_key(v):
     return [int(x) if x.isdigit() else 0 for x in re.split(r"[.\-+]", v or "0")]
 
@@ -307,6 +319,8 @@ def check_listings(state, get, post, read_file, at):
             continue
         if have is None:
             gap = f"not found (repo says {want})"
+            if item["live"].startswith("openvsx:"):
+                gap = openvsx_gap(item["live"].split(":", 1)[1], want, get)
         elif have != want:
             gap = f"serving {have}, repo says {want}"
         else:

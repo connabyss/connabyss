@@ -108,6 +108,26 @@ def test_listing_gap_waits_for_grace_then_clears(monkeypatch):
     assert probs == [] and "matches" in lines[0] and state["listing_gaps"] == {}
 
 
+def test_open_vsx_extension_hidden_by_an_unverified_namespace_says_so(monkeypatch):
+    # 12-11: both extensions were live on Open VSX (0.1.0) but inactive, because the connabyss namespace wasn't
+    # verified. Its API answered 404, and issue 101 told CH they were "not found", as if never published.
+    monkeypatch.setattr(d, "LISTINGS", [{"name": "Trawl on Open VSX", "repo": "connabyss/trawl",
+                      "file": "editors/vscode/package.json", "live": "openvsx:connabyss/trawl-lang",
+                      "url": "https://open-vsx.org/extension/connabyss/trawl-lang"}])
+    verified = {"v": False}
+
+    def get(url):
+        if url.endswith("/api/connabyss"):
+            return 200, {"name": "connabyss", "verified": verified["v"], "extensions": {}}
+        return 404, {"error": "Extension not found: connabyss.trawl-lang"}
+    read = lambda repo, path: '{"version": "0.1.0"}'  # noqa: E731
+    _, lines = d.check_listings({}, get, None, read, T0)
+    assert "hidden: the connabyss namespace isn't verified" in lines[0] and "not found" not in lines[0]
+    verified["v"] = True
+    _, lines = d.check_listings({}, get, None, read, T0)
+    assert "not found" in lines[0] and "namespace is verified" in lines[0]
+
+
 def test_ai_rule():
     assert d.ai_rule("We do not accept AI-generated pull requests.") == "bans AI"
     assert d.ai_rule("PRs written by an LLM will be closed.") == "bans AI"

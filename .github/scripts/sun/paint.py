@@ -330,15 +330,15 @@ def shift_tiles(shift):
     if siege is not None:
         if siege["loops"]:
             sub, style = (f"{siege['flagged']} flagged for a look", "bad") if siege["flagged"] else ("0 got through", "good")
-            tiles.append(("siege", "attacks on Past Forever", short(siege["loops"]), sub, style, "→ the Siege"))
+            tiles.append(("siege", "tries to break Past Forever", short(siege["loops"]), sub, style, "→ the break-it game"))
         elif siege.get("days") is not None:
-            tiles.append(("siege", "Past Forever unbroken", plural(siege["days"], "day"), "no attacks today", "dim",
-                          "→ the Siege"))
+            tiles.append(("siege", "Past Forever unbroken", plural(siege["days"], "day"), "no tries today", "dim",
+                          "→ the break-it game"))
     hunt = shift.get("hunt")
     if hunt:
         # no percent: the hunt's end (1e14) is only how far the search tables reach, not a proven bound on a(13)
-        sub = "a(13) is past this"
-        tiles.append(("hunt", "hunt for a(13), cleared", short(hunt["cleared_to"]), sub, "dim", "→ live status"))
+        sub = "term 13 is past this"
+        tiles.append(("hunt", "unsolved number hunt", short(hunt["cleared_to"]), sub, "dim", "→ live status"))
     return tiles
 
 

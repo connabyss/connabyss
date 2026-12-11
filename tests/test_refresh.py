@@ -99,7 +99,7 @@ def test_art_img_and_its_caption_and_its_address_changes_each_hour():
     tag = refresh.art_img(json.dumps({"now": "2026-12-08 13:30", "canvas_at": "2026-12-08T18:30:00Z"}))
     picture, caption = tag.split("\n")
     assert picture.count("?v=2026-12-08T18") == 2 and "art/pen.png" in picture and "art/pen-phone.png" in picture
-    assert caption.startswith("<p><sub>") and "room/" in caption and "DNA.md" in caption and len(caption) < 260
+    assert caption.startswith("<p><sub>") and "room/" in caption and "genome" not in caption and len(caption) < 260
     assert refresh.art_img(json.dumps({"now": "2026-12-08 14:30", "canvas_at": "2026-12-08T19:30:00Z"})) != tag
     assert refresh.art_img(json.dumps({"now": "2026-12-09 00:30"})).count("?v=2026-12-09T00") == 2
     assert "top = midnight" not in tag and "11 pm" not in tag

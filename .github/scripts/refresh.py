@@ -251,9 +251,9 @@ def shift_alt(key, s):
     if key == "siege":
         g = s["siege"]
         if not g["loops"]:
-            return f"Past Forever unbroken {g['days']} days, no attacks in the last 24 hours. Opens the Siege."
-        return (f"{g['loops']} loops thrown at Past Forever in the last 24 hours, {g['flagged']} flagged for a look. "
-                "Opens the Siege.")
+            return f"Past Forever unbroken {g['days']} days, no tries to break it in the last 24 hours. Opens the break-it game."
+        return (f"{g['loops']} tries to break Past Forever (make it give a wrong answer) in the last 24 hours, "
+                f"{g['flagged']} flagged for a look. Opens the break-it game.")
     return (f"The hunt for the 13th term of OEIS A343507 has cleared every number up to {s['hunt']['cleared_to']:,}. "
             "Opens its live status.")
 
@@ -309,12 +309,11 @@ def shift_img(data, hire=False):
 
 
 ART = "https://raw.githubusercontent.com/connabyss/connabyss/art"
-ART_ALT = ("A chart recorder of my robots' last 24 hours, one pen per project: every spike is a real automated run, "
-           "pink marks and names the ones that failed, and gold flags credit pull requests other people merged. "
+ART_ALT = ("A chart of my robots' last 24 hours, one row per project: the line shows how many automated runs started, "
+           "pink dots are failures and gold diamonds are pull requests other people got merged. "
            "Opens the Machine Room, where each run links to its log.")
 
-ART_CAPTION = ("<p><sub><a href=\"https://connabyss.github.io/room/\">Every run, with its log →</a> · "
-               "<a href=\"https://github.com/connabyss/connabyss/blob/art/DNA.md\">the genome behind the pen →</a></sub></p>")
+ART_CAPTION = ("<p><sub><a href=\"https://connabyss.github.io/room/\">Every run, with its log →</a></sub></p>")
 
 
 def art_img(data):

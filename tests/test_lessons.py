@@ -41,6 +41,21 @@ def test_remote_guard_must_exist_and_hold_its_text():
     assert "not found" in L.remote_problems([dict(GOOD, guard="a/b:gone.py")], fetch)[0]
 
 
+def test_a_guard_in_this_repo_is_read_from_the_checkout(tmp_path):
+    # 12-11: connabyss PR 90 added a lesson and its guard test together, and the check read main (no test yet)
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "t.py").write_text("def test_guard(): pass\n", encoding="utf-8")
+
+    def fetch(repo, path):
+        raise AssertionError("asked GitHub for a file this checkout has")
+    mine = [dict(GOOD, guard="me/here:tests/t.py#test_guard")]
+    assert L.remote_problems(mine, fetch, here="me/here", root=tmp_path) == []
+    assert "not found in this repo" in L.remote_problems([dict(GOOD, guard="me/here:tests/no.py")], fetch,
+                                                         here="me/here", root=tmp_path)[0]
+    assert "no longer contains" in L.remote_problems([dict(GOOD, guard="me/here:tests/t.py#gone")], fetch,
+                                                     here="me/here", root=tmp_path)[0]
+
+
 def test_render_links_receipts_and_guards():
     page = L.render([GOOD, dict(GOOD, guard="pending", receipt="https://github.com/a/b/commit/abcdef123")])
     assert "[b #1](https://github.com/a/b/pull/1)" in page

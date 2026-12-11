@@ -385,6 +385,38 @@ def problems(rows, log, tokens):
     return out
 
 
+def welcome_gaps(gh, cfg):
+    """Every public repo that has had a pull request from someone else needs the welcome bot, or that person never
+    gets a hello or a thank-you (connabyss PR 88, 12-11: a contributor's merge went unthanked because only bite,
+    trawl and past-forever had it). A new repo is covered the day its first outside pull request opens."""
+    if not cfg:
+        return []
+    owner, path, skip = cfg["owner"], cfg.get("file", ".github/workflows/welcome.yml"), cfg.get("skip", {})
+    out = []
+    try:
+        repos, page = [], 1
+        while True:
+            batch = gh.get(f"/users/{owner}/repos?type=owner&per_page=100&page={page}")
+            repos += batch
+            if len(batch) < 100:
+                break
+            page += 1
+        for r in repos:
+            name = r["full_name"]
+            if r.get("private") or r.get("fork") or r.get("archived") or name in skip:
+                continue
+            pulls = gh.get(f"/repos/{name}/pulls?state=all&per_page=100")
+            others = sorted({p["user"]["login"] for p in pulls
+                             if p["user"]["login"] != owner and p["user"].get("type") != "Bot"})
+            if others and not gh.file(name, path, r.get("default_branch", "main")):
+                out.append(f"- **{name}**: pull requests from {', '.join(others[:3])} but no "
+                           f"welcome bot (`{path}`), so nobody there gets a hello or a thank-you. "
+                           "Copy connabyss/trawl's welcome.yml and change its env lines.")
+    except urllib.error.URLError as e:
+        out.append(f"- couldn't check the welcome bots ({getattr(e, 'code', e)})")
+    return out
+
+
 def issue_body(found, now):
     return (f"{ISSUE_MARK}\nThe missed-run watchdog found things it can't fix by itself "
             f"(checked {now:%a %b %d %H:%M} UTC):\n\n" + "\n".join(found) +
@@ -437,6 +469,7 @@ def main(argv):
     log = act(gh, actions, now, dry_run=dry)
     text = summary(rows, log)
     found = problems(rows, log, tokens)
+    found += welcome_gaps(gh, watch.get("welcome"))
     try:
         print("Watchdog issue:", sync_issue(gh, own, found, now, dry_run=dry))
     except urllib.error.URLError as e:

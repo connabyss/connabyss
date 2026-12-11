@@ -40,5 +40,40 @@
   "why": "We fixed the copies we were looking at and never searched every repo for the old phrase.",
   "receipt": "https://github.com/connabyss/connabyss/pull/59",
   "guard": "connabyss/connabyss:tests/test_wording.py#test_retired_phrases_never_come_back"
+ },
+ {
+  "date": "2026-12-11",
+  "caught": "The night shift's ping on an outside contributor's PR (connabyss PR 88) told CH it was 'opened as you'. The contributor opened it.",
+  "why": "The ping's default reason assumed every profile PR was CH's and never read the real author; its tests only used CH's own PRs, and no robot read what our bots said about people.",
+  "receipt": "https://github.com/connabyss/bite/pull/398",
+  "guard": "connabyss/bite:tests/test_copy_desk.py#test_bot_telling_ch_a_contributors_pr_was_opened_as_him_is_flagged"
+ },
+ {
+  "date": "2026-12-11",
+  "caught": "A first-time contributor's PR here (connabyss PR 88) was merged with no thank-you.",
+  "why": "The welcome and thank-you bot only lived in bite, trawl and past-forever, and nothing listed which repos take outside PRs without it.",
+  "receipt": "https://github.com/connabyss/connabyss/pull/89",
+  "guard": "connabyss/connabyss:tests/test_watchdog.py#test_repo_with_an_outside_pull_request_and_no_welcome_bot_is_flagged"
+ },
+ {
+  "date": "2026-12-11",
+  "caught": "Trawl PR 157 thanked a contributor by first name for his issue 151 feedback, with no link to the issue and no @mention, so he never saw the credit.",
+  "why": "Copy Desk checked spelling and footers, not whether the people and issues we name are linked.",
+  "receipt": "https://github.com/connabyss/trawl/pull/157",
+  "guard": "connabyss/bite:tests/test_copy_desk.py#test_credit_by_first_name_with_no_link_or_mention_is_flagged"
+ },
+ {
+  "date": "2026-12-11",
+  "caught": "The pinned welcome posts on bite, trawl and past-forever offered starter issues that had been closed for days (trawl 84 and 82, past-forever 91 and 49) and a claude.ai link strangers can't open.",
+  "why": "Posts were checked once when written; nothing re-read them after the issues they offer closed.",
+  "receipt": "https://github.com/connabyss/trawl/discussions/89",
+  "guard": "connabyss/bite:tests/test_stranger_sweep.py#test_the_live_trawl_welcome_post_is_caught"
+ },
+ {
+  "date": "2026-12-11",
+  "caught": "The Findability report (connabyss issue 36) kept reopening with Scorecard pinning findings on trawl and past-forever, and nobody picked it up until CH did.",
+  "why": "A robot report issue with no assignee looks handled; no one was named to own robot reports.",
+  "receipt": "https://github.com/connabyss/connabyss/issues/36",
+  "guard": "connabyss/bite:tests/test_stranger_sweep.py#test_a_robot_report_nobody_owns_is_caught"
  }
 ]

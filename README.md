@@ -9,7 +9,7 @@
 <!-- /auto:shift-img -->
 
 <!-- auto:art-img -->
-<a href="https://connabyss.github.io/room/"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/art/pen-phone.png?v=2026-12-11T07"><img src="https://raw.githubusercontent.com/connabyss/connabyss/art/pen.png?v=2026-12-11T07" width="100%" alt="A chart recorder of my robots' last 24 hours, one pen per project: every wiggle is a real automated run, pink marks and names the ones that failed, and gold flags credit pull requests other people merged. Opens the Machine Room, where each run links to its log."></picture></a>
+<a href="https://connabyss.github.io/room/"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/art/pen-phone.png?v=2026-12-11T08"><img src="https://raw.githubusercontent.com/connabyss/connabyss/art/pen.png?v=2026-12-11T08" width="100%" alt="A chart recorder of my robots' last 24 hours, one pen per project: every wiggle is a real automated run, pink marks and names the ones that failed, and gold flags credit pull requests other people merged. Opens the Machine Room, where each run links to its log."></picture></a>
 <p><sub><a href="https://connabyss.github.io/room/">Every run, with its log →</a> · <a href="https://github.com/connabyss/connabyss/blob/art/DNA.md">the genome behind the pen →</a></sub></p>
 <!-- /auto:art-img -->
 

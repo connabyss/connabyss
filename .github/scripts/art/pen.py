@@ -34,7 +34,7 @@ CYAN_TEXT = (128, 228, 238)
 RIM = (48, 72, 62)          # the panel's edge
 LANES = ["Past Forever", "Bite", "Trawl", "Profile & site"]
 GIFT_LANE = {"past-forever": 0, "bite": 1, "trawl": 2}
-MAX_ROWS = {False: 3, True: 3}  # tag rows a lane has room for (desktop, phone); the rest are counted, never stacked
+MAX_ROWS = {False: 2, True: 3}  # tag rows a lane has room for (desktop, phone); the rest are counted, never stacked
 
 
 def when(s):
@@ -43,6 +43,14 @@ def when(s):
 
 def font(px, bold=False):
     return ImageFont.truetype(str(FONTS / ("JetBrainsMono-Bold.ttf" if bold else "JetBrainsMono-Medium.ttf")), int(px))
+
+
+def fail_label(parts):
+    """One failing robot: "Copy Desk failed ×5". Several close together: "failed: Copy Desk ×5, Welcome keeper ×4"."""
+    if len(parts) == 1:
+        nm, _, n = parts[0].partition(" ×")
+        return f"{nm} failed" + (f" ×{n}" if n else "")
+    return "failed: " + ", ".join(parts)
 
 
 def nice_name(name):
@@ -102,7 +110,7 @@ def place(tags, headers, rows, th, x_lo, x_hi, gap, taken=(), mark=0, order=Fals
     for t in tags if order else sorted(tags, key=lambda t: (t["lane"], t.get("rank", 0), t["x"] if t["x"] is not None else 1e9)):
         best = None
         for row in range(rows):
-            for tx in ((t["x"] + gap, t["x"] - gap - t["w"]) if t["x"] is not None else (x_hi - t["w"],)):
+            for tx in ((t["x"] + mark + gap, t["x"] - mark - gap - t["w"]) if t["x"] is not None else (x_hi - t["w"],)):
                 if tx < x_lo or tx + t["w"] > x_hi:
                     continue
                 a = min(tx, t["x"] - mark) if t["x"] is not None else tx
@@ -117,7 +125,7 @@ def place(tags, headers, rows, th, x_lo, x_hi, gap, taken=(), mark=0, order=Fals
             if best:
                 break
         if best is None:
-            dropped[t["lane"]] = dropped.get(t["lane"], 0) + 1
+            dropped[t["lane"]] = dropped.get(t["lane"], 0) + t.get("n", 1)
             continue
         row, tx = best
         add(t, tx, row)
@@ -132,16 +140,20 @@ def place_best(tags, *args, **kw):
     keys = (lambda t: (t.get("rank", 0), x(t)), lambda t: (t.get("rank", 0), -x(t)), lambda t: -x(t), lambda t: x(t))
     placed, dropped = [], {}
     for lane in sorted({t["lane"] for t in tags}):
-        mine = [t for t in tags if t["lane"] == lane]
-        best = None
-        for k in keys:
-            p, dr = place(sorted(mine, key=k), *args, order=True, **kw)
-            got = {q["text"] for q in p}
-            cost = sum(100 if t.get("rank", 0) == 0 else 1 for t in mine if t["text"] not in got)
-            if best is None or cost < best[0]:
-                best = (cost, p, dr)
-        placed += best[1]
-        dropped.update(best[2])
+        for way in ("u", "m"):  # failures one tag each, or close ones sharing a tag
+            mine = [t for t in tags if t["lane"] == lane and t.get("way", way) == way]
+            best = None
+            for k in keys:
+                p, dr = place(sorted(mine, key=k), *args, order=True, **kw)
+                got = {q["text"] for q in p}
+                cost = sum(100 if t.get("rank", 0) == 0 else 10 * t.get("n", 1) for t in mine if t["text"] not in got)
+                cost += max((q["row"] for q in p), default=0)  # then the fewest rows: a busy stretch is one line
+                if best is None or cost < best[0]:
+                    best = (cost, p, dr)
+            if way == "u" or best[0] <= kept[0]:  # sharing wins a tie: fewer, calmer labels
+                kept = best
+        placed += kept[1]
+        dropped.update(kept[2])
     return placed, dropped
 
 
@@ -287,9 +299,19 @@ def draw(live, genome=None, lineage=(), phone=False):
             if r[3] == "f":
                 nm = names[r[6]] if isinstance(r[6], int) and r[6] < len(names) else str(r[6])
                 groups.setdefault(nice_name(nm), []).append(r[1])
-        for nm, offs in groups.items():
-            lab = f"{nm} failed" + (f" ×{len(offs)}" if len(offs) > 1 else "")
-            tags.append({"x": X(min(offs)), "lane": li, "text": lab, "col": PINK, "rank": 1})
+        # failures close enough that their tags would stack share ONE tag ("failed: Copy Desk ×5, Welcome keeper
+        # ×4"), so a busy stretch reads as one line instead of a pile; failures far apart keep their own tag
+        parts = sorted(((X(min(offs)), nm + (f" ×{len(offs)}" if len(offs) > 1 else "")) for nm, offs in groups.items()))
+        bunch = []
+        for x, part in parts:
+            if bunch and x - bunch[-1][0] < d.textlength(fail_label(bunch[-1][1]), font=tag_font) + 40 * S:
+                bunch[-1][1].append(part)
+            else:
+                bunch.append((x, [part]))
+        for x, ps in bunch:  # the lane is placed both ways, and keeps whichever names every robot in fewer rows
+            tags.append({"x": x, "lane": li, "text": fail_label(ps), "col": PINK, "rank": 1, "n": len(ps), "way": "m"})
+        for x, part in parts:
+            tags.append({"x": x, "lane": li, "text": fail_label([part]), "col": PINK, "rank": 1, "n": 1, "way": "u"})
 
     # gold flags: someone else's merged pull request, now a permanent gene
     near = []  # gifts merged within an hour of each other in one lane share one flag, so the credits never pile up
@@ -325,16 +347,17 @@ def draw(live, genome=None, lineage=(), phone=False):
     d = ImageDraw.Draw(im)
 
     # tags, placed so none overlap; a lane with more than fits says how many more
-    th = (38 if phone else 31) * S
+    th = (38 if phone else 34) * S
     row0 = 54 * S if phone else laneH * 0.05  # phone: the rows start under the lane's header
     heads = {}
-    placed, dropped = place_best(tags, heads, MAX_ROWS[phone], th, x0, x1 - 4 * S, 10 * S, mark=6 * S)
+    x_hi = x1 + (20 if phone else 40) * S  # tags may run into the margin past "now": the rows sit above the pens
+    placed, dropped = place_best(tags, heads, MAX_ROWS[phone], th, x0, x_hi, 10 * S, mark=6 * S)
     for li, k in dropped.items():  # "+N more" takes a free spot at the right end, or the last tag's place
         while True:
             lab = f"+{k} more"
             more = {"x": None, "lane": li, "text": lab, "col": DIM, "w": d.textlength(lab, font=tag_font)}
             more["x"] = None
-            spot, _ = place([more], {}, MAX_ROWS[phone], th, x0, x1 - 4 * S, 10 * S, taken=placed, mark=6 * S)
+            spot, _ = place([more], {}, MAX_ROWS[phone], th, x0, x_hi, 10 * S, taken=placed, mark=6 * S)
             fails = [p for p in placed if p["lane"] == li and p.get("rank", 0) != 0]  # a credit is never given up
             if spot or not fails:
                 break

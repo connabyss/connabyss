@@ -115,6 +115,7 @@ def test_open_vsx_extension_hidden_by_an_unverified_namespace_says_so(monkeypatc
                       "file": "editors/vscode/package.json", "live": "openvsx:connabyss/trawl-lang",
                       "url": "https://open-vsx.org/extension/connabyss/trawl-lang"}])
     verified = {"v": False}
+    monkeypatch.setattr(d, "OPENVSX_CLAIMS", {"connabyss": "https://github.com/EclipseFdn/open-vsx.org/issues/17081"})
 
     def get(url):
         if url.endswith("/api/connabyss"):
@@ -221,3 +222,31 @@ def test_a_listing_gap_that_only_waits_on_someone_else_opens_no_issue_and_closes
     d.sync_issue(["[Bite on PyPI](u) is serving 1.0.12, repo says 1.0.13"], lambda url: (200, {"items": []}),
                  lambda m, url, body: writes.append((m, body)), False)
     assert writes[0][0] == "POST" and "@connabyss" in writes[0][1]["body"]
+
+
+def test_open_vsx_gets_plain_json_and_github_keeps_its_own_media_type(monkeypatch):
+    # 12-11: every Open VSX check sent GitHub's "application/vnd.github+json" and got 406 Not Acceptable, so both
+    # extensions read as hidden for a day after the namespace claim was granted
+    sent = []
+
+    class Reply:
+        status = 200
+
+        def read(self):
+            return b"{}"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def urlopen(req, timeout=None):
+        sent.append((req.full_url, req.get_header("Accept")))
+        return Reply()
+
+    monkeypatch.setattr(d.urllib.request, "urlopen", urlopen)
+    d.fetch("https://open-vsx.org/api/connabyss/trawl-lang")
+    d.fetch(f"{d.API}/repos/connabyss/trawl", "t")
+    assert sent == [("https://open-vsx.org/api/connabyss/trawl-lang", "application/json"),
+                    (f"{d.API}/repos/connabyss/trawl", "application/vnd.github+json")]

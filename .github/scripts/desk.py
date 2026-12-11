@@ -45,7 +45,7 @@ ISSUE_MARK = "<!-- desk-listings -->"
 ISSUE_TITLE = "Listings out of date"
 # Open VSX namespace claims waiting on its staff (CH filed this one 12-11). Shown next to a hidden extension so
 # nobody files a second claim or re-publishes; drop the line once the namespace shows as verified.
-OPENVSX_CLAIMS = {"connabyss": "https://github.com/EclipseFdn/open-vsx.org/issues/17081"}
+OPENVSX_CLAIMS = {}  # connabyss: granted 12-11 (https://github.com/EclipseFdn/open-vsx.org/issues/17081)
 QUEUE_DAYS = 7
 STATE_VERSION = 2  # v1 was filled by the Actions token, whose search hid most outside PRs
 RED = {"failure", "timed_out", "startup_failure"}
@@ -114,8 +114,10 @@ def parse_time(s):
     return datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) if s else None
 
 
-def fetch(url, token=None, method="GET", body=None, accept="application/vnd.github+json"):
-    """Returns (status, parsed JSON or text). Never raises for HTTP errors."""
+def fetch(url, token=None, method="GET", body=None, accept=None):
+    """Returns (status, parsed JSON or text). Never raises for HTTP errors. GitHub's media type goes only to GitHub:
+    Open VSX answers 406 to it (12-11: every Open VSX check failed, so both extensions read as hidden for a day)."""
+    accept = accept or ("application/vnd.github+json" if url.startswith(API) else "application/json")
     headers = {"Accept": accept, "User-Agent": "connabyss-front-desk"}
     if token and url.startswith(API):
         headers["Authorization"] = f"Bearer {token}"

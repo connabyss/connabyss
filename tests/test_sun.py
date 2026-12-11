@@ -132,7 +132,7 @@ def test_shift_tiles_say_the_real_numbers():
     assert flagged["merged"][3] == "2 merged by a robot" and flagged["siege"][3:5] == ("1 flagged for a look", "bad")
     quiet = {t[0]: t for t in paint.shift_tiles(shift_cases()[1])}
     assert quiet["runs"][3] == "none failed" and quiet["merged"][3] == "a quiet day"
-    assert quiet["siege"][1:4] == ("PAST FOREVER UNBROKEN", "3 days", "no attacks today")
+    assert quiet["siege"][1:4] == ("Past Forever unbroken", "3 days", "no attacks today")
     assert paint.short(999) == "999" and paint.short(12345) == "12,345" and paint.short(2_500_000_000) == "2.5B"
 
 

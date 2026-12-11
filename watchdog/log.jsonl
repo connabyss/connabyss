@@ -79,3 +79,8 @@
 {"at": "2026-12-11T16:40Z", "repo": "connabyss/past-forever", "workflow": "welcome keeper", "why": "missed the Fri 12:41 UTC run", "result": "restarted"}
 {"at": "2026-12-11T16:40Z", "repo": "connabyss/bite", "workflow": "Stranger sweep", "why": "missed the Fri 13:17 UTC run", "result": "restarted"}
 {"at": "2026-12-11T16:40Z", "repo": "connabyss/trawl", "workflow": "welcome keeper", "why": "missed the Fri 12:41 UTC run", "result": "restarted"}
+{"at": "2026-12-11T17:47Z", "repo": "connabyss/connabyss", "workflow": "Lessons", "why": "missed the Fri 14:47 UTC run", "result": "restarted"}
+{"at": "2026-12-11T17:47Z", "repo": "connabyss/past-forever", "workflow": "readme smoke", "why": "missed the Fri 13:41 UTC run", "result": "restarted"}
+{"at": "2026-12-11T17:47Z", "repo": "connabyss/bite", "workflow": "readme smoke", "why": "missed the Fri 13:41 UTC run", "result": "restarted"}
+{"at": "2026-12-11T17:47Z", "repo": "connabyss/bite", "workflow": "welcome keeper", "why": "missed the Fri 12:41 UTC run", "result": "restarted"}
+{"at": "2026-12-11T17:47Z", "repo": "connabyss/trawl", "workflow": "readme smoke", "why": "missed the Fri 13:41 UTC run", "result": "restarted"}

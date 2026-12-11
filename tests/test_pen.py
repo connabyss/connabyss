@@ -91,6 +91,41 @@ def test_ch_s_crowded_past_forever_corner_now_reads_as_one_line():
             assert b[5][0] < b[0] - 8 or b[5][0] > b[2] + 8, b[4]
 
 
+def failing_robots(data):
+    """(lane, robot) pairs that failed in a live.json: the number of names the chart owes, named or counted."""
+    lanes = {}
+    for r in data["runs"]:
+        if r[3] == "f":
+            repo = data["repos"][r[4]].split("/")[-1]
+            lanes.setdefault(P.GIFT_LANE.get(repo, 3), set()).add(P.nice_name(data["names"][r[6]]))
+    return sum(len(v) for v in lanes.values())
+
+
+def owed(boxes):
+    """Robots the chart names (one per plain tag, several per shared tag) plus the ones its "+N more" counts."""
+    n = 0
+    for b in boxes:
+        s = b[4]
+        if s.startswith("failed: "):
+            n += len(s[len("failed: "):].split(", "))
+        elif s.endswith(" failed") or " failed ×" in s:
+            n += 1
+        elif s.endswith(" more"):
+            n += int(s.split()[0][1:])
+    return n
+
+
+def test_every_failing_robot_on_the_real_days_is_named_or_counted():
+    # 12-11 05:43Z: on the phone, Trawl's two gold flags filled its rows and its 2 failures vanished: not named,
+    # and no "+2 more" either, because the "+N more" tag only tried the far right, where a flag's stalk ran
+    for name in ("pen_live_1211.json", "pen_live_1211b.json", "pen_live_1211c.json"):
+        fx = json.loads((Path(__file__).parent / "fixtures" / name).read_text(encoding="utf-8"))
+        for phone in (False, True):
+            _, boxes = P.draw(fx["live"], {}, fx["lineage"], phone=phone)
+            assert not overlaps(boxes), (name, phone)
+            assert owed(boxes) == failing_robots(fx["live"]), (name, phone, [b[4] for b in boxes])
+
+
 def test_every_failing_robot_is_named_or_counted_and_strangers_are_always_credited():
     data, gifts = busy()
     for phone in (False, True):

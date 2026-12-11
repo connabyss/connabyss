@@ -343,7 +343,8 @@ def test_repo_with_an_outside_pull_request_and_no_welcome_bot_is_flagged():
     pulls.update({"me/solo": [{"user": me}], "me/botsonly": [{"user": bot}]})
     gh = WelcomeGitHub(repos, pulls, {"me/lang": "name: welcome\n"})
     found = w.welcome_gaps(gh, {"owner": "me", "skip": {"me/skipped": "why"}})
-    assert len(found) == 1 and "me/profile" in found[0] and "@them" in found[0]
+    assert len(found) == 1 and "me/profile" in found[0] and "them" in found[0]
+    assert "@them" not in found[0]  # a watchdog note must never ping the contributor it's about
     assert w.welcome_gaps(gh, None) == []
 
 

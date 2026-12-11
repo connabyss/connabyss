@@ -409,7 +409,7 @@ def welcome_gaps(gh, cfg):
             others = sorted({p["user"]["login"] for p in pulls
                              if p["user"]["login"] != owner and p["user"].get("type") != "Bot"})
             if others and not gh.file(name, path, r.get("default_branch", "main")):
-                out.append(f"- **{name}**: pull requests from {', '.join('@' + o for o in others[:3])} but no "
+                out.append(f"- **{name}**: pull requests from {', '.join(others[:3])} but no "
                            f"welcome bot (`{path}`), so nobody there gets a hello or a thank-you. "
                            "Copy connabyss/trawl's welcome.yml and change its env lines.")
     except urllib.error.URLError as e:

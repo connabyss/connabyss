@@ -4,19 +4,24 @@
  "repos": [
   {
    "repo": "connabyss/bite",
-   "views7": 90,
-   "clones7": 5169,
-   "visitors14": 52,
+   "views7": 139,
+   "clones7": 7543,
+   "visitors14": 60,
    "referrers14": [
     {
      "from": "github.com",
-     "count": 143,
-     "uniques": 6
+     "count": 159,
+     "uniques": 7
     },
     {
      "from": "ai-testing-platform.anker-launch.com",
      "count": 3,
      "uniques": 2
+    },
+    {
+     "from": "connabyss.github.io",
+     "count": 2,
+     "uniques": 1
     },
     {
      "from": "deepwiki.com",
@@ -28,19 +33,19 @@
     {
      "path": "/connabyss/bite",
      "title": "Overview",
-     "count": 68,
-     "uniques": 12
+     "count": 67,
+     "uniques": 13
     },
     {
      "path": "/connabyss/bite/pulls",
      "title": "/pulls",
-     "count": 19,
+     "count": 23,
      "uniques": 3
     },
     {
      "path": "/connabyss/bite/pull/328",
      "title": "/pull/328",
-     "count": 16,
+     "count": 17,
      "uniques": 2
     }
    ],
@@ -48,18 +53,18 @@
   },
   {
    "repo": "connabyss/connabyss",
-   "views7": 8,
-   "clones7": 721,
-   "visitors14": 4,
+   "views7": 37,
+   "clones7": 1696,
+   "visitors14": 8,
    "referrers14": [
     {
      "from": "github.com",
-     "count": 10,
+     "count": 14,
      "uniques": 1
     },
     {
      "from": "connabyss.github.io",
-     "count": 1,
+     "count": 8,
      "uniques": 1
     }
    ],
@@ -67,19 +72,19 @@
     {
      "path": "/connabyss/connabyss/issues/36",
      "title": "/issues/36",
-     "count": 8,
+     "count": 9,
      "uniques": 1
     },
     {
      "path": "/connabyss/connabyss",
      "title": "Overview",
-     "count": 6,
+     "count": 7,
      "uniques": 1
     },
     {
      "path": "/connabyss/connabyss/blob/main/CONTRIBUTIONS.md",
      "title": "/blob/main/CONTRIBUTIONS.md",
-     "count": 5,
+     "count": 7,
      "uniques": 1
     }
    ],
@@ -87,13 +92,13 @@
   },
   {
    "repo": "connabyss/connabyss.github.io",
-   "views7": 0,
-   "clones7": 189,
-   "visitors14": 1,
+   "views7": 10,
+   "clones7": 503,
+   "visitors14": 3,
    "referrers14": [
     {
      "from": "github.com",
-     "count": 1,
+     "count": 2,
      "uniques": 1
     }
    ],
@@ -101,18 +106,18 @@
     {
      "path": "/connabyss/connabyss.github.io",
      "title": "Overview",
-     "count": 2,
+     "count": 3,
      "uniques": 1
     },
     {
-     "path": "/connabyss/connabyss.github.io/pull/5",
-     "title": "/pull/5",
+     "path": "/connabyss/connabyss.github.io/actions",
+     "title": "/actions",
      "count": 1,
      "uniques": 1
     },
     {
-     "path": "/connabyss/connabyss.github.io/pull/6",
-     "title": "/pull/6",
+     "path": "/connabyss/connabyss.github.io/actions/runs/48250365861",
+     "title": "/actions/runs/48250365861",
      "count": 1,
      "uniques": 1
     }
@@ -121,14 +126,19 @@
   },
   {
    "repo": "connabyss/past-forever",
-   "views7": 88,
-   "clones7": 2548,
-   "visitors14": 34,
+   "views7": 143,
+   "clones7": 4028,
+   "visitors14": 50,
    "referrers14": [
     {
      "from": "github.com",
-     "count": 139,
+     "count": 155,
      "uniques": 6
+    },
+    {
+     "from": "connabyss.github.io",
+     "count": 1,
+     "uniques": 1
     },
     {
      "from": "npmjs.com",
@@ -145,7 +155,7 @@
     {
      "path": "/connabyss/past-forever",
      "title": "Overview",
-     "count": 64,
+     "count": 66,
      "uniques": 9
     },
     {
@@ -157,7 +167,7 @@
     {
      "path": "/connabyss/past-forever/issues",
      "title": "/issues",
-     "count": 15,
+     "count": 17,
      "uniques": 4
     }
    ],
@@ -165,19 +175,24 @@
   },
   {
    "repo": "connabyss/trawl",
-   "views7": 154,
-   "clones7": 2530,
-   "visitors14": 79,
+   "views7": 175,
+   "clones7": 3932,
+   "visitors14": 84,
    "referrers14": [
     {
      "from": "github.com",
-     "count": 113,
+     "count": 121,
      "uniques": 10
     },
     {
      "from": "rosettacode.org",
      "count": 2,
      "uniques": 2
+    },
+    {
+     "from": "connabyss.github.io",
+     "count": 2,
+     "uniques": 1
     },
     {
      "from": "goodfirstissue.org",
@@ -189,7 +204,7 @@
     {
      "path": "/connabyss/trawl",
      "title": "Overview",
-     "count": 48,
+     "count": 47,
      "uniques": 12
     },
     {
@@ -211,12 +226,23 @@
  "referrers14": [
   {
    "from": "github.com",
-   "uniques": 24,
-   "count": 406,
+   "uniques": 25,
+   "count": 451,
    "repos": [
     "connabyss/bite",
     "connabyss/connabyss",
     "connabyss/connabyss.github.io",
+    "connabyss/past-forever",
+    "connabyss/trawl"
+   ]
+  },
+  {
+   "from": "connabyss.github.io",
+   "uniques": 4,
+   "count": 13,
+   "repos": [
+    "connabyss/bite",
+    "connabyss/connabyss",
     "connabyss/past-forever",
     "connabyss/trawl"
    ]
@@ -236,14 +262,6 @@
    "count": 3,
    "repos": [
     "connabyss/bite"
-   ]
-  },
-  {
-   "from": "connabyss.github.io",
-   "uniques": 1,
-   "count": 1,
-   "repos": [
-    "connabyss/connabyss"
    ]
   },
   {
@@ -275,6 +293,70 @@
  "waiting": [
   {
    "repo": "connabyss/trawl",
+   "number": 163,
+   "title": "fix(readme): a phone-sized search clip, so its text shows at 12 px instead of under 6",
+   "url": "https://github.com/connabyss/trawl/pull/163",
+   "merged": "2026-12-11",
+   "files": [
+    "README.md"
+   ],
+   "state": "waiting",
+   "before": null,
+   "after": null,
+   "verdict_on": "2026-12-26",
+   "same_window": [
+    "https://github.com/connabyss/trawl/pull/38",
+    "https://github.com/connabyss/trawl/pull/41",
+    "https://github.com/connabyss/trawl/pull/69",
+    "https://github.com/connabyss/trawl/pull/72",
+    "https://github.com/connabyss/trawl/pull/80",
+    "https://github.com/connabyss/trawl/pull/87",
+    "https://github.com/connabyss/trawl/pull/103",
+    "https://github.com/connabyss/trawl/pull/117",
+    "https://github.com/connabyss/trawl/pull/119",
+    "https://github.com/connabyss/trawl/pull/120",
+    "https://github.com/connabyss/trawl/pull/121",
+    "https://github.com/connabyss/trawl/pull/123",
+    "https://github.com/connabyss/trawl/pull/126",
+    "https://github.com/connabyss/trawl/pull/135",
+    "https://github.com/connabyss/trawl/pull/153",
+    "https://github.com/connabyss/trawl/pull/157"
+   ]
+  },
+  {
+   "repo": "connabyss/trawl",
+   "number": 157,
+   "title": "fix(playground): clearer first screen, card follows your code, sane +/- steps",
+   "url": "https://github.com/connabyss/trawl/pull/157",
+   "merged": "2026-12-11",
+   "files": [
+    "README.md"
+   ],
+   "state": "waiting",
+   "before": null,
+   "after": null,
+   "verdict_on": "2026-12-26",
+   "same_window": [
+    "https://github.com/connabyss/trawl/pull/38",
+    "https://github.com/connabyss/trawl/pull/41",
+    "https://github.com/connabyss/trawl/pull/69",
+    "https://github.com/connabyss/trawl/pull/72",
+    "https://github.com/connabyss/trawl/pull/80",
+    "https://github.com/connabyss/trawl/pull/87",
+    "https://github.com/connabyss/trawl/pull/103",
+    "https://github.com/connabyss/trawl/pull/117",
+    "https://github.com/connabyss/trawl/pull/119",
+    "https://github.com/connabyss/trawl/pull/120",
+    "https://github.com/connabyss/trawl/pull/121",
+    "https://github.com/connabyss/trawl/pull/123",
+    "https://github.com/connabyss/trawl/pull/126",
+    "https://github.com/connabyss/trawl/pull/135",
+    "https://github.com/connabyss/trawl/pull/153",
+    "https://github.com/connabyss/trawl/pull/163"
+   ]
+  },
+  {
+   "repo": "connabyss/trawl",
    "number": 153,
    "title": "feat(fresh-catch): nightly sequences the OEIS has never seen, plus an out-fish-the-robot game",
    "url": "https://github.com/connabyss/trawl/pull/153",
@@ -300,14 +382,54 @@
     "https://github.com/connabyss/trawl/pull/121",
     "https://github.com/connabyss/trawl/pull/123",
     "https://github.com/connabyss/trawl/pull/126",
-    "https://github.com/connabyss/trawl/pull/135"
+    "https://github.com/connabyss/trawl/pull/135",
+    "https://github.com/connabyss/trawl/pull/157",
+    "https://github.com/connabyss/trawl/pull/163"
+   ]
+  },
+  {
+   "repo": "connabyss/past-forever",
+   "number": 184,
+   "title": "fix(readme): Siege board and playground GIF readable at 12 px on desktop and phone",
+   "url": "https://github.com/connabyss/past-forever/pull/184",
+   "merged": "2026-12-11",
+   "files": [
+    "README.md"
+   ],
+   "state": "waiting",
+   "before": null,
+   "after": null,
+   "verdict_on": "2026-12-26",
+   "same_window": [
+    "https://github.com/connabyss/past-forever/pull/38",
+    "https://github.com/connabyss/past-forever/pull/58",
+    "https://github.com/connabyss/past-forever/pull/71",
+    "https://github.com/connabyss/past-forever/pull/73",
+    "https://github.com/connabyss/past-forever/pull/76",
+    "https://github.com/connabyss/past-forever/pull/102",
+    "https://github.com/connabyss/past-forever/pull/87",
+    "https://github.com/connabyss/past-forever/pull/92",
+    "https://github.com/connabyss/past-forever/pull/107",
+    "https://github.com/connabyss/past-forever/pull/117",
+    "https://github.com/connabyss/past-forever/pull/122",
+    "https://github.com/connabyss/past-forever/pull/124",
+    "https://github.com/connabyss/past-forever/pull/127",
+    "https://github.com/connabyss/past-forever/pull/131",
+    "https://github.com/connabyss/past-forever/pull/133",
+    "https://github.com/connabyss/past-forever/pull/137",
+    "https://github.com/connabyss/past-forever/pull/138",
+    "https://github.com/connabyss/past-forever/pull/145",
+    "https://github.com/connabyss/past-forever/pull/150",
+    "https://github.com/connabyss/past-forever/pull/151",
+    "https://github.com/connabyss/past-forever/pull/155",
+    "https://github.com/connabyss/past-forever/pull/168"
    ]
   },
   {
    "repo": "connabyss/connabyss",
-   "number": 87,
-   "title": "feat(profile): night shift report at the top of the README (step 3)",
-   "url": "https://github.com/connabyss/connabyss/pull/87",
+   "number": 92,
+   "title": "feat(art): the profile art becomes a chart recorder of the robots' real runs",
+   "url": "https://github.com/connabyss/connabyss/pull/92",
    "merged": "2026-12-11",
    "files": [
     "README.md"
@@ -336,119 +458,18 @@
     "https://github.com/connabyss/connabyss/pull/55",
     "https://github.com/connabyss/connabyss/pull/56",
     "https://github.com/connabyss/connabyss/pull/57",
-    "https://github.com/connabyss/connabyss/pull/59"
-   ]
-  },
-  {
-   "repo": "connabyss/past-forever",
-   "number": 168,
-   "title": "feat(siege): bare hands vs with tools, and Past Forever in EsoLang-Bench's format",
-   "url": "https://github.com/connabyss/past-forever/pull/168",
-   "merged": "2026-12-10",
-   "files": [
-    ".github/ISSUE_TEMPLATE/siege.yml",
-    "README.md"
-   ],
-   "state": "waiting",
-   "before": null,
-   "after": null,
-   "verdict_on": "2026-12-25",
-   "same_window": [
-    "https://github.com/connabyss/past-forever/pull/38",
-    "https://github.com/connabyss/past-forever/pull/58",
-    "https://github.com/connabyss/past-forever/pull/71",
-    "https://github.com/connabyss/past-forever/pull/73",
-    "https://github.com/connabyss/past-forever/pull/76",
-    "https://github.com/connabyss/past-forever/pull/102",
-    "https://github.com/connabyss/past-forever/pull/87",
-    "https://github.com/connabyss/past-forever/pull/92",
-    "https://github.com/connabyss/past-forever/pull/107",
-    "https://github.com/connabyss/past-forever/pull/117",
-    "https://github.com/connabyss/past-forever/pull/122",
-    "https://github.com/connabyss/past-forever/pull/124",
-    "https://github.com/connabyss/past-forever/pull/127",
-    "https://github.com/connabyss/past-forever/pull/131",
-    "https://github.com/connabyss/past-forever/pull/133",
-    "https://github.com/connabyss/past-forever/pull/137",
-    "https://github.com/connabyss/past-forever/pull/138",
-    "https://github.com/connabyss/past-forever/pull/145",
-    "https://github.com/connabyss/past-forever/pull/150",
-    "https://github.com/connabyss/past-forever/pull/151",
-    "https://github.com/connabyss/past-forever/pull/155"
-   ]
-  },
-  {
-   "repo": "connabyss/bite",
-   "number": 394,
-   "title": "fix(recent): seal the paid worker's git off from the real history (no peeking)",
-   "url": "https://github.com/connabyss/bite/pull/394",
-   "merged": "2026-12-10",
-   "files": [
-    "README.md"
-   ],
-   "state": "waiting",
-   "before": null,
-   "after": null,
-   "verdict_on": "2026-12-25",
-   "same_window": [
-    "https://github.com/connabyss/bite/pull/266",
-    "https://github.com/connabyss/bite/pull/288",
-    "https://github.com/connabyss/bite/pull/292",
-    "https://github.com/connabyss/bite/pull/293",
-    "https://github.com/connabyss/bite/pull/294",
-    "https://github.com/connabyss/bite/pull/298",
-    "https://github.com/connabyss/bite/pull/300",
-    "https://github.com/connabyss/bite/pull/304",
-    "https://github.com/connabyss/bite/pull/309",
-    "https://github.com/connabyss/bite/pull/310",
-    "https://github.com/connabyss/bite/pull/315",
-    "https://github.com/connabyss/bite/pull/323",
-    "https://github.com/connabyss/bite/pull/324",
-    "https://github.com/connabyss/bite/pull/327",
-    "https://github.com/connabyss/bite/pull/335",
-    "https://github.com/connabyss/bite/pull/346",
-    "https://github.com/connabyss/bite/pull/351",
-    "https://github.com/connabyss/bite/pull/353",
-    "https://github.com/connabyss/bite/pull/362",
-    "https://github.com/connabyss/bite/pull/391"
-   ]
-  },
-  {
-   "repo": "connabyss/bite",
-   "number": 391,
-   "title": "docs(readme): AI plays to the grader, Bite checks the grader",
-   "url": "https://github.com/connabyss/bite/pull/391",
-   "merged": "2026-12-10",
-   "files": [
-    "README.md"
-   ],
-   "state": "waiting",
-   "before": null,
-   "after": null,
-   "verdict_on": "2026-12-25",
-   "same_window": [
-    "https://github.com/connabyss/bite/pull/266",
-    "https://github.com/connabyss/bite/pull/288",
-    "https://github.com/connabyss/bite/pull/292",
-    "https://github.com/connabyss/bite/pull/293",
-    "https://github.com/connabyss/bite/pull/294",
-    "https://github.com/connabyss/bite/pull/298",
-    "https://github.com/connabyss/bite/pull/300",
-    "https://github.com/connabyss/bite/pull/304",
-    "https://github.com/connabyss/bite/pull/309",
-    "https://github.com/connabyss/bite/pull/310",
-    "https://github.com/connabyss/bite/pull/315",
-    "https://github.com/connabyss/bite/pull/323",
-    "https://github.com/connabyss/bite/pull/324",
-    "https://github.com/connabyss/bite/pull/327",
-    "https://github.com/connabyss/bite/pull/335",
-    "https://github.com/connabyss/bite/pull/346",
-    "https://github.com/connabyss/bite/pull/351",
-    "https://github.com/connabyss/bite/pull/353",
-    "https://github.com/connabyss/bite/pull/362",
-    "https://github.com/connabyss/bite/pull/394"
+    "https://github.com/connabyss/connabyss/pull/59",
+    "https://github.com/connabyss/connabyss/pull/87"
    ]
   }
  ],
- "answers": []
+ "answers": [
+  {
+   "login": "mohamednabel91",
+   "at": "2026-12-11",
+   "said": "Thanks! I was searching GitHub for good issues, saw this repo was active, and jumped in.",
+   "url": "https://github.com/connabyss/trawl/pull/160#issuecomment-7610036358",
+   "repo": "connabyss/trawl"
+  }
+ ]
 }

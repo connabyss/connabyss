@@ -466,11 +466,11 @@ def draw(live, genome=None, lineage=(), phone=False):
         lines = [[("each spike is a real run,", INK)], [("taller = ran longer", INK)], [("pink ✕ = failed", PINK_TEXT)],
                  [("gold ◆ = a stranger's merged PR,", GOLD)], [("kept as a gene", GOLD)],
                  [(f"{total:,} runs · {fails} failed · {stamp}", DIM)],
-                 [(f"the line's slow drift: genome gen {gen}", DIM)]]
+                 [(f"the line's drift: genome gen {gen}", DIM)]]
     else:
         lines = [[("each spike is a real run, taller = ran longer", INK), ("  ·  ", DIM), ("pink ✕ = failed", PINK_TEXT),
                   ("  ·  ", DIM), ("gold ◆ = a stranger's merged PR, now a permanent gene", GOLD)],
-                 [(f"{total:,} runs · {fails} failed · {stamp} · the line's slow drift is set by a genome: {gen} generations, "
+                 [(f"{total:,} runs · {fails} failed · {stamp} · the line's drift is set by a genome: {gen} generations, "
                    f"{gifts} genes from strangers' PRs", DIM)]]
     lh = (44 if phone else 33) * S
     ky = H2 - bottom + (66 if phone else 50) * S

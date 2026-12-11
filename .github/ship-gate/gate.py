@@ -242,11 +242,6 @@ COLLECT_JS = r"""
     let b = el.getBoundingClientRect();
     const kids = el.querySelectorAll ? [...el.querySelectorAll('img,svg,picture,video,canvas')] : [];
     if (kids.length && !(el.textContent || '').trim() && kids.every(k => k.tagName === 'IMG' && k.getAttribute('alt') === '')) continue;  // invisible spacer
-    // the copy of a linked picture meant for the other screen size: <picture> swaps it for a 1-pixel-high blank here,
-    // so nothing shows and nobody can aim at it (README cards and shift tiles keep a desktop and a phone copy)
-    const pics = kids.filter(k => k.tagName === 'IMG');
-    if (pics.length && !(el.textContent || '').trim() && kids.every(k => k.tagName === 'IMG' || k.tagName === 'PICTURE')
-        && pics.every(k => k.complete && k.naturalWidth && k.naturalHeight <= 2 && k.getBoundingClientRect().height < 2)) continue;
     for (const k of kids) { const q = k.getBoundingClientRect(); if (q.width && q.height) {
       const l = Math.min(b.left, q.left), t = Math.min(b.top, q.top), r = Math.max(b.right, q.right), bo = Math.max(b.bottom, q.bottom);
       b = {left: l, top: t, right: r, bottom: bo, width: r - l, height: bo - t}; } }

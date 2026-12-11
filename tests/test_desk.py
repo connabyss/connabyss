@@ -134,6 +134,12 @@ def test_open_vsx_extension_hidden_by_an_unverified_namespace_says_so(monkeypatc
     assert "hidden" in lines[0] and "issues/17081" in lines[0]
 
 
+def test_listings_issue_pings_ch_only_when_he_can_act():
+    waiting = "[Trawl on Open VSX](u) is hidden: ... (repo says 0.1.0; claim pending: https://x/17081), since t"
+    assert "@connabyss" not in d.listings_issue_body([waiting])
+    assert "@connabyss" in d.listings_issue_body([waiting, "[Bite on PyPI](u) is serving 1.0.12, repo says 1.0.13"])
+
+
 def test_ai_rule():
     assert d.ai_rule("We do not accept AI-generated pull requests.") == "bans AI"
     assert d.ai_rule("PRs written by an LLM will be closed.") == "bans AI"

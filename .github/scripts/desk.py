@@ -342,8 +342,13 @@ def check_listings(state, get, post, read_file, at):
 
 
 def listings_issue_body(problems):
-    lines = [ISSUE_MARK, "@connabyss a store is serving an old version (or none). Usually a release job failed or a",
-             "publish step still needs a person. This issue updates itself and closes when they all match.", ""]
+    # CH is pinged only when he can act right now. A gap waiting on someone else (a filed claim) gets no mention.
+    his = [p for p in problems if "claim pending:" not in p]
+    head = ("@connabyss a store is serving an old version (or none). Usually a release job failed or a publish step "
+            "still needs a person." if his else
+            "A store is serving an old version (or none). Each line below is waiting on someone else, so there's "
+            "nothing to do yet.")
+    lines = [ISSUE_MARK, head, "This issue updates itself and closes when they all match.", ""]
     lines += [f"- {p}" for p in problems]
     lines += ["", "_Front desk robot (.github/scripts/desk.py), no AI._"]
     return "\n".join(lines)

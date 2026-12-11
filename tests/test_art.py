@@ -90,7 +90,7 @@ def test_main_writes_every_file_and_the_next_repaint_builds_on_it(tmp_path, monk
     src = tmp_path / "live.json"
     src.write_text(json.dumps(live([run(10, run_id=1), run(10.5, dur=900, run_id=2)])), encoding="utf-8")
     assert A.main(["paint.py", str(src), str(first)]) == 0
-    for name in ("art.png", "art-phone.png", "art-phone.webp", "art-pulse.webp", "art.json", "canvas.png", "canvas-phone.png", "genome.json",
+    for name in ("pen.png", "pen-phone.png", "pen.webp", "pen-phone.webp", "art.png", "art-phone.png", "art-phone.webp", "art-pulse.webp", "art.json", "canvas.png", "canvas-phone.png", "genome.json",
                  "lineage.json", "DNA.md"):
         assert (first / name).stat().st_size > 0
     art = json.loads((first / "art.json").read_text(encoding="utf-8"))

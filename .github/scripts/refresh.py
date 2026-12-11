@@ -304,22 +304,26 @@ def shift_img(data, hire=False):
 
 
 ART = "https://raw.githubusercontent.com/connabyss/connabyss/art"
-ART_ALT = ("Black Sun currents: abstract light on dark green, an evolving painting of my bots' real GitHub activity. "
-           "Every thread is one real automated run; every half hour the newest are laid on top while older days fade "
-           "and wear away. White passed, pink failed. The way the threads flow comes from a genome of painting rules: "
-           "failed runs mutate it, and every merged pull request from someone else adds a permanent gene. The key in "
-           "the corner gives today's run count, failures, the generation and how many milestone genes still sleep. "
+ART_ALT = ("A chart recorder of my robots' last 24 hours, one pen per project: every wiggle is a real automated run, "
+           "pink marks and names the ones that failed, and gold flags credit pull requests other people merged. "
            "Opens the Machine Room, where each run links to its log.")
+
+ART_CAPTION = ("<p><sub>Every wiggle is one of my robots' real runs, one pen per project, redrawn every half hour. Pink "
+               "marks a run that failed and names it. Gold credits a pull request someone else merged: it also becomes "
+               "a permanent gene in <a href=\"https://github.com/connabyss/connabyss/blob/art/DNA.md\">the genome that "
+               "sets the pen's wobble</a>. <a href=\"https://connabyss.github.io/room/\">Every run, with its log, in the "
+               "Machine Room →</a></sub></p>")
 
 
 def art_img(data):
-    """The profile art's tag, on one line. GitHub's phone app keeps a picture by its address, and the art keeps its
-    file names, so the address carries the day (?v=2026-12-08): phones fetch a fresh picture at least once a day
-    (once a phone had it cached, a fix to the picture never reached it)."""
-    day = json.loads(data)["now"][:10]
+    """The profile art's tag, on one line, and the caption under it. GitHub's phone app keeps a picture by its address, so the address carries
+    the hour the chart was drawn (?v=2026-12-08T18): every repaint a reader sees is a fresh picture, never a chart
+    whose "now" is hours old."""
+    art = json.loads(data)
+    stamp = str(art.get("canvas_at") or art["now"])[:13].replace(" ", "T")
     return (f'<a href="https://connabyss.github.io/room/"><picture><source media="(max-width: 600px)" '
-            f'srcset="{ART}/art-phone.png?v={day}"><img src="{ART}/art.png?v={day}" width="100%" alt="{ART_ALT}">'
-            f'</picture></a>')
+            f'srcset="{ART}/pen-phone.png?v={stamp}"><img src="{ART}/pen.png?v={stamp}" width="100%" alt="{ART_ALT}">'
+            f'</picture></a>\n' + ART_CAPTION)
 
 
 WALL_JSON = f"{RAW}/connabyss/wall/wall.json"

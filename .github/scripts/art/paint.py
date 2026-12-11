@@ -21,7 +21,8 @@ only the newest runs on top, and the threads flow the way a genome of painting r
 
 Usage: paint.py live.json out_dir [--genome genome.json --lineage lineage.json --last art.json --canvas-dir DIR]
                 [--gifts gifts.json] [--stars stars.json]
-Writes art.png (desktop), art-phone.png (+ art-phone.webp), art-pulse.webp (the same still, for the Machine Room page), art.json (the
+Writes pen.png and pen-phone.png (+ .webp): the chart recorder the profile shows (pen.py), one pen per project.
+Also art.png (desktop), art-phone.png (+ art-phone.webp), art-pulse.webp (the painting, kept going), art.json (the
 numbers behind the picture), canvas.png and canvas-phone.png (the saved canvases), genome.json, lineage.json and
 DNA.md (every gene and every change, linked to its cause).
 """
@@ -35,6 +36,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import dna
+import pen
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -903,6 +905,11 @@ def main(argv):
             pic.save(out / "art-pulse.webp", quality=88, method=4)
         else:  # the same phone picture at about a tenth of the PNG's weight, for the Machine Room on a phone
             pic.save(out / "art-phone.webp", quality=88, method=4)
+    # the picture the profile and the Machine Room show: the chart recorder (pen.py), drawn by the same genome
+    for name in pen.SIZES:
+        pic, _ = pen.draw(live, genome, lineage, phone=name != "pen.png")
+        pic.save(out / name, optimize=True)
+        pic.save(out / name.replace(".png", ".webp"), quality=90, method=4)
     (out / "art.json").write_text(json.dumps(c, indent=1) + "\n", encoding="utf-8")
     (out / "genome.json").write_text(json.dumps(genome, indent=1) + "\n", encoding="utf-8")
     (out / "lineage.json").write_text(json.dumps(lineage, separators=(",", ":")) + "\n", encoding="utf-8")

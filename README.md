@@ -10,8 +10,8 @@
 
 <!-- auto:art-img -->
 <a href="https://connabyss.github.io/room/"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/art/art-phone.png?v=2026-12-10"><img src="https://raw.githubusercontent.com/connabyss/connabyss/art/art.png?v=2026-12-10" width="100%" alt="Black Sun currents: abstract light on dark green, an evolving painting of my bots' real GitHub activity. Every thread is one real automated run; every half hour the newest are laid on top while older days fade and wear away. White passed, pink failed. The way the threads flow comes from a genome of painting rules: failed runs mutate it, and every merged pull request from someone else adds a permanent gene. The key in the corner gives today's run count, failures, the generation and how many milestone genes still sleep. Opens the Machine Room, where each run links to its log."></picture></a>
-<!-- /auto:art-img -->
 <p><sub>Painted from my bots' real runs: every thread is one run, white passed, pink failed. Every half hour the newest runs are laid on top and older days fade away. A genome decides how the threads flow: failed runs mutate it, and <a href="https://github.com/connabyss/connabyss/blob/art/DNA.md">every merged pull request from someone else adds a permanent gene</a>, credited. <a href="https://connabyss.github.io/room/">Every run, with its log, in the Machine Room →</a></sub></p>
+<!-- /auto:art-img -->
 
 **CH** · builds languages that finish infinite loops
 

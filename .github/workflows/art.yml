@@ -21,6 +21,7 @@ on:
   pull_request:
     paths:
       - ".github/scripts/art/**"
+      - ".github/scripts/sun/fonts/**"
       - ".github/workflows/art.yml"
       - ".github/ship-gate/**"
       - "tests/test_art.py"
@@ -84,12 +85,12 @@ jobs:
           python .github/scripts/art/paint.py "$RUNNER_TEMP/live.json" "$RUNNER_TEMP/out" \
             --gifts "$L/gifts.json" --stars "$L/stars.json" $args
       - name: "Ship gate: the caption reads at the size people see it"
-        # README shows art.png about 830 px wide on a PC and art-phone.png 358 px wide on a phone. A pull request
+        # README shows pen.png about 830 px wide on a PC and pen-phone.png 358 px wide on a phone. A pull request
         # that makes the caption hard to read fails; on main it only warns, so a busy repaint never blocks the art.
         continue-on-error: ${{ github.event_name != 'pull_request' }}
         run: |
           sudo apt-get install -y -q tesseract-ocr > /dev/null
-          python .github/ship-gate/gate.py picture "$RUNNER_TEMP/out/art.png@830" "$RUNNER_TEMP/out/art-phone.png@358"
+          python .github/ship-gate/gate.py picture "$RUNNER_TEMP/out/pen.png@830" "$RUNNER_TEMP/out/pen-phone.png@358"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: art
@@ -116,7 +117,7 @@ jobs:
           cd "$RUNNER_TEMP"
           git init -q pub && cd pub
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
-          FILES="art.png art-phone.png art-phone.webp art-pulse.webp art.json canvas.png canvas-phone.png canvas-fail.png canvas-phone-fail.png genome.json lineage.json DNA.md"
+          FILES="pen.png pen-phone.png pen.webp pen-phone.webp art.png art-phone.png art-phone.webp art-pulse.webp art.json canvas.png canvas-phone.png canvas-fail.png canvas-phone-fail.png genome.json lineage.json DNA.md"
           git checkout -q --orphan art
           for f in $FILES; do cp "../$f" .; done
           git add $FILES

@@ -86,17 +86,21 @@ def test_cards_are_one_line_each_linked_to_its_own_page_with_a_phone_swap():
 
 def test_art_comes_first_links_to_the_room_and_the_long_text_is_folded():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert text.index("art/art.png") < text.index("Machine Room →") < text.index("**CH**")
-    assert "art/art-phone.png" in text and 'media="(max-width: 600px)"' in text.split("**CH**")[0]
+    assert text.index("auto:art-img") < text.index("Machine Room →") < text.index("/auto:art-img") < text.index("**CH**")
+    assert "art/art-phone.png" in text or "art/pen-phone.png" in text and 'media="(max-width: 600px)"' in text.split("**CH**")[0]
     fold = text[text.index("<details>"):text.index("</details>")]
     assert "10-adic" in fold and "can't see the end" in fold and "pip install bite-check" in fold
 
 
-def test_art_img_is_one_line_and_its_address_changes_each_day():
-    # GitHub's phone app kept showing an old art picture (with a clipped caption) after the fix went live, 12-08
-    tag = refresh.art_img(json.dumps({"now": "2026-12-08 18:30"}))
-    assert "\n" not in tag and tag.count("?v=2026-12-08") == 2
-    assert refresh.art_img(json.dumps({"now": "2026-12-09 00:30"})) != tag
+def test_art_img_and_its_caption_and_its_address_changes_each_hour():
+    # GitHub's phone app kept showing an old art picture (with a clipped caption) after the fix went live, 12-08;
+    # the chart's right edge is "now", so a day-old copy would show a "now" that is hours stale
+    tag = refresh.art_img(json.dumps({"now": "2026-12-08 13:30", "canvas_at": "2026-12-08T18:30:00Z"}))
+    picture, caption = tag.split("\n")
+    assert picture.count("?v=2026-12-08T18") == 2 and "art/pen.png" in picture and "art/pen-phone.png" in picture
+    assert caption.startswith("<p><sub>") and "Machine Room →" in caption and "DNA.md" in caption
+    assert refresh.art_img(json.dumps({"now": "2026-12-08 14:30", "canvas_at": "2026-12-08T19:30:00Z"})) != tag
+    assert refresh.art_img(json.dumps({"now": "2026-12-09 00:30"})).count("?v=2026-12-09T00") == 2
     assert "top = midnight" not in tag and "11 pm" not in tag
 
 
@@ -161,7 +165,7 @@ def test_et_hour_follows_daylight_time():
 def test_shift_report_sits_at_the_very_top():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert text.startswith("<!-- auto:shift-head -->")
-    assert text.index("auto:shift-img") < text.index("art/art.png")
+    assert text.index("auto:shift-img") < text.index("auto:art-img")
 
 
 def test_every_auto_marker_in_the_readme_has_a_part():

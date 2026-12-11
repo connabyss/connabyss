@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ET = ZoneInfo("America/New_York")
 FONTS = Path(__file__).resolve().parent.parent / "sun" / "fonts"
-SIZES = {"pen.png": (1680, 820), "pen-phone.png": (1000, 1640)}
+SIZES = {"pen.png": (1680, 880), "pen-phone.png": (1000, 1760)}
 SS = 2  # drawn at twice the size, then scaled down, for clean lines
 
 BASE = (4, 15, 11)          # the Black Sun's green-black
@@ -159,6 +159,30 @@ def place_best(tags, *args, **kw):
     return placed, dropped
 
 
+def wrap_parts(parts, width, measure):
+    """Colored text [(text, color)] broken at spaces into rows no wider than width. A " · " separator never starts
+    or ends a row."""
+    import re
+    toks = [(t, c) for text, c in parts for t in re.findall(r"\s*\S+|\s+$", text)]
+    rows, cur, w = [], [], 0
+    for t, c in toks:
+        if cur and w + measure(t) > width:
+            rows.append(cur)
+            cur, w = [], 0
+        if not cur:
+            t = t.lstrip()
+            if t == "·" or not t:
+                continue
+        cur.append((t, c))
+        w += measure(t)
+    if cur:
+        rows.append(cur)
+    for row in rows:
+        while row and row[-1][0].strip() in ("·", ""):
+            row.pop()
+    return [r for r in rows if r]
+
+
 def draw(live, genome=None, lineage=(), phone=False):
     """The chart recorder picture, and the boxes its tags landed in, for the tests: (x0, y0, x1, y1, text, stalk),
     stalk = (x, top, bottom) of the line from its marker down to the pen, or None for "+N more"."""
@@ -178,10 +202,10 @@ def draw(live, genome=None, lineage=(), phone=False):
         return GIFT_LANE.get(repo.split("/")[-1], nl - 1)
     runs = [[lane_of(r)] + list(r[1:]) for r in live.get("runs", [])]
 
-    padL = (40 if phone else 290) * S
+    padL = (40 if phone else 320) * S
     padR = (40 if phone else 72) * S
     top = (150 if phone else 100) * S
-    bottom = (280 if phone else 150) * S
+    bottom = (400 if phone else 210) * S
     laneH = (H2 - top - bottom) / nl
     x0, x1 = padL, W2 - padR
     mid_at = 0.70 if phone else 0.62
@@ -193,12 +217,14 @@ def draw(live, genome=None, lineage=(), phone=False):
     def mid(li):
         return top + laneH * li + laneH * mid_at
 
-    hour_font = font((29 if phone else 22) * S)
-    lane_font = font((34 if phone else 26) * S, bold=True)
-    sub_font = font((29 if phone else 21) * S)
-    tag_font = font((28 if phone else 21) * S)
-    head_font = font((40 if phone else 31) * S, bold=True)
-    key_font = font((28 if phone else 21) * S)
+    # README shows pen.png 830 px wide (0.49) and pen-phone.png 358 px wide (0.36): 25 px here is 12 px on a PC
+    # and 34 px is 12 px on a phone. CH 12-11: no one should have to squint.
+    hour_font = font((34 if phone else 25) * S)
+    lane_font = font((38 if phone else 28) * S, bold=True)
+    sub_font = font((34 if phone else 25) * S)
+    tag_font = font((34 if phone else 25) * S)
+    head_font = font((42 if phone else 32) * S, bold=True)
+    key_font = font((34 if phone else 25) * S)
 
     # chart paper: a fine line every 15 minutes, every lane split in four, a heavy line every 3 hours
     im = Image.new("RGB", (W2, H2), BASE)
@@ -408,8 +434,8 @@ def draw(live, genome=None, lineage=(), phone=False):
     stamp = f"as of {end.astimezone(ZoneInfo('UTC')):%H:%M} UTC"
     gifts = sum(1 for g in genome.get("genes", []) if g.get("permanent") and (g.get("origin") or {}).get("kind") == "gift")
     if phone:
-        lines = [[("each wiggle is a real run, taller = ran longer", INK)], [("pink ✕ = failed", PINK_TEXT)],
-                 [("gold ◆ = a stranger's merged PR, kept as a gene", GOLD)],
+        lines = [[("each wiggle is a real run,", INK)], [("taller = ran longer", INK)], [("pink ✕ = failed", PINK_TEXT)],
+                 [("gold ◆ = a stranger's merged PR,", GOLD)], [("kept as a gene", GOLD)],
                  [(f"{total:,} runs · {fails} failed · {stamp}", DIM)],
                  [(f"the pen's wobble: genome gen {gen}", DIM)]]
     else:
@@ -417,14 +443,17 @@ def draw(live, genome=None, lineage=(), phone=False):
                   ("  ·  ", DIM), ("gold ◆ = a stranger's merged PR, now a permanent gene", GOLD)],
                  [(f"{total:,} runs · {fails} failed · {stamp} · the pen's wobble is set by a genome: {gen} generations, "
                    f"{gifts} genes from strangers' PRs", DIM)]]
-    lh = (38 if phone else 29) * S
+    lh = (44 if phone else 33) * S
     ky = H2 - bottom + (66 if phone else 50) * S
-    for k, parts in enumerate(lines):
-        x = x0 if phone else 40 * S
-        y = ky + k * lh + (4 * S if k >= (3 if phone else 1) else 0)
-        for text, col in parts:
-            d.text((x, y), text, font=key_font, fill=col)
-            x += d.textlength(text, font=key_font)
+    left = x0 if phone else 40 * S
+    k = 0
+    for parts in lines:  # each key line wraps at words to fit, so bigger type never runs off the edge
+        for row in wrap_parts(parts, W2 - 40 * S - left, lambda t: d.textlength(t, font=key_font)):
+            x = left
+            for text, col in row:
+                d.text((x, ky + k * lh), text, font=key_font, fill=col)
+                x += d.textlength(text, font=key_font)
+            k += 1
 
     # rounded corners see-through, and a thin rim so the panel has an edge on GitHub's light theme too
     ImageDraw.Draw(im).rounded_rectangle([0, 0, W2 - 1, H2 - 1], radius=18 * S, outline=RIM, width=2 * S)

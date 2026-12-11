@@ -156,3 +156,9 @@ def test_et_hour_follows_daylight_time():
     assert refresh.et_hour("2026-12-10T23:13:12Z") == "6 PM ET"
     assert refresh.et_hour("2026-07-10T04:00:00Z") == "12 AM ET"
     assert refresh.et_hour("2026-07-10T16:59:00Z") == "12 PM ET"
+
+
+def test_shift_report_sits_at_the_very_top():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert text.startswith("<!-- auto:shift-head -->")
+    assert text.index("auto:shift-img") < text.index("art/art.png")

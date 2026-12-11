@@ -11,6 +11,10 @@ on:
   schedule:
     - cron: "23 * * * *"  # every hour at :23
     - cron: "53 */2 * * *"  # and a second line, because GitHub often drops hourly runs when it's busy
+  workflow_run:  # and right after each Machine Room run (the heartbeat starts one about every half hour), so the
+    workflows: ["Machine Room"]  # tiles' "as of" matches the chart under them instead of waiting for a dropped cron
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:

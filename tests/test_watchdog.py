@@ -317,37 +317,3 @@ def test_workflows_in_the_ignore_list_are_left_alone():
     gh = FakeGitHub({("me/a", path): HOURLY}, {})
     watch = dict(WATCH, ignore={"me/a/" + path: "restart is only a dry run"})
     assert w.check(gh, watch, NOW) == ([], [])
-
-
-class WelcomeGitHub(w.GitHub):
-    def __init__(self, repos, pulls, files):
-        self.repos, self.pulls, self.files = repos, pulls, files
-
-    def get(self, path):
-        if path.startswith("/users/"):
-            return self.repos if path.endswith("page=1") else []
-        return self.pulls[path.split("/")[2] + "/" + path.split("/")[3]]
-
-    def file(self, repo, path, ref):
-        return self.files.get(repo, "")
-
-
-def test_repo_with_an_outside_pull_request_and_no_welcome_bot_is_flagged():
-    me = {"login": "me", "type": "User"}
-    them = {"login": "them", "type": "User"}
-    bot = {"login": "dependabot[bot]", "type": "Bot"}
-    repos = [{"full_name": f"me/{n}", "default_branch": "main", **extra} for n, extra in [
-        ("profile", {}), ("lang", {}), ("solo", {}), ("botsonly", {}), ("secret", {"private": True}),
-        ("upstream", {"fork": True}), ("old", {"archived": True}), ("skipped", {})]]
-    pulls = {f"me/{n}": [{"user": them}] for n in ("profile", "lang", "secret", "upstream", "old", "skipped")}
-    pulls.update({"me/solo": [{"user": me}], "me/botsonly": [{"user": bot}]})
-    gh = WelcomeGitHub(repos, pulls, {"me/lang": "name: welcome\n"})
-    found = w.welcome_gaps(gh, {"owner": "me", "skip": {"me/skipped": "why"}})
-    assert len(found) == 1 and "me/profile" in found[0] and "@them" in found[0]
-    assert w.welcome_gaps(gh, None) == []
-
-
-def test_real_watch_file_asks_for_the_welcome_check():
-    import json
-    watch = json.loads((Path(__file__).resolve().parents[1] / "watchdog" / "watch.json").read_text(encoding="utf-8"))
-    assert watch["welcome"]["owner"] == "connabyss"

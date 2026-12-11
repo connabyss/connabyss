@@ -110,7 +110,9 @@ def place(tags, headers, rows, th, x_lo, x_hi, gap, taken=(), mark=0, order=Fals
     for t in tags if order else sorted(tags, key=lambda t: (t["lane"], t.get("rank", 0), t["x"] if t["x"] is not None else 1e9)):
         best = None
         for row in range(rows):
-            for tx in ((t["x"] + mark + gap, t["x"] - mark - gap - t["w"]) if t["x"] is not None else (x_hi - t["w"],)):
+            spots = ((t["x"] + mark + gap, t["x"] - mark - gap - t["w"]) if t["x"] is not None  # "+N more": the far right
+                     else [x_hi - t["w"] - k * gap for k in range(int((x_hi - x_lo - t["w"]) / gap) + 1)])  # or nearer
+            for tx in spots:
                 if tx < x_lo or tx + t["w"] > x_hi:
                     continue
                 a = min(tx, t["x"] - mark) if t["x"] is not None else tx

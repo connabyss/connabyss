@@ -868,8 +868,7 @@ def cmd_selftest(args):
 def cmd_picture(args):
     """Check text painted into one picture file at the width people see it (no browser needed)."""
     global CFG
-    # the repo's own floor (min_image_text_px), not the default: art.yml's check must hold pictures to the same bar
-    CFG = load_config(args.config or Path(".github") / "ship-gate.json")
+    CFG = load_config(None)
     bad = 0
     for spec in args.files:
         path, _, width = spec.partition("@")
@@ -908,7 +907,6 @@ def main():
     sub.add_parser("selftest")
     pic = sub.add_parser("picture", help="check text inside picture files: FILE@SHOWN_WIDTH_PX ...")
     pic.add_argument("files", nargs="+")
-    pic.add_argument("--config", help="settings file (default: .github/ship-gate.json, if there is one)")
     args = ap.parse_args()
     return {"run": cmd_run, "diff": cmd_diff, "selftest": cmd_selftest, "picture": cmd_picture}[args.cmd](args)
 

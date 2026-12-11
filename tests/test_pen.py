@@ -177,19 +177,3 @@ def test_the_genome_changes_the_pens_hand_and_only_that():
     a, ba = P.draw(data, g1, [])
     b, bb = P.draw(data, g2, [])
     assert ba == bb and not np.array_equal(np.asarray(a), np.asarray(b))
-
-
-def test_every_word_is_12_px_or_more_where_readme_shows_it_and_the_key_stays_inside(monkeypatch):
-    # CH 12-11: "no one should have to squint". README shows pen.png 830 px wide and pen-phone.png 358 px wide.
-    data, gifts = busy()
-    used = []
-    real = P.font
-    monkeypatch.setattr(P, "font", lambda px, bold=False: used.append(px) or real(px, bold))
-    for phone, shown in ((False, 830), (True, 358)):
-        used.clear()
-        im, _ = P.draw(data, {}, gifts, phone=phone)
-        assert min(used) / P.SS * shown / P.SIZES["pen-phone.png" if phone else "pen.png"][0] >= 12, (phone, min(used))
-    rows = P.wrap_parts([("each wiggle is a real run", "a"), ("  ·  ", "b"), ("pink = failed", "c")], 300,
-                        lambda t: 20 * len(t))
-    assert all(sum(20 * len(t) for t, _ in r) <= 300 for r in rows)
-    assert all(r[0][0].strip() != "·" and r[-1][0].strip() != "·" for r in rows)

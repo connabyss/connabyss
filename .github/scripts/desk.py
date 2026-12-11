@@ -300,8 +300,10 @@ def openvsx_gap(name, want, get):
     each, reported here as "not found"). Say which of the two it is, so nobody re-publishes what's already there."""
     ns = name.split("/", 1)[0]
     status, d = get(f"https://open-vsx.org/api/{ns}")
-    if status == 200 and isinstance(d, dict) and d.get("verified") is False:
-        claim = OPENVSX_CLAIMS.get(ns)
+    print(f"open-vsx namespace {ns}: HTTP {status}, verified={d.get('verified') if isinstance(d, dict) else None}")
+    claim = OPENVSX_CLAIMS.get(ns)
+    # A filed claim settles it: its API hides an unverified namespace with a 404 of its own (12-11 live run).
+    if claim or (status == 200 and isinstance(d, dict) and d.get("verified") is False):
         how = f"claim pending: {claim}" if claim else "claim it at open-vsx.org under Namespaces > Claim Ownership"
         return (f"hidden: the {ns} namespace isn't verified yet, so Open VSX keeps its extensions inactive "
                 f"(repo says {want}; {how})")

@@ -258,6 +258,11 @@ def shift_alt(key, s):
             "Opens its live status.")
 
 
+def utc_time(stamp):
+    """2026-12-10T23:13:12Z -> "23:13 UTC": one clock for readers everywhere (CH 12-11)."""
+    return f"{stamp[11:16]} UTC"
+
+
 def et_hour(stamp):
     """2026-12-10T23:13:12Z -> "6 PM ET" (US Eastern, daylight time included)."""
     from datetime import datetime
@@ -296,8 +301,8 @@ def shift_img(data, hire=False):
         f'<a href="{links[k]}"><picture>{phone.format(src=f"{SUN}/shift-{k}-phone.png?v={v}")}'
         f'<img src="{SUN}/blank.png" width="50%" alt=""></picture></a>'
         for k in keys)
-    note = (f"What my robots did in the last 24 hours, to {et_hour(shift['at'])}. A GitHub Actions job redraws these "
-            "tiles through the day; tap one to see where its number comes from.")
+    note = (f"What my robots did in the last 24 hours, as of {utc_time(shift['at'])}. A GitHub Actions job redraws "
+            "these tiles through the day; tap one to see where its number comes from.")
     if hire:
         note += f' <a href="{HIRE}">Hire the night shift for your repo →</a>'
     return f"<sub>{note}</sub>\n\n" + desk + stacked
@@ -308,11 +313,8 @@ ART_ALT = ("A chart recorder of my robots' last 24 hours, one pen per project: e
            "pink marks and names the ones that failed, and gold flags credit pull requests other people merged. "
            "Opens the Machine Room, where each run links to its log.")
 
-ART_CAPTION = ("<p><sub>Every wiggle is one of my robots' real runs, one pen per project, redrawn every half hour. Pink "
-               "marks a run that failed and names it. Gold credits a pull request someone else merged: it also becomes "
-               "a permanent gene in <a href=\"https://github.com/connabyss/connabyss/blob/art/DNA.md\">the genome that "
-               "sets the pen's wobble</a>. <a href=\"https://connabyss.github.io/room/\">Every run, with its log, in the "
-               "Machine Room →</a></sub></p>")
+ART_CAPTION = ("<p><sub><a href=\"https://connabyss.github.io/room/\">Every run, with its log →</a> · "
+               "<a href=\"https://github.com/connabyss/connabyss/blob/art/DNA.md\">the genome behind the pen →</a></sub></p>")
 
 
 def art_img(data):

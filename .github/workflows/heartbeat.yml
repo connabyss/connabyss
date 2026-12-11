@@ -1,0 +1,35 @@
+name: Heartbeat
+
+# GitHub drops most scheduled runs on this repo when it's busy: on 12-10/11 the half-hourly Machine Room cron fired
+# about once every few hours, so the profile chart said "as of 03:41 UTC" at 04:42. The heartbeat doesn't wait for
+# cron: whenever a Machine Room run finishes, it waits 25 minutes and starts the next one, so the room (and the
+# profile art, which repaints right after it) stays under about half an hour old. The cron lines in room.yml stay
+# as a restart in case the chain ever breaks. One heartbeat at a time: a newer one replaces a waiting one.
+# No AI, no API key, nothing but the default token.
+on:
+  workflow_run:
+    workflows: ["Machine Room"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: heartbeat
+  cancel-in-progress: true
+
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      actions: write  # start the next Machine Room run
+    steps:
+      - name: Wait, then start the next Machine Room run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          sleep 1500
+          gh workflow run room.yml --repo "$REPO" --ref main

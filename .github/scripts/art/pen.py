@@ -34,7 +34,7 @@ CYAN_TEXT = (128, 228, 238)
 RIM = (48, 72, 62)          # the panel's edge
 LANES = ["Past Forever", "Bite", "Trawl", "Profile & site"]
 GIFT_LANE = {"past-forever": 0, "bite": 1, "trawl": 2}
-MAX_ROWS = {False: 2, True: 3}  # tag rows a lane has room for (desktop, phone); the rest are counted, never stacked
+MAX_ROWS = {False: 3, True: 3}  # tag rows a lane has room for (desktop, phone); the rest are counted, never stacked
 
 
 def when(s):
@@ -79,25 +79,39 @@ def gifts_in(lineage, start, end):
     return out
 
 
-def place(tags, headers, rows, th, x_lo, x_hi, gap, taken=()):
-    """Give every tag a spot in its lane's rows: right of its mark, else left of it, else the first free row. Tags
-    never overlap each other or the lane's header; a tag with no room left is dropped and counted instead.
+def place(tags, headers, rows, th, x_lo, x_hi, gap, taken=(), mark=0, order=False):
+    """Give every tag a spot in its lane's rows: right of its mark, else left of it, else the next row down. A tag
+    takes its text AND its marker; its stalk runs from its row down through every row below to the pen, so no tag
+    may sit on another's stalk, and a tag's own stalk may not cross a tag already placed lower. Nothing touches;
+    a tag with no room left is dropped and counted instead.
     tags: dicts with x, lane, w. headers: {lane: (x0, x1)} spans of row 0 the header text uses.
     Returns the placed tags (with tx and row) and, per lane, how many didn't fit."""
-    already, taken = taken, {}  # (lane, row) -> list of (x0, x1)
-    for p in already:
-        taken.setdefault((p["lane"], p["row"]), []).append((p["tx"], p["tx"] + p["w"]))
+    spans, stalks = {}, {}  # (lane, row) -> [(a, b)]; lane -> [(x, row)]
     for lane, (a, b) in headers.items():
-        taken.setdefault((lane, 0), []).append((a, b))
+        spans.setdefault((lane, 0), []).append((a, b))
+
+    def add(t, tx, row):
+        a, b = min(tx, t["x"] - mark) if t["x"] is not None else tx, max(tx + t["w"], t["x"] + mark) if t["x"] is not None else tx + t["w"]
+        spans.setdefault((t["lane"], row), []).append((a, b))
+        if t["x"] is not None:
+            stalks.setdefault(t["lane"], []).append((t["x"], row))
+
+    for p in taken:
+        add(p, p["tx"], p["row"])
     placed, dropped = [], {}
-    for t in sorted(tags, key=lambda t: (t["lane"], t.get("rank", 0), t["x"])):
+    for t in tags if order else sorted(tags, key=lambda t: (t["lane"], t.get("rank", 0), t["x"] if t["x"] is not None else 1e9)):
         best = None
         for row in range(rows):
-            for tx in (t["x"] + gap, t["x"] - gap - t["w"]):
+            for tx in ((t["x"] + gap, t["x"] - gap - t["w"]) if t["x"] is not None else (x_hi - t["w"],)):
                 if tx < x_lo or tx + t["w"] > x_hi:
                     continue
-                spans = taken.get((t["lane"], row), [])
-                if all(tx > b + gap or tx + t["w"] < a - gap for a, b in spans):
+                a = min(tx, t["x"] - mark) if t["x"] is not None else tx
+                b = max(tx + t["w"], t["x"] + mark) if t["x"] is not None else tx + t["w"]
+                free = all(a > q + gap or b < p - gap for p, q in spans.get((t["lane"], row), []))
+                clear = all(not (a - gap <= sx <= b + gap) for sx, sr in stalks.get(t["lane"], []) if sr < row)
+                below = t["x"] is None or all(not (p - gap <= t["x"] <= q + gap)
+                                              for r in range(row + 1, rows) for p, q in spans.get((t["lane"], r), []))
+                if free and clear and below:
                     best = (row, tx)
                     break
             if best:
@@ -106,13 +120,34 @@ def place(tags, headers, rows, th, x_lo, x_hi, gap, taken=()):
             dropped[t["lane"]] = dropped.get(t["lane"], 0) + 1
             continue
         row, tx = best
-        taken.setdefault((t["lane"], row), []).append((tx, tx + t["w"]))
+        add(t, tx, row)
         placed.append(dict(t, tx=tx, row=row))
     return placed, dropped
 
 
+def place_best(tags, *args, **kw):
+    """Lane by lane, try a few orders and keep the one that leaves out the fewest tags (a stranger's credit counts
+    100 times), so one crowded lane never costs another its labels."""
+    x = lambda t: t["x"] if t["x"] is not None else 1e9
+    keys = (lambda t: (t.get("rank", 0), x(t)), lambda t: (t.get("rank", 0), -x(t)), lambda t: -x(t), lambda t: x(t))
+    placed, dropped = [], {}
+    for lane in sorted({t["lane"] for t in tags}):
+        mine = [t for t in tags if t["lane"] == lane]
+        best = None
+        for k in keys:
+            p, dr = place(sorted(mine, key=k), *args, order=True, **kw)
+            got = {q["text"] for q in p}
+            cost = sum(100 if t.get("rank", 0) == 0 else 1 for t in mine if t["text"] not in got)
+            if best is None or cost < best[0]:
+                best = (cost, p, dr)
+        placed += best[1]
+        dropped.update(best[2])
+    return placed, dropped
+
+
 def draw(live, genome=None, lineage=(), phone=False):
-    """The chart recorder picture, and the boxes its tags landed in (x0, y0, x1, y1, text), for the tests."""
+    """The chart recorder picture, and the boxes its tags landed in, for the tests: (x0, y0, x1, y1, text, stalk),
+    stalk = (x, top, bottom) of the line from its marker down to the pen, or None for "+N more"."""
     genome = genome or {}
     W, H = SIZES["pen-phone.png" if phone else "pen.png"]
     S = SS
@@ -135,8 +170,8 @@ def draw(live, genome=None, lineage=(), phone=False):
     bottom = (280 if phone else 150) * S
     laneH = (H2 - top - bottom) / nl
     x0, x1 = padL, W2 - padR
-    mid_at = 0.70 if phone else 0.55
-    amp_max = laneH * (0.26 if phone else 0.34)
+    mid_at = 0.70 if phone else 0.62
+    amp_max = laneH * (0.26 if phone else 0.30)
 
     def X(off):
         return x0 + (x1 - x0) * min(max(off, 0), span) / span
@@ -257,10 +292,17 @@ def draw(live, genome=None, lineage=(), phone=False):
             tags.append({"x": X(min(offs)), "lane": li, "text": lab, "col": PINK, "rank": 1})
 
     # gold flags: someone else's merged pull request, now a permanent gene
-    for g in gifts_in(lineage, start, end):
-        li = GIFT_LANE.get(g["repo"], nl - 1)
-        lab = f"{g['who']}'s PR {g['num']}" if phone else f"+ gene: {g['who']}'s PR {g['num']}"
-        tags.append({"x": X((g["t"] - start).total_seconds()), "lane": min(li, nl - 1), "text": lab, "col": GOLD,
+    near = []  # gifts merged within an hour of each other in one lane share one flag, so the credits never pile up
+    for g in sorted(gifts_in(lineage, start, end), key=lambda g: g["t"]):
+        li = min(GIFT_LANE.get(g["repo"], nl - 1), nl - 1)
+        if near and near[-1]["lane"] == li and (g["t"] - near[-1]["last"]).total_seconds() < 3600:
+            near[-1]["who"].append(f"{g['who']}'s PR {g['num']}")
+            near[-1]["last"] = g["t"]
+        else:
+            near.append({"lane": li, "t": g["t"], "last": g["t"], "who": [f"{g['who']}'s PR {g['num']}"]})
+    for n_ in near:
+        lab = ", ".join(n_["who"]) if phone else ("+ gene: " if len(n_["who"]) == 1 else "+ genes: ") + ", ".join(n_["who"])
+        tags.append({"x": X((n_["t"] - start).total_seconds()), "lane": n_["lane"], "text": lab, "col": GOLD,
                      "rank": 0})  # a stranger's credit is placed first, so it is never the one left out
     for t in tags:
         t["w"] = d.textlength(t["text"], font=tag_font)
@@ -283,22 +325,31 @@ def draw(live, genome=None, lineage=(), phone=False):
     d = ImageDraw.Draw(im)
 
     # tags, placed so none overlap; a lane with more than fits says how many more
-    th = (34 if phone else 27) * S
+    th = (38 if phone else 31) * S
     row0 = 54 * S if phone else laneH * 0.05  # phone: the rows start under the lane's header
     heads = {}
-    placed, dropped = place(tags, heads, MAX_ROWS[phone], th, x0, x1 - 4 * S, 10 * S)
+    placed, dropped = place_best(tags, heads, MAX_ROWS[phone], th, x0, x1 - 4 * S, 10 * S, mark=6 * S)
     for li, k in dropped.items():  # "+N more" takes a free spot at the right end, or the last tag's place
         while True:
             lab = f"+{k} more"
-            more = {"x": x1, "lane": li, "text": lab, "col": DIM, "w": d.textlength(lab, font=tag_font)}
-            spot, _ = place([more], {}, MAX_ROWS[phone], th, x0, x1 - 4 * S, 10 * S, taken=placed)
-            if spot or not [p for p in placed if p["lane"] == li]:
+            more = {"x": None, "lane": li, "text": lab, "col": DIM, "w": d.textlength(lab, font=tag_font)}
+            more["x"] = None
+            spot, _ = place([more], {}, MAX_ROWS[phone], th, x0, x1 - 4 * S, 10 * S, taken=placed, mark=6 * S)
+            fails = [p for p in placed if p["lane"] == li and p.get("rank", 0) != 0]  # a credit is never given up
+            if spot or not fails:
                 break
-            placed.remove(max((p for p in placed if p["lane"] == li), key=lambda p: (p["row"], p["tx"])))
+            placed.remove(max(fails, key=lambda p: (p["row"], p["tx"])))
             k += 1
-        for p in spot:
-            p["x"] = None
-            placed.append(p)
+        placed.extend(spot)
+    # plates first, see-through enough that a pen running behind a label still shows
+    plates = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    dpl = ImageDraw.Draw(plates)
+    for p in placed:
+        ty = top + laneH * p["lane"] + row0 + p["row"] * th
+        dpl.rounded_rectangle([p["tx"] - 4 * S, ty - S, p["tx"] + p["w"] + 4 * S, ty + th - 3 * S], radius=3 * S,
+                              fill=BASE + (205,))
+    im = Image.alpha_composite(im.convert("RGBA"), plates).convert("RGB")
+    d = ImageDraw.Draw(im)
     boxes = []
     for p in placed:
         ty = top + laneH * p["lane"] + row0 + p["row"] * th
@@ -311,9 +362,9 @@ def draw(live, genome=None, lineage=(), phone=False):
                 d.line([(cx - r, cy + r), (cx + r, cy - r)], fill=PINK, width=int(1.5 * S))
             else:  # a diamond for a gift
                 d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=p["col"])
-        d.rectangle([p["tx"] - 3 * S, ty - S, p["tx"] + p["w"] + 3 * S, ty + th - 2 * S], fill=BASE)
         d.text((p["tx"], ty), p["text"], font=tag_font, fill=PINK_TEXT if p["col"] == PINK else p["col"])
-        boxes.append((p["tx"] / S, ty / S, (p["tx"] + p["w"]) / S, (ty + th - 2 * S) / S, p["text"]))
+        boxes.append((p["tx"] / S, ty / S, (p["tx"] + p["w"]) / S, (ty + th - 2 * S) / S, p["text"],
+                      None if p["x"] is None else (p["x"] / S, (ty + th / 2) / S, mid(p["lane"]) / S)))
 
     # the pens, at "now" on the right edge
     for li in range(nl):

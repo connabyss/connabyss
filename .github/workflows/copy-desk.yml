@@ -1,0 +1,29 @@
+name: Copy Desk
+
+# The house copy editor, shared from Bite (connabyss/bite .github/copy_desk.py): fixes doubled "Generated with/by
+# Claude Code" sign-offs, UK spellings and stray "#N" in CH's own words, and keeps one note for what it can't fix
+# (missing 3-line lesson, dead links, robot leftovers). Outside contributors' words are never touched. Plain code,
+# no AI, no key. Off switch: set the repository variable COPY_DESK_OFF to true.
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  pull_request:
+    types: [opened, edited, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+
+permissions: {}
+
+jobs:
+  desk:
+    # checked here too, so the switch works even if the shared copy ever ignores it
+    if: vars.COPY_DESK_OFF != 'true'
+    uses: connabyss/bite/.github/workflows/copy-desk.yml@main
+    permissions:
+      contents: write       # the ledger on the copy-desk branch
+      issues: write         # fix issue text and comments, keep the note
+      pull-requests: write  # fix pull request text, reviews and review comments

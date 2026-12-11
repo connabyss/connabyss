@@ -98,3 +98,61 @@ def test_art_img_is_one_line_and_its_address_changes_each_day():
     assert "\n" not in tag and tag.count("?v=2026-12-08") == 2
     assert refresh.art_img(json.dumps({"now": "2026-12-09 00:30"})) != tag
     assert "top = midnight" not in tag and "11 pm" not in tag
+
+
+SHIFT = {"since": "2026-12-09T23:13:12Z", "at": "2026-12-10T23:13:12Z", "runs": 938, "failed": 2, "merged": 30,
+         "repos": 6, "by_robots": 1, "robots": 56, "siege": {"loops": 25, "flagged": 0, "outside": 1, "days": 20},
+         "hunt": {"cleared_to": 17890709825264, "issue": 127, "state": "running", "done": 17, "workers": 6}}
+
+
+def test_shift_head_links_both_claims():
+    head = refresh.shift_head(json.dumps({**WALL, "shift": SHIFT}))
+    assert head == ("### One person. [56 robots](https://connabyss.github.io/room/). "
+                    "[$0 in robot wages](CREW.md).")
+    assert (ROOT / "CREW.md").exists()
+    crew = (ROOT / "CREW.md").read_text(encoding="utf-8")
+    assert "Claude plan" in crew  # "$0" is robot wages only; the page says what isn't free
+
+
+def test_shift_img_links_every_number_to_its_receipt_with_a_phone_swap():
+    tag = refresh.shift_img(json.dumps({**WALL, "shift": SHIFT}))
+    caption, tiles = tag.split("\n\n")  # the key sits right above what it explains
+    assert "\n" not in tiles and tiles.count("<a href=") == 8 and tiles.count("<picture>") == 8
+    assert "<picture>" not in tiles.replace('"><picture>', "")  # every picture sits inside a link
+    links = refresh.shift_links(SHIFT)
+    for k in ("runs", "merged", "siege", "hunt"):
+        assert tiles.count(f'<a href="{links[k]}"><picture>') == 2  # once for desktops, once for phones
+        assert tiles.count(f"shift-{k}.png?v=2026-12-10T23") == 1
+        assert tiles.count(f"shift-{k}-phone.png?v=2026-12-10T23") == 1
+    assert tiles.count('width="25%"') == 4 and tiles.count('width="50%"') == 4
+    # the merged tile opens exactly the search the number counted
+    assert "merged%3A2026-12-09T23%3A13%3A12Z..2026-12-10T23%3A13%3A12Z" in links["merged"]
+    assert "is%3Apublic" in links["merged"] and links["hunt"].endswith("/trawl/issues/127")
+    assert "938 robot runs" in tiles and "1 merged by a robot" in tiles and "17,890,709,825,264" in tiles
+    assert caption.startswith("<sub>") and "to 6 PM ET" in caption and "night-shift" not in caption
+    assert not re.search(r"(?<![\w/&])#\d", tag)  # no bare "#N" for GitHub to autolink
+
+
+def test_shift_img_hire_link_only_once_the_kit_is_public_and_fewer_tiles_widen():
+    hired = refresh.shift_img(json.dumps({**WALL, "shift": SHIFT}), hire=True)
+    assert 'href="https://github.com/connabyss/night-shift">Hire the night shift' in hired
+    bare = {k: v for k, v in SHIFT.items() if k not in ("siege", "hunt")}
+    tag = refresh.shift_img(json.dumps({**WALL, "shift": bare}))
+    assert tag.count('width="50%"') == 4 and "shift-hunt" not in tag and "shift-siege" not in tag
+
+
+def test_is_public_reads_the_repo_and_says_no_when_it_cant(monkeypatch):
+    monkeypatch.setattr(refresh, "fetch", lambda url, token=False: json.dumps({"private": False}))
+    assert refresh.is_public(refresh.HIRE)
+    monkeypatch.setattr(refresh, "fetch", lambda url, token=False: json.dumps({"private": True}))
+    assert not refresh.is_public(refresh.HIRE)
+    def gone(url, token=False):
+        raise OSError("404")
+    monkeypatch.setattr(refresh, "fetch", gone)
+    assert not refresh.is_public(refresh.HIRE)
+
+
+def test_et_hour_follows_daylight_time():
+    assert refresh.et_hour("2026-12-10T23:13:12Z") == "6 PM ET"
+    assert refresh.et_hour("2026-07-10T04:00:00Z") == "12 AM ET"
+    assert refresh.et_hour("2026-07-10T16:59:00Z") == "12 PM ET"

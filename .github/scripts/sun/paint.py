@@ -303,6 +303,129 @@ def paint_projects(days, layout="wide"):
     return out
 
 
+def short(n):
+    """17890709825264 -> "17.9T", 938 -> "938", 12345 -> "12,345": big numbers fit a tile."""
+    for size, word in ((10 ** 12, "T"), (10 ** 9, "B"), (10 ** 6, "M")):
+        if n >= size:
+            return f"{n / size:.1f}{word}"
+    return f"{n:,}"
+
+
+def plural(n, word):
+    return f"{n:,} {word}{'' if n == 1 else 's'}"
+
+
+def shift_tiles(shift):
+    """The night shift report: one tile per number, in order. Each is (key, label, big number, sub line, its style,
+    footer). A part with nothing to read is left out, never shown as a made-up zero. refresh.py links each tile to
+    its receipt by key."""
+    tiles = [("runs", "ROBOT RUNS", short(shift["runs"]),
+              plural(shift["failed"], "failed run") if shift["failed"] else "none failed",
+              "bad" if shift["failed"] else "good", "→ every log")]
+    merged_sub = (f"{shift['by_robots']} merged by a robot" if shift.get("by_robots")
+                  else f"across {plural(shift.get('repos', 0), 'repo')}" if shift["merged"] else "a quiet day")
+    tiles.append(("merged", "PULL REQUESTS MERGED", short(shift["merged"]), merged_sub, "dim", "→ the list"))
+    siege = shift.get("siege")
+    if siege is not None:
+        if siege["loops"]:
+            sub, style = (f"{siege['flagged']} flagged for a look", "bad") if siege["flagged"] else ("0 got through", "good")
+            tiles.append(("siege", "ATTACKS ON PAST FOREVER", short(siege["loops"]), sub, style, "→ the Siege"))
+        elif siege.get("days") is not None:
+            tiles.append(("siege", "PAST FOREVER UNBROKEN", plural(siege["days"], "day"), "no attacks today", "dim",
+                          "→ the Siege"))
+    hunt = shift.get("hunt")
+    if hunt:
+        # no percent: the hunt's end (1e14) is only how far the search tables reach, not a proven bound on a(13)
+        sub = "a(13) is past this"
+        tiles.append(("hunt", "HUNT FOR a(13), CLEARED", short(hunt["cleared_to"]), sub, "dim", "→ live status"))
+    return tiles
+
+
+SHIFT_KEYS = ("runs", "merged", "siege", "hunt")
+SHIFT_COLORS = {"label": (150, 200, 176), "big": (236, 255, 244), "dim": (150, 214, 184), "good": CYA,
+                "bad": (240, 70, 140), "cta": CYA}
+
+
+def shift_ground(w, h, seed):
+    """The cards' green screen, set well back, with a short torn fringe and rounded corners."""
+    ground = grid(w, h, 40) * 0.32 + np.array([5, 18, 13], np.float32) * 0.5
+    ground *= (0.94 + 0.12 * noise(w, h, 30, seed))[..., None]
+    return Image.fromarray(np.clip(ground, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
+def wrap(text, f, width):
+    """Split text into lines that fit width, at spaces."""
+    lines, line = [], ""
+    for word in text.split():
+        trial = f"{line} {word}".strip()
+        if line and f.getlength(trial) > width:
+            lines.append(line)
+            line = word
+        else:
+            line = trial
+    return lines + [line]
+
+
+def accent(img, h):
+    """One clean bar down the left edge, the avatar's magenta fading into its cyan."""
+    bar = Image.new("RGBA", (3, h - 40), (0, 0, 0, 0))
+    for y in range(h - 40):
+        t = y / max(1, h - 41)
+        col = tuple(int(MAG[i] * (1 - t) + CYA[i] * t) for i in range(3))
+        for x in range(3):
+            bar.putpixel((x, y), col + (230,))
+    img.alpha_composite(bar, (3, 20))
+
+
+def paint_shift_tile(tile, layout="wide", seed=0):
+    """One shift tile. Wide: four sit side by side at width 25%. Phone: a bigger-type tile, two side by side at
+    width 50%, so four make a 2x2 block that reads at phone size. Side margins are built in."""
+    key, label, big, sub, style, foot = tile
+    wide = layout == "wide"
+    margin = 10 if wide else 9
+    w = 420
+    c = SHIFT_COLORS
+    pad = 28 if wide else 26
+    fl = font("Bold", 22 if wide else 30)
+    if wide:
+        while fl.getlength(label) > w - 2 * pad and fl.size > 14:
+            fl = font("Bold", fl.size - 1)
+        labels = [label]
+    else:
+        labels = wrap(label, fl, w - 2 * pad)
+    fs = 24 if wide else 30
+    fb = font("Bold", 76 if wide else 96)
+    while fb.getlength(big) > w - 2 * pad:
+        fb = font("Bold", fb.size - 2)
+    lab_h = int(fl.size * 1.25) * 2  # room for two label lines on phones, so every tile is the same size
+    big_y = pad + (fl.size + 12 if wide else lab_h + 4)
+    sub_y = big_y + (106 if wide else 128)
+    line_y = sub_y + int(fs * 1.9)
+    foot_y = line_y + 14
+    h = foot_y + int(fs * 1.25) + pad
+    tile_img = shift_ground(w, h, 900 + seed)
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    top = pad + (2 - len(labels)) * int(fl.size * 1.25) if not wide else pad  # a short label sits on the number
+    for i, text in enumerate(labels):
+        d.text((pad, top + i * int(fl.size * 1.25)), text, font=fl, fill=c["label"] + (255,))
+    d.text((pad - 3, big_y), big, font=fb, fill=c["big"] + (255,))
+    d.text((pad, sub_y), sub, font=font("Medium" if style == "dim" else "Bold", fs), fill=c[style] + (255,))
+    d.line([pad, line_y, w - pad, line_y], fill=MINT + (60,), width=2)
+    d.text((pad, foot_y), foot, font=font("Bold", fs), fill=c["cta"] + (255,))
+    g = np.asarray(layer.filter(ImageFilter.GaussianBlur(6))).astype(np.float32)
+    g[..., 3] *= 0.35
+    tile_img.alpha_composite(Image.fromarray(g.astype(np.uint8)))
+    tile_img.alpha_composite(layer)
+    accent(tile_img, h)
+    corners = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(corners).rounded_rectangle([0, 0, w - 1, h - 1], 16, fill=255)
+    tile_img.putalpha(corners)
+    out = Image.new("RGBA", (w + 2 * margin, h + (0 if wide else 18)), (0, 0, 0, 0))
+    out.alpha_composite(tile_img, (margin, 0))
+    return out
+
+
 def numbers(data):
     return data["merged"], (data.get("pf") or {}).get("days"), data["oeis_terms"]
 
@@ -318,6 +441,13 @@ def main():
         paint_card(c, "wide").save(out / f"card-{c[0]}.png", optimize=True)
     paint_projects(days, "phone").save(out / "cards-phone.png", optimize=True)
     Image.new("RGBA", (1600, 1), (0, 0, 0, 0)).save(out / "blank.png", optimize=True)
+    for key in SHIFT_KEYS:  # every name exists, so the wall branch always has the full set
+        Image.new("RGBA", (1600, 1), (0, 0, 0, 0)).save(out / f"shift-{key}.png", optimize=True)
+        Image.new("RGBA", (1600, 1), (0, 0, 0, 0)).save(out / f"shift-{key}-phone.png", optimize=True)
+    if data.get("shift"):
+        for i, t in enumerate(shift_tiles(data["shift"])):
+            paint_shift_tile(t, "wide", i).save(out / f"shift-{t[0]}.png", optimize=True)
+            paint_shift_tile(t, "phone", i).save(out / f"shift-{t[0]}-phone.png", optimize=True)
     print("painted", numbers(data))
 
 

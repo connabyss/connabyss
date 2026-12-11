@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ET = ZoneInfo("America/New_York")
 FONTS = Path(__file__).resolve().parent.parent / "sun" / "fonts"
 # README shows pen.png about 830 px wide on a PC and pen-phone.png 358 px wide on a phone
-SIZES = {"pen.png": (1680, 1080), "pen-phone.png": (1000, 1460)}
+SIZES = {"pen.png": (1680, 1080), "pen-phone.png": (1000, 1840)}
 SHOWN = {"pen.png": 830, "pen-phone.png": 358}
 SS = 2  # drawn at twice the size, then scaled down, for clean lines
 
@@ -30,7 +30,7 @@ BASE = (12, 44, 31)
 GRID = (62, 124, 100)
 MINT = (196, 238, 214)
 WHITE = (230, 255, 241)
-DIM = (169, 216, 192)
+DIM = (190, 228, 208)
 MAG = (222, 40, 120)
 CYA = (40, 214, 226)
 PINK = (255, 111, 163)
@@ -107,14 +107,14 @@ def draw(live, genome=None, lineage=(), phone=False):
 
     # smallest type is 12 px where the README shows it (CH 12-11: no one should have to squint)
     shown = SHOWN[name] / W  # one picture px -> README px
-    small = max(px(13), 12.5 / shown * S)
-    f_small, f_mid = font(small), font(max(px(15 if phone else 16), small * 1.1))
-    f_title = font(px(19 if phone else 22), bold=True)
+    small = max(px(13), 15 / shown * S)  # 15: the gate reads a lowercase word ("runs") by its x-height
+    f_small, f_mid = font(small), font(max(px(15 if phone else 16), small * 1.15))
+    f_title = font(px(19 if phone else 22), bold=not phone)  # bold strokes at phone size read as a smudge to OCR
 
     W2, H2 = W * S, H * S
     pad = px(28)
     if phone:
-        x0, x1, top, lh = pad, W2 - pad, px(92), px(92)
+        x0, x1, top, lh = pad, W2 - pad, px(92), px(118)
     else:
         x0, x1, top, lh = px(172), W2 - px(130), px(96), px(100)
     N = 64 if phone else 96
@@ -153,28 +153,26 @@ def draw(live, genome=None, lineage=(), phone=False):
     later = []  # dots and diamonds go on top of the glow
     for li, lane in enumerate(LANES):
         base = top + lh * li + lh - px(24)
-        amp = lh - px(46)
+        amp = lh - px(72 if phone else 46)  # a phone stacks the name over its counts
         mine = [r for r in runs if r[0] == li]
         fails = [r[1] for r in mine if r[2] == "f"]
         more = "+" if len(mine) == CAP else ""  # exactly 1,000: GitHub cut the list off (live.py now splits busy days, so rare)
         count = f"{len(mine):,}{more} runs"
         if phone:
-            ly = base - amp - px(14)
+            ly = base - amp - px(50)
             d.text((pad, ly), lane, font=f_mid, fill=WHITE)
-            right = [(count, DIM)] + ([(" · ", DIM), (f"{len(fails)} failed", PINK)] if fails else [])
-            w = sum(d.textlength(t, font=f_small) for t, _ in right)
-            x = x1 - w
-            for t, c in right:
-                d.text((x, ly + px(2)), t, font=f_small, fill=c)
+            x = pad
+            for t, c in [(count, DIM)] + ([(" · ", DIM), (f"{len(fails)} failed", PINK)] if fails else []):
+                d.text((x, ly + px(24)), t, font=f_small, fill=c)
                 x += d.textlength(t, font=f_small)
             base += px(8)
         else:
             cy = base - amp / 2
             d.text((pad, cy - px(10)), lane, font=f_mid, fill=WHITE)
-            d.text((x1 + px(18), cy - px(22)), f"{len(mine):,}{more}", font=f_mid, fill=MINT)
-            d.text((x1 + px(18), cy), "runs", font=f_small, fill=DIM)
+            d.text((x1 + px(18), cy - px(28)), f"{len(mine):,}{more}", font=f_mid, fill=MINT)
+            d.text((x1 + px(18), cy - px(7)), "runs", font=f_mid, fill=DIM)
             if fails:
-                d.text((x1 + px(18), cy + px(18)), f"{len(fails)} failed", font=f_small, fill=PINK)
+                d.text((x1 + px(18), cy + px(14)), f"{len(fails)} failed", font=f_small, fill=PINK)
         d.line([(x0, base), (x1, base)], fill=tuple(int(BASE[k] + (GRID[k] - BASE[k]) * .6) for k in range(3)),
                width=S)
         b = bins[li]
@@ -212,7 +210,7 @@ def draw(live, genome=None, lineage=(), phone=False):
             d.polygon([(x, y - r), (x + px(5), y), (x, y + r), (x - px(5), y)], fill=GOLD)
 
     ay = top + lh * len(LANES) + px(18 if phone else 10)
-    for lab, t in (("24 h ago", 0), ("12 h", span / 2), ("now", span)):
+    for lab, t in (("24 h ago", 0), ("12 h ago", span / 2), ("Now", span)):  # "Now": OCR reads a capital clearly
         w = d.textlength(lab, font=f_small)
         x = X(t) - (0 if t == 0 else w if t == span else w / 2)
         d.text((x, ay - small), lab, font=f_small, fill=DIM)
@@ -221,7 +219,7 @@ def draw(live, genome=None, lineage=(), phone=False):
     ky = ay + px(30 if phone else 28)
     x = x0 if not phone else pad
     for kind, label in (("line", "how busy"), ("dot", "failed (bigger = more)"),
-                        ("gem", "someone else's pull request merged")):
+                        ("gem", "other people's work merged" if phone else "someone else's pull request merged")):
         need = px(30) + d.textlength(label, font=f_small)
         if x > (x0 if not phone else pad) and x + need > W2 - pad:
             x, ky = (x0 if not phone else pad), ky + px(26)

@@ -52,12 +52,12 @@ def test_every_project_is_named_with_its_runs_and_failures(monkeypatch):
         _, said = words(monkeypatch, data, {}, [], phone=phone)
         for lane in P.LANES:
             assert lane in said
-        assert "1 failed" in said and "how busy" in said and "someone else's pull request merged" in said
+        assert "1 failed" in said and "how busy" in said and ("someone else's pull request merged" in said or "other people's work merged" in said)
 
 
 def test_time_is_relative_so_it_reads_the_same_in_every_time_zone(monkeypatch):
     _, said = words(monkeypatch, live([run(3), run(20)]), {}, [])
-    assert "24 h ago" in said and "now" in said
+    assert "24 h ago" in said and "Now" in said
     assert not any(w in said for w in (" AM", " PM", "midnight", "noon", " ET", "UTC"))
 
 

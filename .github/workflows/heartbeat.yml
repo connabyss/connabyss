@@ -2,9 +2,13 @@ name: Heartbeat
 
 # GitHub drops most scheduled runs on this repo when it's busy: on 12-10/11 the half-hourly Machine Room cron fired
 # about once every few hours, so the profile chart said "as of 03:41 UTC" at 04:42. The heartbeat doesn't wait for
-# cron: whenever a Machine Room run finishes, it waits 25 minutes and starts the next one, so the room (and the
-# profile art, which repaints right after it) stays under about half an hour old. The cron lines in room.yml stay
-# as a restart in case the chain ever breaks. One heartbeat at a time: a newer one replaces a waiting one.
+# cron: every 25 minutes it runs the whole chain itself, in order: Machine Room (new live.json), then the profile
+# art and the tiles (both read it), then the README refresh, then the next heartbeat.
+# Why it starts each one by hand instead of letting them follow each other: a run that the default token starts
+# never sets off workflow_run, so on 12-11 the first beat's Machine Room run (05:39Z) finished and nothing
+# repainted. workflow_dispatch is the one event the default token may set off, so every step is a dispatch.
+# It also starts after any Machine Room run that cron or Night Clerk started. One heartbeat at a time: a newer one
+# replaces a waiting one. The cron lines in each workflow stay as a restart in case the chain ever breaks.
 # No AI, no API key, nothing but the default token.
 on:
   workflow_run:
@@ -22,14 +26,35 @@ concurrency:
 jobs:
   beat:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     permissions:
-      actions: write  # start the next Machine Room run
+      actions: write  # start the next runs
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - name: Wait, then start the next Machine Room run
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
+      - name: Wait 25 minutes
+        run: sleep 1500
+      - name: Run the chain, each step after the last one finished
         run: |
-          sleep 1500
-          gh workflow run room.yml --repo "$REPO" --ref main
+          set -euo pipefail
+          step() {  # start one workflow on main and wait until it ends (a failed step doesn't stop the beat)
+            local since; since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            gh workflow run "$1" --ref main
+            local id=""
+            for _ in $(seq 30); do
+              sleep 10
+              id=$(gh run list --workflow "$1" --event workflow_dispatch --limit 5 --json databaseId,createdAt \
+                   --jq "[.[] | select(.createdAt >= \"$since\")][-1].databaseId // empty")
+              [ -n "$id" ] && break
+            done
+            [ -n "$id" ] || { echo "::warning::$1 didn't start"; return 0; }
+            gh run watch "$id" --interval 20 > /dev/null || echo "::warning::$1 ended red: run $id"
+          }
+          step room.yml
+          step art.yml
+          step wall.yml
+          step refresh.yml
+      - name: Start the next beat
+        if: success() || failure()  # not when a newer heartbeat replaced this one: that one carries on
+        run: gh workflow run heartbeat.yml --ref main

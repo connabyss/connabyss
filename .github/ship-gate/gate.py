@@ -328,17 +328,34 @@ def ocr_words(img):
         words.append((r["text"].strip(), float(r["conf"]), *(int(r[c]) // k for c in ("left", "top", "width", "height")),
                       (r["block_num"], r["par_num"], r["line_num"])))
     # a word like "runs" has no tall letters: judge its size by the tallest word on its line
-    tallest, count = {}, {}
+    tallest = {}
     for wd in words:
         tallest[wd[6]] = max(tallest.get(wd[6], 0), wd[5])
-        count[wd[6]] = count.get(wd[6], 0) + 1
-    return [(*wd[:6], tallest[wd[6]], count[wd[6]]) for wd in words]
+    return [(*wd[:6], tallest[wd[6]], 1 + neighbors(wd, words)) for wd in words]
+
+
+def neighbors(wd, words):
+    """How many other confident hits (OCR sure of them, conf 70+) sit on the same baseline close by. OCR's own line
+    numbers split painted captions, and the junk it reads in texture doesn't vouch for anything."""
+    _, _, x, y, w, h, _ = wd
+    n = 0
+    for o in words:
+        if o is wd:
+            continue
+        _, conf, ox, oy, ow, oh, _ = o
+        if conf < 70:
+            continue
+        size = max(h, oh)
+        gap = max(ox - (x + w), x - (ox + ow), 0)
+        if abs((y + h / 2) - (oy + oh / 2)) < size / 2 and gap < 4 * size:
+            n += 1
+    return n
 
 
 def real_word(text, on_line):
     """Whether an OCR hit is text someone painted, not texture. A lone hit of two letters or digits ("Fd" in the
     profile art's threads, 12-10) is what OCR makes of noise; a short real word ("NO" in "UNDO IT: NO TEST FAILS")
-    sits on a line with other words. Three or more letters always count."""
+    sits next to other words on the same baseline. Three or more letters always count."""
     alnum = sum(c.isalnum() for c in text)
     return alnum >= 3 or (alnum >= 2 and on_line >= 2)
 

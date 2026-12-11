@@ -37,13 +37,16 @@ class FakeGH:
 
 class FakeReader:
     def __init__(self, runs=None, comments=None, issues=None, labeled=None, closer=None, touched=False, closed=None,
-                 blind=False):
-        self._runs, self._comments = runs or {}, comments or []
+                 blind=False, jobs=None):
+        self._runs, self._comments, self._jobs = runs or {}, comments or [], jobs or {}
         self._issues, self._labeled, self._closer = issues or [], labeled or {}, closer
         self._touched, self._closed, self._blind, self.asked = touched, closed or [], blind, []
 
     def runs(self, repo, wf_id):
         return self._runs.get(wf_id, [])
+
+    def jobs(self, repo, run_id):
+        return self._jobs.get(run_id, [])
 
     def comments(self, repo):
         return self._comments
@@ -217,3 +220,25 @@ def test_a_failure_nobody_touched_is_still_filed_and_a_blind_check_holds_it():
     assert "hold" not in fuzz(room) and [r["name"] for r in R.to_file(room, ROBOTS)] == ["Fuzzer"]
     room = gather(files, FakeReader(runs={0: [run("failure", 5)]}, blind=True))
     assert fuzz(room)["hold"] == "couldn't check" and R.to_file(room, ROBOTS) == []
+
+
+def test_a_run_github_never_gave_a_machine_is_not_broken():
+    # trawl #148: Linux and Windows passed, macos-latest was cancelled with 0 steps waiting for a runner, and the
+    # whole run still came back as a failure, so the room filed a starter issue about a robot that worked
+    files = {".github/workflows/fuzz.yml": DAILY}
+    jobs = [{"conclusion": "success", "steps": [{"name": "Run"}]},
+            {"conclusion": "cancelled", "steps": []},
+            {"conclusion": "success", "steps": [{"name": "Run"}]}]
+    room = gather(files, FakeReader(runs={0: [dict(run("failure", 2), id=11)]}, jobs={11: jobs}))
+    r = fuzz(room)
+    assert r["state"] == "running" and "never gave a job a machine" in r["note"]
+    assert R.to_file(room, ROBOTS) == []
+
+
+def test_a_job_that_started_and_failed_or_was_cancelled_still_breaks_it():
+    files = {".github/workflows/fuzz.yml": DAILY}
+    for jobs in ([{"conclusion": "failure", "steps": [{"name": "Run"}]}, {"conclusion": "cancelled", "steps": []}],
+                 [{"conclusion": "cancelled", "steps": [{"name": "Set up job"}]}],
+                 []):  # no jobs at all (startup_failure) says nothing about runners
+        room = gather(files, FakeReader(runs={0: [dict(run("failure", 2), id=11)]}, jobs={11: jobs}))
+        assert fuzz(room)["state"] == "broken", jobs

@@ -6,7 +6,8 @@
 
 Every workflow with a `schedule:` cron in the repos in watchdog/watch.json is a robot. Its state comes from its
 newest finished scheduled or by-hand run:
-- broken: that run failed (cancelled runs are skipped, they say nothing)
+- broken: that run failed (cancelled runs are skipped, they say nothing; so is a failed run whose only trouble was
+  a job GitHub never gave a machine)
 - late: it missed its last slot the way the watchdog counts a miss, or GitHub switched its schedule off
 - running: anything else
 Workflows turned off by hand are left out. The robots on CH's PC (robots.json "pc") share one "last seen": the
@@ -54,6 +55,14 @@ def newest_finished(runs):
     return max(done, key=lambda r: r["created_at"], default=None)
 
 
+def never_started(jobs):
+    """A failed run that never really ran: every job that didn't pass was cancelled before it got a runner (no
+    steps at all). GitHub calls the whole run a failure then, but the robot did nothing wrong (trawl #148: the
+    macos-latest job waited 15 minutes for a machine that never came, while Linux and Windows passed)."""
+    bad = [j for j in jobs if j.get("conclusion") not in ("success", "skipped", "neutral")]
+    return bool(bad) and all(j.get("conclusion") == "cancelled" and not j.get("steps") for j in bad)
+
+
 class Reader:
     """The few GitHub reads the room needs, on top of the watchdog's client."""
 
@@ -65,6 +74,9 @@ class Reader:
         for event in ("schedule", "workflow_dispatch", "workflow_run"):
             out += self.gh.get(f"/repos/{repo}/actions/workflows/{wf_id}/runs?event={event}&per_page=10")["workflow_runs"]
         return out
+
+    def jobs(self, repo, run_id):
+        return self.gh.get(f"/repos/{repo}/actions/runs/{run_id}/jobs?per_page=100")["jobs"]
 
     def comments(self, repo):
         return self.gh.get(f"/repos/{repo}/issues/comments?sort=updated&direction=desc&per_page=100")
@@ -135,17 +147,25 @@ def gather(gh, watch, robots, now, reader=None):
             last = newest_finished(runs)
             if last:
                 row["last"] = last["created_at"]
+            no_runner = False
+            if last and last["conclusion"] in FAILED and last.get("id"):
+                try:
+                    no_runner = never_started(rd.jobs(repo, last["id"]))
+                except (urllib.error.URLError, KeyError) as e:
+                    print(f"couldn't read the jobs of {key}'s last run: {e}")
             slot, frequent = w.last_slot(crons, now)
             if state == "disabled_inactivity":
                 row.update(state="late", note="GitHub switched it off; the watchdog turns it back on")
-            elif last and last["conclusion"] in FAILED:
+            elif last and last["conclusion"] in FAILED and not no_runner:
                 row.update(state="broken", run=last.get("html_url"), note=f"failed {ago(w.when(last['created_at']), now)}")
             elif slot and not frequent and now - slot <= w.TOO_OLD and not w.covered(runs, slot) \
                     and not any(r.get("event") == "workflow_run" and w.when(r["created_at"]) >= slot for r in runs):
                 row.update(state="late", note=f"missed its {slot:%a %H:%M} UTC run")
             else:
-                row.update(state="running",
-                           note=f"ran {ago(w.when(last['created_at']), now)}" if last else "waiting for its first scheduled run")
+                note = f"ran {ago(w.when(last['created_at']), now)}" if last else "waiting for its first scheduled run"
+                if no_runner:
+                    note += " · GitHub never gave a job a machine, so it's not counted as broken"
+                row.update(state="running", note=note)
             rows.append(row)
 
     # The PC robots: one shared "last seen", from Night Clerk's newest comment.

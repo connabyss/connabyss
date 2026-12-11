@@ -296,8 +296,8 @@ def shift_img(data, hire=False):
         f'<a href="{links[k]}"><picture>{phone.format(src=f"{SUN}/shift-{k}-phone.png?v={v}")}'
         f'<img src="{SUN}/blank.png" width="50%" alt=""></picture></a>'
         for k in keys)
-    note = (f"The night shift's last 24 hours, to {et_hour(shift['at'])}. A robot repaints it through the day; "
-            "tap a number to check it.")
+    note = (f"What my robots did in the last 24 hours, to {et_hour(shift['at'])}. A GitHub Actions job redraws these "
+            "tiles through the day; tap one to see where its number comes from.")
     if hire:
         note += f' <a href="{HIRE}">Hire the night shift for your repo →</a>'
     return f"<sub>{note}</sub>\n\n" + desk + stacked
@@ -323,21 +323,9 @@ def art_img(data):
 
 
 WALL_JSON = f"{RAW}/connabyss/wall/wall.json"
-# The shift report's two parts join PARTS (and their markers the top of README.md) in the next pull request, once
-# the wall branch has this painter's tiles: the ship gate judges the README against the pictures already published.
-SHIFT_PARTS = {
+PARTS = {
     "shift-head": ("README.md", lambda: shift_head(fetch(WALL_JSON))),
     "shift-img": ("README.md", lambda: shift_img(fetch(WALL_JSON), is_public(HIRE))),
-}
-PARTS = {
-}
-# The shift report's two parts join PARTS (and their markers the top of README.md) in the next pull request, once
-# the wall branch has this painter's tiles: the ship gate judges the README against the pictures already published.
-SHIFT_PARTS = {
-    "shift-head": ("README.md", lambda: shift_head(fetch(WALL_JSON))),
-    "shift-img": ("README.md", lambda: shift_img(fetch(WALL_JSON), is_public(HIRE))),
-}
-PARTS = {
     "art-img": ("README.md", lambda: art_img(fetch(f"{ART}/art.json"))),
     "cards-img": ("README.md", lambda: cards_img(fetch(WALL_JSON))),
     "merged-line": ("README.md", lambda: merged_line(prs())),

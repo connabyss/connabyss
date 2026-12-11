@@ -157,3 +157,16 @@ def test_et_hour_follows_daylight_time():
     assert refresh.et_hour("2026-07-10T04:00:00Z") == "12 AM ET"
     assert refresh.et_hour("2026-07-10T16:59:00Z") == "12 PM ET"
 
+
+def test_shift_report_sits_at_the_very_top():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert text.startswith("<!-- auto:shift-head -->")
+    assert text.index("auto:shift-img") < text.index("art/art.png")
+
+
+def test_every_auto_marker_in_the_readme_has_a_part():
+    # PR 86 left PARTS empty by accident, and the marker test above passed with nothing to check
+    for file in ("README.md", "CONTRIBUTIONS.md"):
+        names = re.findall(r"<!-- auto:([\w-]+) -->", (ROOT / file).read_text(encoding="utf-8"))
+        assert names and all(refresh.PARTS[n][0] == file for n in names)
+    assert {"shift-head", "shift-img", "art-img", "cards-img", "merged-line", "sponsors", "merged-all"} <= set(refresh.PARTS)

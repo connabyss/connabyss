@@ -175,3 +175,36 @@ def test_every_auto_marker_in_the_readme_has_a_part():
         names = re.findall(r"<!-- auto:([\w-]+) -->", (ROOT / file).read_text(encoding="utf-8"))
         assert names and all(refresh.PARTS[n][0] == file for n in names)
     assert {"shift-head", "shift-img", "art-img", "cards-img", "merged-line", "sponsors", "merged-all"} <= set(refresh.PARTS)
+
+
+def test_the_tiles_and_the_art_read_their_numbers_fresh_not_from_the_5_minute_raw_cache(monkeypatch):
+    # 12-11: the heartbeat refreshed a minute after the wall pushed, raw served the old wall.json, and the tiles said
+    # "as of 06:15 UTC" under a chart that said 06:44
+    seen = []
+
+    class Answer:
+        def __init__(self, req):
+            seen.append((req.full_url, req.get_header("Accept")))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b"{}"
+
+    monkeypatch.setenv("GITHUB_TOKEN", "t")
+    monkeypatch.setattr(refresh.urllib.request, "urlopen", lambda req, timeout=30: Answer(req))
+    monkeypatch.setattr(refresh, "shift_head", lambda s: s)
+    monkeypatch.setattr(refresh, "shift_img", lambda s, pub: s)
+    monkeypatch.setattr(refresh, "cards_img", lambda s: s)
+    monkeypatch.setattr(refresh, "art_img", lambda s: s)
+    monkeypatch.setattr(refresh, "is_public", lambda repo: False)
+    for name in ("shift-head", "shift-img", "cards-img", "art-img"):
+        refresh.PARTS[name][1]()
+    files = [u for u, _ in seen if "wall.json" in u or "art.json" in u]
+    assert len(files) == 4
+    assert all(u.startswith("https://api.github.com/repos/connabyss/connabyss/contents/") for u in files), files
+    assert all(a == "application/vnd.github.raw" for u, a in seen if u in files)

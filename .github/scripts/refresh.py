@@ -329,11 +329,26 @@ def art_img(data):
 
 
 WALL_JSON = f"{RAW}/connabyss/wall/wall.json"
+
+
+def own(branch, path):
+    """A file this repo's robots just pushed, read through the API: the raw CDN can serve a copy up to 5 minutes old,
+    and the heartbeat refreshes about a minute after the wall and the art push, so the tiles used to say "as of" one
+    beat behind the chart (12-11: chart 06:44 UTC, tiles 06:15). Raw is the fallback with no token."""
+    if not os.environ.get("GITHUB_TOKEN"):
+        return fetch(f"{RAW}/connabyss/{branch}/{path}")
+    req = urllib.request.Request(f"https://api.github.com/repos/connabyss/connabyss/contents/{path}?ref={branch}",
+                                 headers={"User-Agent": "profile-refresh", "Accept": "application/vnd.github.raw",
+                                          "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"]})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read().decode("utf-8")
+
+
 PARTS = {
-    "shift-head": ("README.md", lambda: shift_head(fetch(WALL_JSON))),
-    "shift-img": ("README.md", lambda: shift_img(fetch(WALL_JSON), is_public(HIRE))),
-    "art-img": ("README.md", lambda: art_img(fetch(f"{ART}/art.json"))),
-    "cards-img": ("README.md", lambda: cards_img(fetch(WALL_JSON))),
+    "shift-head": ("README.md", lambda: shift_head(own("wall", "wall.json"))),
+    "shift-img": ("README.md", lambda: shift_img(own("wall", "wall.json"), is_public(HIRE))),
+    "art-img": ("README.md", lambda: art_img(own("art", "art.json"))),
+    "cards-img": ("README.md", lambda: cards_img(own("wall", "wall.json"))),
     "merged-line": ("README.md", lambda: merged_line(prs())),
     "sponsors": ("README.md", lambda: sponsors(fetch(f"{RAW}/bite/main/README.md"))),
     "merged-all": ("CONTRIBUTIONS.md", lambda: merged_list(prs())),

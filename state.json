@@ -1,9 +1,6 @@
 {
- "checked_at": "2026-12-11T21:57:53Z",
- "listing_gaps": {
-  "Past Forever on Open VSX": "2026-12-10T18:11:12Z",
-  "Trawl on Open VSX": "2026-12-10T18:11:12Z"
- },
+ "checked_at": "2026-12-11T22:06:04Z",
+ "listing_gaps": {},
  "prs": {
   "https://github.com/AgriciDaniel/claude-seo/pull/392": {
    "state": "merged",

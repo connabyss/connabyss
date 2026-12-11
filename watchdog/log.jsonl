@@ -76,3 +76,6 @@
 {"at": "2026-12-11T13:07Z", "repo": "connabyss/connabyss", "workflow": "Insights", "why": "missed the Fri 09:29 UTC run", "result": "restarted"}
 {"at": "2026-12-11T14:17Z", "repo": "connabyss/connabyss.github.io", "workflow": "repair log", "why": "missed the Fri 10:41 UTC run", "result": "restarted"}
 {"at": "2026-12-11T14:17Z", "repo": "connabyss/trawl", "workflow": "Fresh Catch", "why": "missed the Fri 10:23 UTC run", "result": "restarted"}
+{"at": "2026-12-11T16:40Z", "repo": "connabyss/past-forever", "workflow": "welcome keeper", "why": "missed the Fri 12:41 UTC run", "result": "restarted"}
+{"at": "2026-12-11T16:40Z", "repo": "connabyss/bite", "workflow": "Stranger sweep", "why": "missed the Fri 13:17 UTC run", "result": "restarted"}
+{"at": "2026-12-11T16:40Z", "repo": "connabyss/trawl", "workflow": "welcome keeper", "why": "missed the Fri 12:41 UTC run", "result": "restarted"}

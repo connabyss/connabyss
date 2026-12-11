@@ -86,7 +86,8 @@ def test_cards_are_one_line_each_linked_to_its_own_page_with_a_phone_swap():
 
 def test_art_comes_first_links_to_the_room_and_the_long_text_is_folded():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert text.index("auto:art-img") < text.index("Machine Room →") < text.index("/auto:art-img") < text.index("**CH**")
+    art = text[text.index("<!-- auto:art-img -->"):text.index("<!-- /auto:art-img -->")]
+    assert "connabyss.github.io/room/" in art and text.index("/auto:art-img") < text.index("**CH**")
     assert "art/art-phone.png" in text or "art/pen-phone.png" in text and 'media="(max-width: 600px)"' in text.split("**CH**")[0]
     fold = text[text.index("<details>"):text.index("</details>")]
     assert "10-adic" in fold and "can't see the end" in fold and "pip install bite-check" in fold
@@ -98,7 +99,7 @@ def test_art_img_and_its_caption_and_its_address_changes_each_hour():
     tag = refresh.art_img(json.dumps({"now": "2026-12-08 13:30", "canvas_at": "2026-12-08T18:30:00Z"}))
     picture, caption = tag.split("\n")
     assert picture.count("?v=2026-12-08T18") == 2 and "art/pen.png" in picture and "art/pen-phone.png" in picture
-    assert caption.startswith("<p><sub>") and "Machine Room →" in caption and "DNA.md" in caption
+    assert caption.startswith("<p><sub>") and "room/" in caption and "DNA.md" in caption and len(caption) < 260
     assert refresh.art_img(json.dumps({"now": "2026-12-08 14:30", "canvas_at": "2026-12-08T19:30:00Z"})) != tag
     assert refresh.art_img(json.dumps({"now": "2026-12-09 00:30"})).count("?v=2026-12-09T00") == 2
     assert "top = midnight" not in tag and "11 pm" not in tag
@@ -133,7 +134,7 @@ def test_shift_img_links_every_number_to_its_receipt_with_a_phone_swap():
     assert "merged%3A2026-12-09T23%3A13%3A12Z..2026-12-10T23%3A13%3A12Z" in links["merged"]
     assert "is%3Apublic" in links["merged"] and links["hunt"].endswith("/trawl/issues/127")
     assert "938 robot runs" in tiles and "1 merged by a robot" in tiles and "17,890,709,825,264" in tiles
-    assert caption.startswith("<sub>") and "to 6 PM ET" in caption and "night-shift" not in caption
+    assert caption.startswith("<sub>") and "as of 23:13 UTC" in caption and " ET" not in caption and "night-shift" not in caption
     assert not re.search(r"(?<![\w/&])#\d", tag)  # no bare "#N" for GitHub to autolink
 
 

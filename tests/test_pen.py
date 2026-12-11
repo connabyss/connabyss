@@ -1,4 +1,5 @@
 """Offline tests for .github/scripts/art/pen.py (the chart recorder the profile shows)."""
+import json
 import sys
 from pathlib import Path
 
@@ -29,8 +30,15 @@ def gift(hours, who, repo="bite", num=1):
 
 
 def overlaps(boxes):
-    return [(a, b) for i, a in enumerate(boxes) for b in boxes[i + 1:]
-            if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]]
+    """Labels that touch each other, or a label that a stalk (marker down to the pen) runs through."""
+    bad = [(a[4], b[4]) for i, a in enumerate(boxes) for b in boxes[i + 1:]
+           if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]]
+    for a in boxes:
+        if a[5] is None:
+            continue
+        x, y0, y1 = a[5]
+        bad += [(a[4], b[4]) for b in boxes if b is not a and b[0] - 2 <= x <= b[2] + 2 and b[1] < y1 and b[3] > y0]
+    return bad
 
 
 def busy():
@@ -49,6 +57,19 @@ def test_tags_never_overlap_and_stay_inside_on_a_terrible_day():
         assert not overlaps(boxes)
         W, H = im.size
         assert all(0 <= b[0] and b[2] <= W and 0 <= b[1] and b[3] <= H for b in boxes)
+
+
+def test_the_real_day_whose_labels_crashed_on_the_live_profile_now_has_every_label_clear():
+    # 12-11: "Copy Desk failed ×5" sat on PR 164's flag and "Copy Desk failed" crashed into PR 145's (CH's screenshot)
+    fx = json.loads((Path(__file__).parent / "fixtures" / "pen_live_1211.json").read_text(encoding="utf-8"))
+    for phone in (False, True):
+        _, boxes = P.draw(fx["live"], {}, fx["lineage"], phone=phone)
+        assert not overlaps(boxes)
+        texts = " | ".join(b[4] for b in boxes)
+        assert "more" not in texts  # nothing had to be left out today
+        for who in ("200msEthan's PR 164", "200msEthan's PR 145", "dongheun89's PR 383", "chenxiaokeng666-prog's PR 382"):
+            assert who in texts
+        assert texts.count("failed") == 5
 
 
 def test_every_failing_robot_is_named_or_counted_and_strangers_are_always_credited():

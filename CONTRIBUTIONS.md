@@ -7,6 +7,8 @@ Fixes and tests I've sent to other projects, most found with [Bite](https://gith
 Every pull request of mine merged into another project, newest first. This list updates itself every day.
 
 <!-- auto:merged-all -->
+- **indexmap**
+  - Add tests for get_key_value_mut and split_at_checked ([#455](https://github.com/indexmap-rs/indexmap/pull/455))
 - **PyBoy**
   - Emulate the DMG STAT write quirk ([#453](https://github.com/Baekalfen/PyBoy/pull/453))
 - **pldb**

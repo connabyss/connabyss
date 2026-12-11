@@ -9,14 +9,14 @@
 <!-- /auto:shift-img -->
 
 <!-- auto:art-img -->
-<a href="https://connabyss.github.io/room/"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/art/art-phone.png?v=2026-12-10"><img src="https://raw.githubusercontent.com/connabyss/connabyss/art/art.png?v=2026-12-10" width="100%" alt="Black Sun currents: abstract light on dark green, an evolving painting of my bots' real GitHub activity. Every thread is one real automated run; every half hour the newest are laid on top while older days fade and wear away. White passed, pink failed. The way the threads flow comes from a genome of painting rules: failed runs mutate it, and every merged pull request from someone else adds a permanent gene. The key in the corner gives today's run count, failures, the generation and how many milestone genes still sleep. Opens the Machine Room, where each run links to its log."></picture></a>
-<p><sub>Painted from my bots' real runs: every thread is one run, white passed, pink failed. Every half hour the newest runs are laid on top and older days fade away. A genome decides how the threads flow: failed runs mutate it, and <a href="https://github.com/connabyss/connabyss/blob/art/DNA.md">every merged pull request from someone else adds a permanent gene</a>, credited. <a href="https://connabyss.github.io/room/">Every run, with its log, in the Machine Room →</a></sub></p>
+<a href="https://connabyss.github.io/room/"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/art/pen-phone.png?v=2026-12-11T03"><img src="https://raw.githubusercontent.com/connabyss/connabyss/art/pen.png?v=2026-12-11T03" width="100%" alt="A chart recorder of my robots' last 24 hours, one pen per project: every wiggle is a real automated run, pink marks and names the ones that failed, and gold flags credit pull requests other people merged. Opens the Machine Room, where each run links to its log."></picture></a>
+<p><sub>Every wiggle is one of my robots' real runs, one pen per project, redrawn every half hour. Pink marks a run that failed and names it. Gold credits a pull request someone else merged: it also becomes a permanent gene in <a href="https://github.com/connabyss/connabyss/blob/art/DNA.md">the genome that sets the pen's wobble</a>. <a href="https://connabyss.github.io/room/">Every run, with its log, in the Machine Room →</a></sub></p>
 <!-- /auto:art-img -->
 
 **CH** · builds languages that finish infinite loops
 
 <!-- auto:merged-line -->
-**49 pull requests merged into 27 other people's projects**: PyBoy, pldb, lumibot, PraisonAI, z88dk and 22 more. [Every one, with what it fixed](CONTRIBUTIONS.md)
+**50 pull requests merged into 28 other people's projects**: indexmap, PyBoy, pldb, lumibot, PraisonAI and 23 more. [Every one, with what it fixed](CONTRIBUTIONS.md)
 <!-- /auto:merged-line -->
 
 <!-- auto:cards-img -->

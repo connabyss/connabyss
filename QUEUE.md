@@ -1,4 +1,4 @@
-# Front desk queue (updated 2026-12-12T02:10:14Z)
+# Front desk queue (updated 2026-12-12T05:23:08Z)
 
 Read this first. A robot filled it; a Claude session only acts on what's here.
 

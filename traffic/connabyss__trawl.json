@@ -63,6 +63,14 @@
   "2026-12-09": {
    "count": 21,
    "uniques": 7
+  },
+  "2026-12-10": {
+   "count": 54,
+   "uniques": 10
+  },
+  "2026-12-11": {
+   "count": 159,
+   "uniques": 18
   }
  },
  "clones": {
@@ -129,6 +137,14 @@
   "2026-12-09": {
    "count": 1402,
    "uniques": 239
+  },
+  "2026-12-10": {
+   "count": 785,
+   "uniques": 125
+  },
+  "2026-12-11": {
+   "count": 1714,
+   "uniques": 209
   }
  },
  "referrers": {
@@ -191,8 +207,13 @@
   "2026-12-12": [
    {
     "from": "github.com",
-    "count": 121,
-    "uniques": 10
+    "count": 193,
+    "uniques": 11
+   },
+   {
+    "from": "connabyss.github.io",
+    "count": 3,
+    "uniques": 1
    },
    {
     "from": "rosettacode.org",
@@ -200,8 +221,13 @@
     "uniques": 2
    },
    {
-    "from": "connabyss.github.io",
-    "count": 2,
+    "from": "chatgpt.com",
+    "count": 1,
+    "uniques": 1
+   },
+   {
+    "from": "concatenative.org",
+    "count": 1,
     "uniques": 1
    },
    {
@@ -402,62 +428,62 @@
    {
     "path": "/connabyss/trawl",
     "title": "Overview",
-    "count": 47,
-    "uniques": 12
-   },
-   {
-    "path": "/connabyss/trawl/pulls",
-    "title": "/pulls",
-    "count": 25,
-    "uniques": 2
+    "count": 64,
+    "uniques": 15
    },
    {
     "path": "/connabyss/trawl/issues",
     "title": "/issues",
-    "count": 19,
-    "uniques": 6
+    "count": 31,
+    "uniques": 8
    },
    {
-    "path": "/connabyss/trawl/pull/60",
-    "title": "/pull/60",
-    "count": 9,
-    "uniques": 1
-   },
-   {
-    "path": "/connabyss/trawl/pull/57",
-    "title": "/pull/57",
-    "count": 8,
-    "uniques": 1
-   },
-   {
-    "path": "/connabyss/trawl/issues/82",
-    "title": "/issues/82",
-    "count": 7,
+    "path": "/connabyss/trawl/pulls",
+    "title": "/pulls",
+    "count": 30,
     "uniques": 3
    },
    {
-    "path": "/connabyss/trawl/issues/86",
-    "title": "/issues/86",
-    "count": 6,
-    "uniques": 4
-   },
-   {
-    "path": "/connabyss/trawl/pull/95",
-    "title": "/pull/95",
-    "count": 6,
+    "path": "/connabyss/trawl/pull/160",
+    "title": "/pull/160",
+    "count": 19,
     "uniques": 2
    },
    {
-    "path": "/connabyss/trawl/pull/56",
-    "title": "/pull/56",
-    "count": 6,
-    "uniques": 1
+    "path": "/connabyss/trawl/issues/148",
+    "title": "/issues/148",
+    "count": 12,
+    "uniques": 2
    },
    {
-    "path": "/connabyss/trawl/actions/workflows/test.yml",
-    "title": "/actions/workflows/test.yml",
-    "count": 5,
-    "uniques": 5
+    "path": "/connabyss/trawl/issues/5",
+    "title": "/issues/5",
+    "count": 11,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/trawl/pull/157",
+    "title": "/pull/157",
+    "count": 11,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/trawl/issues/136",
+    "title": "/issues/136",
+    "count": 10,
+    "uniques": 3
+   },
+   {
+    "path": "/connabyss/trawl/issues/151",
+    "title": "/issues/151",
+    "count": 9,
+    "uniques": 4
+   },
+   {
+    "path": "/connabyss/trawl/actions/runs/48717297967",
+    "title": "/actions/runs/48717297967",
+    "count": 9,
+    "uniques": 1
    }
   ]
  },
@@ -475,8 +501,8 @@
    "clones": 620
   },
   "2026-12-12": {
-   "views": 84,
-   "clones": 620
+   "views": 107,
+   "clones": 817
   }
  }
 }

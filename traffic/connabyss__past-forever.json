@@ -63,6 +63,14 @@
   "2026-12-09": {
    "count": 55,
    "uniques": 18
+  },
+  "2026-12-10": {
+   "count": 7,
+   "uniques": 2
+  },
+  "2026-12-11": {
+   "count": 26,
+   "uniques": 12
   }
  },
  "clones": {
@@ -129,6 +137,14 @@
   "2026-12-09": {
    "count": 1480,
    "uniques": 305
+  },
+  "2026-12-10": {
+   "count": 599,
+   "uniques": 121
+  },
+  "2026-12-11": {
+   "count": 1557,
+   "uniques": 247
   }
  },
  "referrers": {
@@ -191,12 +207,12 @@
   "2026-12-12": [
    {
     "from": "github.com",
-    "count": 155,
-    "uniques": 6
+    "count": 164,
+    "uniques": 7
    },
    {
     "from": "connabyss.github.io",
-    "count": 1,
+    "count": 4,
     "uniques": 1
    },
    {
@@ -402,20 +418,20 @@
    {
     "path": "/connabyss/past-forever",
     "title": "Overview",
-    "count": 66,
+    "count": 62,
     "uniques": 9
    },
    {
     "path": "/connabyss/past-forever/pulls",
     "title": "/pulls",
     "count": 29,
-    "uniques": 2
+    "uniques": 3
    },
    {
     "path": "/connabyss/past-forever/issues",
     "title": "/issues",
-    "count": 17,
-    "uniques": 4
+    "count": 19,
+    "uniques": 5
    },
    {
     "path": "/connabyss/past-forever/pull/57",
@@ -442,22 +458,22 @@
     "uniques": 1
    },
    {
-    "path": "/connabyss/past-forever/security",
-    "title": "/security",
-    "count": 9,
-    "uniques": 1
-   },
-   {
     "path": "/connabyss/past-forever/pull/58",
     "title": "/pull/58",
     "count": 8,
     "uniques": 1
    },
    {
-    "path": "/connabyss/past-forever/security/code-scanning",
-    "title": "/security/code-scanning",
-    "count": 7,
+    "path": "/connabyss/past-forever/security",
+    "title": "/security",
+    "count": 8,
     "uniques": 1
+   },
+   {
+    "path": "/connabyss/past-forever/issues/98",
+    "title": "/issues/98",
+    "count": 6,
+    "uniques": 4
    }
   ]
  },
@@ -475,8 +491,8 @@
    "clones": 717
   },
   "2026-12-12": {
-   "views": 50,
-   "clones": 717
+   "views": 62,
+   "clones": 961
   }
  }
 }

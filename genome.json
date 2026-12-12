@@ -1,0 +1,2478 @@
+{
+ "version": 1,
+ "seed": 340279802,
+ "generation": 228,
+ "next_id": 117,
+ "genes": [
+  {
+   "id": 1,
+   "kind": "wave",
+   "params": {
+    "kx": 0.7369,
+    "ky": -0.4066,
+    "phase": 1.2804,
+    "amp": 0.59
+   },
+   "born": 0,
+   "origin": {
+    "kind": "genesis"
+   },
+   "on": false,
+   "when": {
+    "hours": [
+     6,
+     14
+    ]
+   }
+  },
+  {
+   "id": 3,
+   "kind": "wave",
+   "params": {
+    "kx": 0.8427,
+    "ky": -1.3938,
+    "phase": 3.2733,
+    "amp": 0.9179
+   },
+   "born": 0,
+   "origin": {
+    "kind": "genesis"
+   },
+   "on": false,
+   "when": {
+    "hours": [
+     9,
+     16
+    ]
+   }
+  },
+  {
+   "id": 4,
+   "kind": "wave",
+   "params": {
+    "kx": 3.7961,
+    "ky": -0.9164,
+    "phase": 3.304,
+    "amp": 0.8059
+   },
+   "born": 0,
+   "origin": {
+    "kind": "genesis"
+   },
+   "on": false
+  },
+  {
+   "id": 6,
+   "kind": "wave",
+   "params": {
+    "kx": 0.4873,
+    "ky": 2.6257,
+    "phase": 6.2359,
+    "amp": 0.1694
+   },
+   "born": 0,
+   "origin": {
+    "kind": "genesis"
+   },
+   "on": false,
+   "when": {
+    "hours": [
+     1,
+     10
+    ]
+   }
+  },
+  {
+   "id": 7,
+   "kind": "vortex",
+   "params": {
+    "x": 0.3231,
+    "y": 0.8726,
+    "spin": 0.3244,
+    "radius": 0.137
+   },
+   "born": 0,
+   "origin": {
+    "kind": "genesis"
+   },
+   "on": false
+  },
+  {
+   "id": 8,
+   "kind": "shear",
+   "params": {
+    "angle": 0.7938,
+    "offset": 0.2744,
+    "width": 0.1022,
+    "slide": 0.8
+   },
+   "born": 0,
+   "origin": {
+    "kind": "genesis"
+   },
+   "on": false,
+   "when": {
+    "weekdays": [
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "id": 10,
+   "kind": "palette",
+   "params": {
+    "mint": 0.0798,
+    "white": 1.0,
+    "fail": 1.0,
+    "cyan": 1.0
+   },
+   "born": 0,
+   "origin": {
+    "kind": "genesis"
+   },
+   "on": true
+  },
+  {
+   "id": 11,
+   "kind": "stroke",
+   "params": {
+    "gain": 1.1678,
+    "sheen": 0.3155,
+    "taper": 1.2398,
+    "grain": 4.5373
+   },
+   "born": 0,
+   "origin": {
+    "kind": "genesis"
+   },
+   "on": true
+  },
+  {
+   "id": 12,
+   "kind": "frame",
+   "params": {
+    "tilt": 0.1601,
+    "scale": 0.9529,
+    "sun": 0.2174,
+    "fold": 0.5947
+   },
+   "born": 0,
+   "origin": {
+    "kind": "genesis"
+   },
+   "on": true
+  },
+  {
+   "id": 13,
+   "kind": "knot",
+   "params": {
+    "x": 0.1212,
+    "y": 0.2775,
+    "radius": 0.0452,
+    "spin": 0.5296
+   },
+   "born": 0,
+   "origin": {
+    "kind": "gift",
+    "who": "snehaapratap",
+    "url": "https://github.com/connabyss/bite/pull/18",
+    "title": "fix: replace nonexistent setup instructions in errors",
+    "anchor": "snehaapratap",
+    "at": "2026-10-29T22:23:52-04:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 14,
+   "kind": "knot",
+   "params": {
+    "x": 0.1666,
+    "y": 0.228,
+    "radius": 0.0478,
+    "spin": -0.4014
+   },
+   "born": 1,
+   "origin": {
+    "kind": "gift",
+    "who": "gauravjangra3165",
+    "url": "https://github.com/connabyss/bite/pull/19",
+    "title": "ci:run tests on macos too",
+    "anchor": "gauravjangra3165",
+    "at": "2026-10-29T22:27:25-04:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 15,
+   "kind": "wave",
+   "params": {
+    "kx": 1.3738,
+    "ky": 2.3624,
+    "phase": 0.5047,
+    "amp": 0.2353
+   },
+   "born": 3,
+   "origin": {
+    "kind": "copy",
+    "of": 6
+   },
+   "on": false,
+   "when": {
+    "hours": [
+     6,
+     10
+    ]
+   }
+  },
+  {
+   "id": 17,
+   "kind": "wave",
+   "params": {
+    "kx": 3.3505,
+    "ky": -0.3399,
+    "phase": 3.7636,
+    "amp": 1.0283
+   },
+   "born": 6,
+   "origin": {
+    "kind": "copy",
+    "of": 4
+   },
+   "on": false
+  },
+  {
+   "id": 18,
+   "kind": "shear",
+   "params": {
+    "angle": 0.6119,
+    "offset": 0.2264,
+    "width": 0.0878,
+    "slide": 0.4982
+   },
+   "born": 8,
+   "origin": {
+    "kind": "copy",
+    "of": 8
+   },
+   "on": false,
+   "when": {
+    "fails_at_least": 1
+   }
+  },
+  {
+   "id": 19,
+   "kind": "wave",
+   "params": {
+    "kx": -0.9299,
+    "ky": -1.975,
+    "phase": 0.9804,
+    "amp": 0.491
+   },
+   "born": 14,
+   "origin": {
+    "kind": "new"
+   },
+   "on": false
+  },
+  {
+   "id": 21,
+   "kind": "wave",
+   "params": {
+    "kx": -1.4835,
+    "ky": -4.3381,
+    "phase": 3.4431,
+    "amp": 0.9818
+   },
+   "born": 19,
+   "origin": {
+    "kind": "new"
+   },
+   "on": false
+  },
+  {
+   "id": 22,
+   "kind": "shear",
+   "params": {
+    "angle": -0.0103,
+    "offset": -0.1843,
+    "width": 0.0858,
+    "slide": 0.5478
+   },
+   "born": 20,
+   "origin": {
+    "kind": "new"
+   },
+   "on": false
+  },
+  {
+   "id": 23,
+   "kind": "ring",
+   "params": {
+    "x": 0.7694,
+    "y": 0.3819,
+    "radius": 0.1055,
+    "spin": -0.5737
+   },
+   "born": 21,
+   "origin": {
+    "kind": "new"
+   },
+   "on": false
+  },
+  {
+   "id": 24,
+   "kind": "wave",
+   "params": {
+    "kx": -0.554,
+    "ky": -3.3202,
+    "phase": 3.6998,
+    "amp": 0.4724
+   },
+   "born": 34,
+   "origin": {
+    "kind": "copy",
+    "of": 3
+   },
+   "on": false
+  },
+  {
+   "id": 25,
+   "kind": "knot",
+   "params": {
+    "x": 0.3472,
+    "y": 0.7457,
+    "radius": 0.0475,
+    "spin": 0.5554
+   },
+   "born": 39,
+   "origin": {
+    "kind": "gift",
+    "who": "hrithiksaini99",
+    "url": "https://github.com/connabyss/bite/pull/165",
+    "title": "fix(recent): say \"under 1 sec\" instead of \"0 sec\"",
+    "anchor": "hrithiksaini99",
+    "at": "2026-11-04T03:01:26-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 26,
+   "kind": "knot",
+   "params": {
+    "x": 0.3268,
+    "y": 0.6856,
+    "radius": 0.0595,
+    "spin": -0.363
+   },
+   "born": 40,
+   "origin": {
+    "kind": "gift",
+    "who": "hrithiksaini99",
+    "url": "https://github.com/connabyss/bite/pull/163",
+    "title": "fix(recent): say \"1 commit\", not \"1 commits\"",
+    "anchor": "hrithiksaini99",
+    "at": "2026-11-04T03:19:10-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 27,
+   "kind": "knot",
+   "params": {
+    "x": 0.3853,
+    "y": 0.7317,
+    "radius": 0.0562,
+    "spin": 0.5299
+   },
+   "born": 41,
+   "origin": {
+    "kind": "gift",
+    "who": "hrithiksaini99",
+    "url": "https://github.com/connabyss/bite/pull/164",
+    "title": "fix(recent): refuse --last 0, which can never find a commit",
+    "anchor": "hrithiksaini99",
+    "at": "2026-11-04T03:19:22-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 28,
+   "kind": "knot",
+   "params": {
+    "x": 0.3057,
+    "y": 0.7632,
+    "radius": 0.0623,
+    "spin": -0.3746
+   },
+   "born": 42,
+   "origin": {
+    "kind": "gift",
+    "who": "hrithiksaini99",
+    "url": "https://github.com/connabyss/bite/pull/180",
+    "title": "Suggest the closest option when an option is misspelled",
+    "anchor": "hrithiksaini99",
+    "at": "2026-11-04T04:01:36-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 29,
+   "kind": "knot",
+   "params": {
+    "x": 0.3519,
+    "y": 0.6462,
+    "radius": 0.0537,
+    "spin": -0.3897
+   },
+   "born": 43,
+   "origin": {
+    "kind": "gift",
+    "who": "hrithiksaini99",
+    "url": "https://github.com/connabyss/bite/pull/181",
+    "title": "Say a repository has no commits instead of naming --since HEAD",
+    "anchor": "hrithiksaini99",
+    "at": "2026-11-04T04:02:08-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 30,
+   "kind": "knot",
+   "params": {
+    "x": 0.3148,
+    "y": 0.8237,
+    "radius": 0.042,
+    "spin": 0.3595
+   },
+   "born": 44,
+   "origin": {
+    "kind": "gift",
+    "who": "hrithiksaini99",
+    "url": "https://github.com/connabyss/bite/pull/182",
+    "title": "Say \"1 matching commit\" instead of \"1 matching commit(s)\" in bite ask",
+    "anchor": "hrithiksaini99",
+    "at": "2026-11-04T04:02:47-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 31,
+   "kind": "knot",
+   "params": {
+    "x": 0.34,
+    "y": 0.513,
+    "radius": 0.0503,
+    "spin": -0.5029
+   },
+   "born": 45,
+   "origin": {
+    "kind": "gift",
+    "who": "The-Aizen-404",
+    "url": "https://github.com/connabyss/bite/pull/192",
+    "title": "Reject unknown commit IDs passed to --only",
+    "anchor": "The-Aizen-404",
+    "at": "2026-11-04T12:41:59-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 32,
+   "kind": "shear",
+   "params": {
+    "angle": 0.3831,
+    "offset": -0.1732,
+    "width": 0.0303,
+    "slide": 0.3239
+   },
+   "born": 48,
+   "origin": {
+    "kind": "new"
+   },
+   "on": false
+  },
+  {
+   "id": 33,
+   "kind": "shear",
+   "params": {
+    "angle": 0.9805,
+    "offset": 0.1718,
+    "width": 0.0743,
+    "slide": 0.5511
+   },
+   "born": 50,
+   "origin": {
+    "kind": "copy",
+    "of": 18
+   },
+   "on": false
+  },
+  {
+   "id": 34,
+   "kind": "knot",
+   "params": {
+    "x": 0.5673,
+    "y": 0.7279,
+    "radius": 0.0694,
+    "spin": 0.5775
+   },
+   "born": 59,
+   "origin": {
+    "kind": "gift",
+    "who": "AneesFathima-A",
+    "url": "https://github.com/connabyss/bite/pull/224",
+    "title": "Add copy buttons for report badges",
+    "anchor": "AneesFathima-A",
+    "at": "2026-11-11T18:28:36-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 35,
+   "kind": "knot",
+   "params": {
+    "x": 0.3687,
+    "y": 0.4958,
+    "radius": 0.0679,
+    "spin": 0.384
+   },
+   "born": 64,
+   "origin": {
+    "kind": "gift",
+    "who": "abhishekrajv7-cmd",
+    "url": "https://github.com/connabyss/bite/pull/234",
+    "title": "fix(recent): refuse --jobs 0 instead of quietly using 1",
+    "anchor": "abhishekrajv7-cmd",
+    "at": "2026-11-13T03:36:46-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 36,
+   "kind": "knot",
+   "params": {
+    "x": 0.3538,
+    "y": 0.4284,
+    "radius": 0.0665,
+    "spin": 0.4627
+   },
+   "born": 65,
+   "origin": {
+    "kind": "gift",
+    "who": "abhishekrajv7-cmd",
+    "url": "https://github.com/connabyss/bite/pull/235",
+    "title": "fix(mcp): refuse unknown options with exit code 2 instead of starting server",
+    "anchor": "abhishekrajv7-cmd",
+    "at": "2026-11-13T03:39:54-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 37,
+   "kind": "knot",
+   "params": {
+    "x": 0.3302,
+    "y": 0.4917,
+    "radius": 0.0691,
+    "spin": 0.4676
+   },
+   "born": 71,
+   "origin": {
+    "kind": "gift",
+    "who": "abhishekrajv7-cmd",
+    "url": "https://github.com/connabyss/bite/pull/247",
+    "title": "fix(recent): refuse --suspects 0 instead of testing no claims",
+    "anchor": "abhishekrajv7-cmd",
+    "at": "2026-11-16T03:51:31-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 38,
+   "kind": "knot",
+   "params": {
+    "x": 0.4021,
+    "y": 0.5529,
+    "radius": 0.036,
+    "spin": 0.4854
+   },
+   "born": 81,
+   "origin": {
+    "kind": "gift",
+    "who": "abhishekrajv7-cmd",
+    "url": "https://github.com/connabyss/bite/pull/255",
+    "title": "fix(messages): use singular phrasing for single submodules, files, and changes",
+    "anchor": "abhishekrajv7-cmd",
+    "at": "2026-11-21T10:48:44-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 39,
+   "kind": "ring",
+   "params": {
+    "x": 0.576,
+    "y": 0.5004,
+    "radius": 0.0645,
+    "spin": 0.4204
+   },
+   "born": 82,
+   "origin": {
+    "kind": "gift",
+    "who": "imshah-id",
+    "url": "https://github.com/connabyss/trawl/pull/28",
+    "title": "fix(parser): explain how to wrap built-ins for sweep",
+    "anchor": "imshah-id",
+    "at": "2026-11-21T12:42:49-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 40,
+   "kind": "knot",
+   "params": {
+    "x": 0.3788,
+    "y": 0.5933,
+    "radius": 0.0697,
+    "spin": 0.4899
+   },
+   "born": 83,
+   "origin": {
+    "kind": "gift",
+    "who": "abhishekrajv7-cmd",
+    "url": "https://github.com/connabyss/bite/pull/256",
+    "title": "feat(report): add Bite cat SVG as browser tab favicon in report.html",
+    "anchor": "abhishekrajv7-cmd",
+    "at": "2026-11-21T12:46:14-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 41,
+   "kind": "knot",
+   "params": {
+    "x": 0.4204,
+    "y": 0.7462,
+    "radius": 0.0441,
+    "spin": 0.5586
+   },
+   "born": 85,
+   "origin": {
+    "kind": "gift",
+    "who": "TheLioN25",
+    "url": "https://github.com/connabyss/bite/pull/258",
+    "title": "feat(cli): show Bite cat in terminal on Bite-proof runs",
+    "anchor": "TheLioN25",
+    "at": "2026-11-21T17:25:44-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 42,
+   "kind": "ring",
+   "params": {
+    "x": 0.8541,
+    "y": 0.1445,
+    "radius": 0.0402,
+    "spin": -0.3884
+   },
+   "born": 86,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/trawl/pull/30",
+    "title": "fix(cli): say a missing program file or a folder in plain words",
+    "anchor": "200msEthan",
+    "at": "2026-11-22T23:01:46-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 43,
+   "kind": "ring",
+   "params": {
+    "x": 0.8437,
+    "y": 0.0731,
+    "radius": 0.0654,
+    "spin": 0.5135
+   },
+   "born": 88,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/trawl/pull/31",
+    "title": "feat(lib): add totient and sigma to the numbers library",
+    "anchor": "200msEthan",
+    "at": "2026-11-24T11:51:52-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 44,
+   "kind": "ring",
+   "params": {
+    "x": 0.4083,
+    "y": 0.6685,
+    "radius": 0.0626,
+    "spin": 0.429
+   },
+   "born": 89,
+   "origin": {
+    "kind": "gift",
+    "who": "siddesh-nexus",
+    "url": "https://github.com/connabyss/trawl/pull/35",
+    "title": "fix(cli): give every command-line argument a line of --help",
+    "anchor": "siddesh-nexus",
+    "at": "2026-11-24T17:26:13-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 45,
+   "kind": "ring",
+   "params": {
+    "x": 0.3891,
+    "y": 0.7304,
+    "radius": 0.0565,
+    "spin": 0.543
+   },
+   "born": 90,
+   "origin": {
+    "kind": "gift",
+    "who": "siddesh-nexus",
+    "url": "https://github.com/connabyss/trawl/pull/34",
+    "title": "feat(lib): add ndivisors and mobius to the numbers library",
+    "anchor": "siddesh-nexus",
+    "at": "2026-11-24T17:39:39-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 46,
+   "kind": "wave",
+   "params": {
+    "kx": 6.0,
+    "ky": 4.9722,
+    "phase": 3.5244,
+    "amp": 1.2
+   },
+   "born": 91,
+   "origin": {
+    "kind": "copy",
+    "of": 24
+   },
+   "on": false
+  },
+  {
+   "id": 47,
+   "kind": "dipole",
+   "params": {
+    "x": 0.5609,
+    "y": 0.3125,
+    "radius": 0.0395,
+    "spin": -0.4426
+   },
+   "born": 93,
+   "origin": {
+    "kind": "gift",
+    "who": "daocuong11",
+    "url": "https://github.com/connabyss/past-forever/pull/42",
+    "title": "feat(page): Ctrl+Enter runs the loop (#29)",
+    "anchor": "daocuong11",
+    "at": "2026-11-27T11:24:52-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 48,
+   "kind": "knot",
+   "params": {
+    "x": 0.813,
+    "y": 0.839,
+    "radius": 0.0385,
+    "spin": 0.4135
+   },
+   "born": 94,
+   "origin": {
+    "kind": "gift",
+    "who": "ZiadtahaM",
+    "url": "https://github.com/connabyss/bite/pull/272",
+    "title": "test: add an offline end-to-end npm project test (guarded and unguarded fix)",
+    "anchor": "ZiadtahaM",
+    "at": "2026-11-27T18:52:07-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 49,
+   "kind": "knot",
+   "params": {
+    "x": 0.6893,
+    "y": 0.3954,
+    "radius": 0.05,
+    "spin": 0.4467
+   },
+   "born": 95,
+   "origin": {
+    "kind": "gift",
+    "who": "Mugunth007",
+    "url": "https://github.com/connabyss/bite/pull/274",
+    "title": "fix: handle non-object package.json and scripts in guess_test_command",
+    "anchor": "Mugunth007",
+    "at": "2026-11-27T22:46:12-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 50,
+   "kind": "ring",
+   "params": {
+    "x": 0.664,
+    "y": 0.3454,
+    "radius": 0.057,
+    "spin": 0.504
+   },
+   "born": 96,
+   "origin": {
+    "kind": "gift",
+    "who": "Mugunth007",
+    "url": "https://github.com/connabyss/trawl/pull/49",
+    "title": "test: add tests for trawl repl",
+    "anchor": "Mugunth007",
+    "at": "2026-11-27T22:46:16-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 51,
+   "kind": "dipole",
+   "params": {
+    "x": 0.7069,
+    "y": 0.4714,
+    "radius": 0.0362,
+    "spin": -0.394
+   },
+   "born": 98,
+   "origin": {
+    "kind": "gift",
+    "who": "Mugunth007",
+    "url": "https://github.com/connabyss/past-forever/pull/44",
+    "title": "fix: reject 0 digits in show and sing",
+    "anchor": "Mugunth007",
+    "at": "2026-11-27T22:52:48-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 52,
+   "kind": "vortex",
+   "params": {
+    "x": 0.2081,
+    "y": 0.4207,
+    "spin": -0.3575,
+    "radius": 0.0488
+   },
+   "born": 99,
+   "origin": {
+    "kind": "new"
+   },
+   "on": false,
+   "when": {
+    "weekdays": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "id": 53,
+   "kind": "shear",
+   "params": {
+    "angle": 0.6515,
+    "offset": -0.0725,
+    "width": 0.0811,
+    "slide": 0.8
+   },
+   "born": 105,
+   "origin": {
+    "kind": "new"
+   },
+   "on": false
+  },
+  {
+   "id": 54,
+   "kind": "dipole",
+   "params": {
+    "x": 0.7089,
+    "y": 0.6989,
+    "radius": 0.0373,
+    "spin": -0.4887
+   },
+   "born": 108,
+   "origin": {
+    "kind": "gift",
+    "who": "mamoun123121314",
+    "url": "https://github.com/connabyss/past-forever/pull/58",
+    "title": "docs: use a stable check-count placeholder (#31)",
+    "anchor": "mamoun123121314",
+    "at": "2026-11-29T02:27:02-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 55,
+   "kind": "dipole",
+   "params": {
+    "x": 0.6772,
+    "y": 0.6725,
+    "radius": 0.0354,
+    "spin": 0.5466
+   },
+   "born": 109,
+   "origin": {
+    "kind": "gift",
+    "who": "mamoun123121314",
+    "url": "https://github.com/connabyss/past-forever/pull/57",
+    "title": "fix(cli): send stopped errors to stderr (#47)",
+    "anchor": "mamoun123121314",
+    "at": "2026-11-29T02:27:51-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 56,
+   "kind": "dipole",
+   "params": {
+    "x": 0.6707,
+    "y": 0.6863,
+    "radius": 0.062,
+    "spin": -0.5006
+   },
+   "born": 110,
+   "origin": {
+    "kind": "gift",
+    "who": "mamoun123121314",
+    "url": "https://github.com/connabyss/past-forever/pull/61",
+    "title": "fix(cli): plain error for a missing file or folder (#30)",
+    "anchor": "mamoun123121314",
+    "at": "2026-11-29T02:46:54-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 57,
+   "kind": "dipole",
+   "params": {
+    "x": 0.6673,
+    "y": 0.6832,
+    "radius": 0.0548,
+    "spin": 0.5137
+   },
+   "born": 111,
+   "origin": {
+    "kind": "gift",
+    "who": "mamoun123121314",
+    "url": "https://github.com/connabyss/past-forever/pull/62",
+    "title": "fix(errors): point five common slips at the right wording (#34)",
+    "anchor": "mamoun123121314",
+    "at": "2026-11-29T03:21:20-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 58,
+   "kind": "ring",
+   "params": {
+    "x": 0.6637,
+    "y": 0.7021,
+    "radius": 0.0596,
+    "spin": -0.5859
+   },
+   "born": 112,
+   "origin": {
+    "kind": "gift",
+    "who": "mamoun123121314",
+    "url": "https://github.com/connabyss/trawl/pull/60",
+    "title": "feat(editors): VS Code grammar for .trawl and .tide (#6)",
+    "anchor": "mamoun123121314",
+    "at": "2026-11-29T04:01:10-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 59,
+   "kind": "dipole",
+   "params": {
+    "x": 0.8829,
+    "y": 0.2014,
+    "radius": 0.0452,
+    "spin": -0.4278
+   },
+   "born": 113,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/past-forever/pull/63",
+    "title": "fix(cli): read a program from a pipe, and stop on an unknown flag",
+    "anchor": "200msEthan",
+    "at": "2026-11-29T09:57:07-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 60,
+   "kind": "shear",
+   "params": {
+    "angle": 0.5175,
+    "offset": -0.2202,
+    "width": 0.1147,
+    "slide": 0.4013
+   },
+   "born": 115,
+   "origin": {
+    "kind": "copy",
+    "of": 53
+   },
+   "on": true,
+   "when": {
+    "fails_at_least": 5
+   }
+  },
+  {
+   "id": 61,
+   "kind": "wave",
+   "params": {
+    "kx": 0.7913,
+    "ky": -1.2032,
+    "phase": 1.419,
+    "amp": 0.2641
+   },
+   "born": 116,
+   "origin": {
+    "kind": "copy",
+    "of": 15
+   },
+   "on": true
+  },
+  {
+   "id": 63,
+   "kind": "dipole",
+   "params": {
+    "x": 0.8164,
+    "y": 0.1025,
+    "radius": 0.065,
+    "spin": -0.4957
+   },
+   "born": 119,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/past-forever/pull/70",
+    "title": "feat(cli): add --json so programs can read the answers (#48)",
+    "anchor": "200msEthan",
+    "at": "2026-11-30T21:51:03-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 64,
+   "kind": "ring",
+   "params": {
+    "x": 0.8089,
+    "y": 0.1433,
+    "radius": 0.0412,
+    "spin": 0.5097
+   },
+   "born": 120,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/trawl/pull/67",
+    "title": "fix(editors): highlight a word written right before a # comment (#61)",
+    "anchor": "200msEthan",
+    "at": "2026-11-30T21:51:08-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 65,
+   "kind": "ring",
+   "params": {
+    "x": 0.8108,
+    "y": 0.1897,
+    "radius": 0.0384,
+    "spin": 0.4671
+   },
+   "born": 130,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/trawl/pull/77",
+    "title": "docs(examples): Kaprekar's routine reaches 6174",
+    "anchor": "200msEthan",
+    "at": "2026-12-02T16:08:54-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 66,
+   "kind": "dipole",
+   "params": {
+    "x": 0.9038,
+    "y": 0.1625,
+    "radius": 0.0692,
+    "spin": 0.457
+   },
+   "born": 131,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/past-forever/pull/82",
+    "title": "feat(playground): a calculator-checkable 1 \u00f7 13 example",
+    "anchor": "200msEthan",
+    "at": "2026-12-02T16:08:59-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 67,
+   "kind": "dipole",
+   "params": {
+    "x": 0.337,
+    "y": 0.2233,
+    "radius": 0.0377,
+    "spin": -0.5584
+   },
+   "born": 132,
+   "origin": {
+    "kind": "gift",
+    "who": "baditra-ops",
+    "url": "https://github.com/connabyss/past-forever/pull/93",
+    "title": "feat: add power towers example and comprehensive test suite",
+    "anchor": "baditra-ops",
+    "at": "2026-12-03T02:22:12-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 68,
+   "kind": "knot",
+   "params": {
+    "x": 0.4352,
+    "y": 0.4808,
+    "radius": 0.0594,
+    "spin": -0.4867
+   },
+   "born": 133,
+   "origin": {
+    "kind": "gift",
+    "who": "Beehtrix",
+    "url": "https://github.com/connabyss/bite/pull/314",
+    "title": "fix(recent): suggest the subcommand when one is mistyped",
+    "anchor": "Beehtrix",
+    "at": "2026-12-03T02:55:31-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 69,
+   "kind": "ring",
+   "params": {
+    "x": 0.4687,
+    "y": 0.4689,
+    "radius": 0.0368,
+    "spin": -0.5087
+   },
+   "born": 138,
+   "origin": {
+    "kind": "gift",
+    "who": "Beehtrix",
+    "url": "https://github.com/connabyss/trawl/pull/93",
+    "title": "fix(lang): suggest the right word for CAPS LOCK and a missing space",
+    "anchor": "Beehtrix",
+    "at": "2026-12-03T03:14:15-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 70,
+   "kind": "knot",
+   "params": {
+    "x": 0.4118,
+    "y": 0.5486,
+    "radius": 0.053,
+    "spin": -0.5001
+   },
+   "born": 140,
+   "origin": {
+    "kind": "gift",
+    "who": "Beehtrix",
+    "url": "https://github.com/connabyss/bite/pull/313",
+    "title": "fix(recent): say so when a repo has no commits yet",
+    "anchor": "Beehtrix",
+    "at": "2026-12-03T03:17:42-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 71,
+   "kind": "shear",
+   "params": {
+    "angle": 0.3059,
+    "offset": -0.0576,
+    "width": 0.0314,
+    "slide": -0.4523
+   },
+   "born": 141,
+   "origin": {
+    "kind": "new"
+   },
+   "on": false
+  },
+  {
+   "id": 72,
+   "kind": "dipole",
+   "params": {
+    "x": 0.306,
+    "y": 0.1925,
+    "radius": 0.0417,
+    "spin": -0.4576
+   },
+   "born": 143,
+   "origin": {
+    "kind": "gift",
+    "who": "baditra-ops",
+    "url": "https://github.com/connabyss/past-forever/pull/100",
+    "title": "docs(examples): add repunits for 1 through 9",
+    "anchor": "baditra-ops",
+    "at": "2026-12-03T09:03:42-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 73,
+   "kind": "wave",
+   "params": {
+    "kx": 1.2045,
+    "ky": -2.8513,
+    "phase": 4.3445,
+    "amp": 1.1295
+   },
+   "born": 144,
+   "origin": {
+    "kind": "copy",
+    "of": 24
+   },
+   "on": true,
+   "when": {
+    "hours": [
+     23,
+     9
+    ]
+   }
+  },
+  {
+   "id": 74,
+   "kind": "ring",
+   "params": {
+    "x": 0.1396,
+    "y": 0.261,
+    "radius": 0.0446,
+    "spin": -0.3533
+   },
+   "born": 145,
+   "origin": {
+    "kind": "gift",
+    "who": "harshita-aggarwal",
+    "url": "https://github.com/connabyss/trawl/pull/95",
+    "title": "feat(examples): amicable pairs",
+    "anchor": "harshita-aggarwal",
+    "at": "2026-12-03T21:01:26-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 75,
+   "kind": "dipole",
+   "params": {
+    "x": 0.3225,
+    "y": 0.3024,
+    "radius": 0.0368,
+    "spin": 0.4513
+   },
+   "born": 146,
+   "origin": {
+    "kind": "gift",
+    "who": "baditra-ops",
+    "url": "https://github.com/connabyss/past-forever/pull/103",
+    "title": "feat: add test suite and non-settling loop example",
+    "anchor": "baditra-ops",
+    "at": "2026-12-04T00:43:50-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 76,
+   "kind": "dipole",
+   "params": {
+    "x": 0.376,
+    "y": 0.259,
+    "radius": 0.0527,
+    "spin": 0.3557
+   },
+   "born": 147,
+   "origin": {
+    "kind": "gift",
+    "who": "baditra-ops",
+    "url": "https://github.com/connabyss/past-forever/pull/104",
+    "title": "test: add sevenths example and test suite",
+    "anchor": "baditra-ops",
+    "at": "2026-12-04T01:07:44-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 77,
+   "kind": "ring",
+   "params": {
+    "x": 0.5685,
+    "y": 0.4038,
+    "radius": 0.0621,
+    "spin": -0.4276
+   },
+   "born": 156,
+   "origin": {
+    "kind": "gift",
+    "who": "VENKATESH7569",
+    "url": "https://github.com/connabyss/trawl/pull/99",
+    "title": "perf(interp): speed up long counting loops",
+    "anchor": "VENKATESH7569",
+    "at": "2026-12-05T03:02:21-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 78,
+   "kind": "dipole",
+   "params": {
+    "x": 0.8037,
+    "y": 0.1773,
+    "radius": 0.0481,
+    "spin": -0.4567
+   },
+   "born": 158,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/past-forever/pull/108",
+    "title": "docs(examples): the nine numbers that are their own cube",
+    "anchor": "200msEthan",
+    "at": "2026-12-06T02:32:16-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 79,
+   "kind": "ring",
+   "params": {
+    "x": 0.8396,
+    "y": 0.04,
+    "radius": 0.0508,
+    "spin": 0.5995
+   },
+   "born": 159,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/trawl/pull/100",
+    "title": "docs(examples): Armstrong numbers below 100,000",
+    "anchor": "200msEthan",
+    "at": "2026-12-06T02:32:20-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 80,
+   "kind": "shear",
+   "params": {
+    "angle": 0.2817,
+    "offset": -0.1602,
+    "width": 0.0877,
+    "slide": 0.278
+   },
+   "born": 160,
+   "origin": {
+    "kind": "copy",
+    "of": 53
+   },
+   "on": true
+  },
+  {
+   "id": 81,
+   "kind": "ring",
+   "params": {
+    "x": 0.7315,
+    "y": 0.3973,
+    "radius": 0.0399,
+    "spin": 0.5837
+   },
+   "born": 164,
+   "origin": {
+    "kind": "gift",
+    "who": "Mugunth007",
+    "url": "https://github.com/connabyss/trawl/pull/102",
+    "title": "feat(examples): add palindromic primes example",
+    "anchor": "Mugunth007",
+    "at": "2026-12-06T09:03:23-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 82,
+   "kind": "knot",
+   "params": {
+    "x": 0.7198,
+    "y": 0.3215,
+    "radius": 0.0366,
+    "spin": -0.4765
+   },
+   "born": 166,
+   "origin": {
+    "kind": "gift",
+    "who": "Mugunth007",
+    "url": "https://github.com/connabyss/bite/pull/327",
+    "title": "feat: guess deno test for Deno projects (#277)",
+    "anchor": "Mugunth007",
+    "at": "2026-12-06T10:41:35-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 83,
+   "kind": "ring",
+   "params": {
+    "x": 0.1524,
+    "y": 0.3305,
+    "radius": 0.0459,
+    "spin": -0.4359
+   },
+   "born": 170,
+   "origin": {
+    "kind": "gift",
+    "who": "harshita-aggarwal",
+    "url": "https://github.com/connabyss/trawl/pull/107",
+    "title": "feat(examples): happy numbers",
+    "anchor": "harshita-aggarwal",
+    "at": "2026-12-06T17:14:36-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 84,
+   "kind": "shear",
+   "params": {
+    "angle": 0.459,
+    "offset": 0.1804,
+    "width": 0.0789,
+    "slide": -0.3776
+   },
+   "born": 172,
+   "origin": {
+    "kind": "copy",
+    "of": 8
+   },
+   "on": true
+  },
+  {
+   "id": 85,
+   "kind": "ring",
+   "params": {
+    "x": 0.8519,
+    "y": 0.04,
+    "radius": 0.0412,
+    "spin": 0.4325
+   },
+   "born": 174,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/trawl/pull/114",
+    "title": "feat(examples): perfect numbers below 10,000",
+    "anchor": "200msEthan",
+    "at": "2026-12-07T13:25:01-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 86,
+   "kind": "knot",
+   "params": {
+    "x": 0.8823,
+    "y": 0.811,
+    "radius": 0.0528,
+    "spin": -0.4557
+   },
+   "born": 176,
+   "origin": {
+    "kind": "gift",
+    "who": "8Ashwinee",
+    "url": "https://github.com/connabyss/bite/pull/328",
+    "title": "Fix detection of skipped Node.js tests",
+    "anchor": "8Ashwinee",
+    "at": "2026-12-07T15:55:09-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 87,
+   "kind": "dipole",
+   "params": {
+    "x": 0.7958,
+    "y": 0.1425,
+    "radius": 0.0484,
+    "spin": 0.5672
+   },
+   "born": 177,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/past-forever/pull/117",
+    "title": "docs(guide): why two non-zero numbers can multiply to 0",
+    "anchor": "200msEthan",
+    "at": "2026-12-07T19:52:49-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 88,
+   "kind": "shear",
+   "params": {
+    "angle": 0.6899,
+    "offset": 0.1764,
+    "width": 0.0746,
+    "slide": 0.8
+   },
+   "born": 179,
+   "origin": {
+    "kind": "copy",
+    "of": 80
+   },
+   "on": true
+  },
+  {
+   "id": 89,
+   "kind": "wave",
+   "params": {
+    "kx": 1.6476,
+    "ky": 1.8933,
+    "phase": 0.6722,
+    "amp": 0.5135
+   },
+   "born": 181,
+   "origin": {
+    "kind": "copy",
+    "of": 15
+   },
+   "on": true
+  },
+  {
+   "id": 90,
+   "kind": "wave",
+   "params": {
+    "kx": -1.0272,
+    "ky": 1.9791,
+    "phase": 3.5619,
+    "amp": 0.4353
+   },
+   "born": 182,
+   "origin": {
+    "kind": "new"
+   },
+   "on": true
+  },
+  {
+   "id": 91,
+   "kind": "knot",
+   "params": {
+    "x": 0.3691,
+    "y": 0.7571,
+    "radius": 0.05,
+    "spin": -0.5468
+   },
+   "born": 184,
+   "origin": {
+    "kind": "gift",
+    "who": "arpitgoswami",
+    "url": "https://github.com/connabyss/bite/pull/297",
+    "title": "fix(live): name the test that noticed when node writes TAP or spec output",
+    "anchor": "arpitgoswami",
+    "at": "2026-12-08T01:04:02-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 92,
+   "kind": "spiral",
+   "params": {
+    "x": 0.4092,
+    "y": 0.3143,
+    "radius": 0.1509,
+    "spin": 1.3291
+   },
+   "born": 190,
+   "origin": {
+    "kind": "shiny",
+    "url": "https://github.com/connabyss/trawl/actions/runs/48001191533",
+    "at": "2026-12-08T01:18:51-05:00"
+   },
+   "on": true,
+   "permanent": true,
+   "shiny": true
+  },
+  {
+   "id": 93,
+   "kind": "ring",
+   "params": {
+    "x": 0.5479,
+    "y": 0.3442,
+    "radius": 0.051,
+    "spin": 0.3889
+   },
+   "born": 191,
+   "origin": {
+    "kind": "gift",
+    "who": "VENKATESH7569",
+    "url": "https://github.com/connabyss/trawl/pull/125",
+    "title": "feat: add longest Collatz chain example",
+    "anchor": "VENKATESH7569",
+    "at": "2026-12-08T03:01:39-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 94,
+   "kind": "dipole",
+   "params": {
+    "x": 0.889,
+    "y": 0.04,
+    "radius": 0.052,
+    "spin": 0.4091
+   },
+   "born": 192,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/past-forever/pull/144",
+    "title": "docs(examples): add elevenths, 1/11 through 10/11 side by side",
+    "anchor": "200msEthan",
+    "at": "2026-12-08T12:47:11-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 95,
+   "kind": "knot",
+   "params": {
+    "x": 0.323,
+    "y": 0.5732,
+    "radius": 0.0376,
+    "spin": 0.3515
+   },
+   "born": 193,
+   "origin": {
+    "kind": "gift",
+    "who": "dongheun89",
+    "url": "https://github.com/connabyss/bite/pull/371",
+    "title": "fix(recent): skip a revert of a commit in the same run",
+    "anchor": "dongheun89",
+    "at": "2026-12-09T01:27:38-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 96,
+   "kind": "vortex",
+   "params": {
+    "x": 0.4475,
+    "y": 0.9045,
+    "spin": -0.6634,
+    "radius": 0.1114
+   },
+   "born": 195,
+   "origin": {
+    "kind": "new"
+   },
+   "on": true
+  },
+  {
+   "id": 97,
+   "kind": "knot",
+   "params": {
+    "x": 0.3195,
+    "y": 0.4986,
+    "radius": 0.0412,
+    "spin": 0.5956
+   },
+   "born": 196,
+   "origin": {
+    "kind": "gift",
+    "who": "dongheun89",
+    "url": "https://github.com/connabyss/bite/pull/383",
+    "title": "fix(recent): read deeply nested Python as unparseable instead of crashing",
+    "anchor": "dongheun89",
+    "at": "2026-12-09T22:53:54-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 98,
+   "kind": "knot",
+   "params": {
+    "x": 0.2812,
+    "y": 0.7067,
+    "radius": 0.0587,
+    "spin": 0.38
+   },
+   "born": 197,
+   "origin": {
+    "kind": "gift",
+    "who": "chenxiaokeng666-prog",
+    "url": "https://github.com/connabyss/bite/pull/382",
+    "title": "fix(ci): run the README smoke Mac job on macos-15-intel (#378)",
+    "anchor": "chenxiaokeng666-prog",
+    "at": "2026-12-09T23:02:27-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 99,
+   "kind": "ring",
+   "params": {
+    "x": 0.5997,
+    "y": 0.3688,
+    "radius": 0.1117,
+    "spin": -0.4529
+   },
+   "born": 199,
+   "origin": {
+    "kind": "new"
+   },
+   "on": true
+  },
+  {
+   "id": 100,
+   "kind": "ring",
+   "params": {
+    "x": 0.8142,
+    "y": 0.2488,
+    "radius": 0.0687,
+    "spin": -0.4561
+   },
+   "born": 200,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/trawl/pull/145",
+    "title": "feat(lib): add lcm to stdlib and binomial to numbers (#52)",
+    "anchor": "200msEthan",
+    "at": "2026-12-10T15:30:11-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 101,
+   "kind": "dipole",
+   "params": {
+    "x": 0.8392,
+    "y": 0.04,
+    "radius": 0.0459,
+    "spin": -0.391
+   },
+   "born": 201,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/past-forever/pull/164",
+    "title": "feat(page): 33 more Today's loops (#49)",
+    "anchor": "200msEthan",
+    "at": "2026-12-10T15:30:33-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 102,
+   "kind": "vortex",
+   "params": {
+    "x": 0.1999,
+    "y": 0.722,
+    "spin": 0.2725,
+    "radius": 0.123
+   },
+   "born": 205,
+   "origin": {
+    "kind": "new"
+   },
+   "on": true
+  },
+  {
+   "id": 103,
+   "kind": "wave",
+   "params": {
+    "kx": 0.6506,
+    "ky": 2.1816,
+    "phase": 5.8796,
+    "amp": 0.3225
+   },
+   "born": 206,
+   "origin": {
+    "kind": "copy",
+    "of": 15
+   },
+   "on": true
+  },
+  {
+   "id": 104,
+   "kind": "wave",
+   "params": {
+    "kx": 0.2759,
+    "ky": -0.5735,
+    "phase": 5.9301,
+    "amp": 0.1
+   },
+   "born": 208,
+   "origin": {
+    "kind": "copy",
+    "of": 89
+   },
+   "on": true
+  },
+  {
+   "id": 105,
+   "kind": "ring",
+   "params": {
+    "x": 0.1409,
+    "y": 0.4353,
+    "radius": 0.0599,
+    "spin": 0.4544
+   },
+   "born": 210,
+   "origin": {
+    "kind": "gift",
+    "who": "mohamednabel91",
+    "url": "https://github.com/connabyss/trawl/pull/160",
+    "title": "feat(cli): trawl run --trace shows the stack after every word",
+    "anchor": "mohamednabel91",
+    "at": "2026-12-11T00:14:06-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 106,
+   "kind": "shear",
+   "params": {
+    "angle": 0.7158,
+    "offset": 0.0903,
+    "width": 0.0859,
+    "slide": 0.5726
+   },
+   "born": 213,
+   "origin": {
+    "kind": "new"
+   },
+   "on": true
+  },
+  {
+   "id": 107,
+   "kind": "ring",
+   "params": {
+    "x": 0.1082,
+    "y": 0.4154,
+    "radius": 0.0356,
+    "spin": -0.4233
+   },
+   "born": 217,
+   "origin": {
+    "kind": "gift",
+    "who": "mohamednabel91",
+    "url": "https://github.com/connabyss/trawl/pull/166",
+    "title": "feat(robots): the flaky-test hunter files one starter issue per flaky test",
+    "anchor": "mohamednabel91",
+    "at": "2026-12-11T03:25:04-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 108,
+   "kind": "knot",
+   "params": {
+    "x": 0.1499,
+    "y": 0.3524,
+    "radius": 0.0613,
+    "spin": 0.4917
+   },
+   "born": 218,
+   "origin": {
+    "kind": "gift",
+    "who": "mohamednabel91",
+    "url": "https://github.com/connabyss/bite/pull/413",
+    "title": "feat(robots): the tech-debt scout files one starter issue for the longest function",
+    "anchor": "mohamednabel91",
+    "at": "2026-12-11T10:08:07-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 109,
+   "kind": "knot",
+   "params": {
+    "x": 0.3813,
+    "y": 0.3465,
+    "radius": 0.0383,
+    "spin": -0.4702
+   },
+   "born": 219,
+   "origin": {
+    "kind": "gift",
+    "who": "Aaqibhafeezkhan",
+    "url": "https://github.com/connabyss/bite/pull/414",
+    "title": "fix(recent): stamp perfect share cards",
+    "anchor": "Aaqibhafeezkhan",
+    "at": "2026-12-11T10:37:06-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 110,
+   "kind": "knot",
+   "params": {
+    "x": 0.1299,
+    "y": 0.3452,
+    "radius": 0.0578,
+    "spin": -0.4961
+   },
+   "born": 220,
+   "origin": {
+    "kind": "gift",
+    "who": "mohamednabel91",
+    "url": "https://github.com/connabyss/bite/pull/417",
+    "title": "fix(robots): don't re-file a scout issue closed in the last 90 days",
+    "anchor": "mohamednabel91",
+    "at": "2026-12-11T12:13:14-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 111,
+   "kind": "knot",
+   "params": {
+    "x": 0.4186,
+    "y": 0.7373,
+    "radius": 0.0631,
+    "spin": 0.5712
+   },
+   "born": 221,
+   "origin": {
+    "kind": "gift",
+    "who": "flaviomartil",
+    "url": "https://github.com/connabyss/bite/pull/416",
+    "title": "docs(i18n): add Indonesian README translation",
+    "anchor": "flaviomartil",
+    "at": "2026-12-11T12:33:20-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 112,
+   "kind": "dipole",
+   "params": {
+    "x": 0.9191,
+    "y": 0.1461,
+    "radius": 0.0513,
+    "spin": -0.3743
+   },
+   "born": 222,
+   "origin": {
+    "kind": "gift",
+    "who": "200msEthan",
+    "url": "https://github.com/connabyss/past-forever/pull/189",
+    "title": "docs(page): say the Graham wonder answer in plain words (#172)",
+    "anchor": "200msEthan",
+    "at": "2026-12-11T13:31:08-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 113,
+   "kind": "knot",
+   "params": {
+    "x": 0.4107,
+    "y": 0.3841,
+    "radius": 0.0661,
+    "spin": -0.4076
+   },
+   "born": 223,
+   "origin": {
+    "kind": "gift",
+    "who": "Aaqibhafeezkhan",
+    "url": "https://github.com/connabyss/bite/pull/430",
+    "title": "feat: add Bite live pre-commit hook",
+    "anchor": "Aaqibhafeezkhan",
+    "at": "2026-12-11T22:27:23-05:00"
+   },
+   "on": true,
+   "permanent": true
+  },
+  {
+   "id": 114,
+   "kind": "wave",
+   "params": {
+    "kx": 1.5307,
+    "ky": 3.259,
+    "phase": 4.9519,
+    "amp": 0.737
+   },
+   "born": 224,
+   "origin": {
+    "kind": "copy",
+    "of": 89
+   },
+   "on": true
+  },
+  {
+   "id": 115,
+   "kind": "shear",
+   "params": {
+    "angle": -0.5851,
+    "offset": -0.3239,
+    "width": 0.0421,
+    "slide": 0.3459
+   },
+   "born": 225,
+   "origin": {
+    "kind": "new"
+   },
+   "on": true
+  },
+  {
+   "id": 116,
+   "kind": "knot",
+   "params": {
+    "x": 0.0968,
+    "y": 0.4134,
+    "radius": 0.0582,
+    "spin": 0.4725
+   },
+   "born": 227,
+   "origin": {
+    "kind": "gift",
+    "who": "mohamednabel91",
+    "url": "https://github.com/connabyss/bite/pull/455",
+    "title": "feat(robots): license check for dependencies, with a badge file",
+    "anchor": "mohamednabel91",
+    "at": "2026-12-12T06:01:50-05:00"
+   },
+   "on": true,
+   "permanent": true
+  }
+ ],
+ "seen": [
+  "pr:connabyss/bite#18",
+  "pr:connabyss/bite#19",
+  "run:41012077675",
+  "run:41101495269",
+  "run:41102211755",
+  "run:41108970033",
+  "run:41109197019",
+  "run:41109359126",
+  "run:41109384185",
+  "run:41110059416",
+  "run:41113262542",
+  "run:41162054916",
+  "run:41163640214",
+  "run:41166434640",
+  "run:41166434676",
+  "run:41166604296",
+  "run:41173456893",
+  "run:41224066323",
+  "run:41224256682",
+  "run:41254933340",
+  "run:41275457639",
+  "run:41275677939",
+  "run:41279648805",
+  "run:41278240490",
+  "run:41278611940",
+  "run:41278646125",
+  "run:41361225153",
+  "run:41361801262",
+  "run:41387705355",
+  "run:41388431428",
+  "run:41397070807",
+  "run:41500411256",
+  "run:41542958189",
+  "run:41545142475",
+  "run:41545533284",
+  "run:41576983728",
+  "run:41577582878",
+  "run:41780451766",
+  "run:41791093908",
+  "run:41791093984",
+  "run:41791135382",
+  "run:41791135384",
+  "run:41794030189",
+  "run:41794030196",
+  "run:41794030260",
+  "run:41796290493",
+  "pr:connabyss/bite#165",
+  "pr:connabyss/bite#163",
+  "pr:connabyss/bite#164",
+  "run:41799340244",
+  "run:41803099587",
+  "pr:connabyss/bite#180",
+  "pr:connabyss/bite#181",
+  "pr:connabyss/bite#182",
+  "run:41805594187",
+  "run:41866793313",
+  "run:41879526406",
+  "pr:connabyss/bite#192",
+  "run:41964415195",
+  "run:41964769737",
+  "run:42094430294",
+  "run:42142728899",
+  "run:42142728903",
+  "run:42142728947",
+  "run:42142728987",
+  "run:42143866087",
+  "run:42143866091",
+  "run:42143866119",
+  "run:42143866272",
+  "run:42144269551",
+  "run:42144269552",
+  "run:42144269561",
+  "run:42144269707",
+  "run:42144407404",
+  "pr:connabyss/bite#224",
+  "run:43389275473",
+  "run:43390833234",
+  "pr:connabyss/bite#234",
+  "pr:connabyss/bite#235",
+  "run:43671485624",
+  "run:43671497715",
+  "run:43704863870",
+  "run:43706355439",
+  "run:43750785940",
+  "pr:connabyss/bite#247",
+  "run:44428238438",
+  "run:44428767301",
+  "run:44447478207",
+  "run:44447901728",
+  "run:44452271650",
+  "run:44834555867",
+  "pr:connabyss/bite#255",
+  "pr:connabyss/trawl#28",
+  "pr:connabyss/bite#256",
+  "run:44935325009",
+  "pr:connabyss/bite#258",
+  "pr:connabyss/trawl#30",
+  "pr:connabyss/trawl#31",
+  "pr:connabyss/trawl#35",
+  "pr:connabyss/trawl#34",
+  "run:45922849619",
+  "run:45965144227",
+  "pr:connabyss/past-forever#42",
+  "pr:connabyss/bite#272",
+  "pr:connabyss/bite#274",
+  "pr:connabyss/trawl#49",
+  "run:46104428928",
+  "pr:connabyss/past-forever#44",
+  "run:46226446353",
+  "run:46227274451",
+  "run:46227276809",
+  "run:46231528427",
+  "run:46231915314",
+  "run:46233048811",
+  "run:46233148183",
+  "run:46233949193",
+  "run:46234145618",
+  "run:46234248257",
+  "run:46234717211",
+  "run:46237207347",
+  "run:46237207383",
+  "run:46237207417",
+  "run:46237777216",
+  "run:46237777218",
+  "run:46237777222",
+  "pr:connabyss/past-forever#58",
+  "pr:connabyss/past-forever#57",
+  "run:46238215247",
+  "run:46238215262",
+  "pr:connabyss/past-forever#61",
+  "pr:connabyss/past-forever#62",
+  "pr:connabyss/trawl#60",
+  "pr:connabyss/past-forever#63",
+  "run:46463422372",
+  "run:46483672938",
+  "run:46488307155",
+  "run:46506458370",
+  "run:46536070341",
+  "pr:connabyss/past-forever#70",
+  "pr:connabyss/trawl#67",
+  "run:46817618422",
+  "run:46817725026",
+  "run:46818068944",
+  "run:46824239343",
+  "run:46824563943",
+  "run:46824603336",
+  "run:46824663199",
+  "run:46824727620",
+  "run:46824831172",
+  "run:46825623104",
+  "run:46825632939",
+  "run:46826372118",
+  "run:46826527186",
+  "run:46828476351",
+  "run:46829523979",
+  "run:46830261165",
+  "run:46831213709",
+  "run:46831566339",
+  "run:46831904667",
+  "run:46833951135",
+  "run:46839745395",
+  "pr:connabyss/trawl#77",
+  "pr:connabyss/past-forever#82",
+  "pr:connabyss/past-forever#93",
+  "pr:connabyss/bite#314",
+  "run:47063585809",
+  "run:47063809398",
+  "run:47064275145",
+  "run:47064614580",
+  "pr:connabyss/trawl#93",
+  "run:47065172078",
+  "pr:connabyss/bite#313",
+  "run:47065375344",
+  "run:47065503214",
+  "pr:connabyss/past-forever#100",
+  "run:47192045837",
+  "run:47192045977",
+  "run:47192046072",
+  "run:47192046351",
+  "pr:connabyss/trawl#95",
+  "pr:connabyss/past-forever#103",
+  "pr:connabyss/past-forever#104",
+  "run:47295244490",
+  "run:47297227120",
+  "run:47298947768",
+  "run:47301018375",
+  "run:47467363516",
+  "run:47467363522",
+  "run:47467363533",
+  "run:47467363549",
+  "pr:connabyss/trawl#99",
+  "pr:connabyss/past-forever#108",
+  "pr:connabyss/trawl#100",
+  "run:47623931617",
+  "run:47625242094",
+  "run:47641004048",
+  "run:47644671939",
+  "pr:connabyss/trawl#102",
+  "run:47658554712",
+  "pr:connabyss/bite#327",
+  "run:47674157931",
+  "run:47675021225",
+  "run:47675585939",
+  "run:47677108911",
+  "run:47684567811",
+  "pr:connabyss/trawl#107",
+  "run:47808587991",
+  "run:47809308494",
+  "run:47809350500",
+  "pr:connabyss/trawl#114",
+  "run:47904620483",
+  "pr:connabyss/bite#328",
+  "pr:connabyss/past-forever#117",
+  "run:47983370915",
+  "run:47984964271",
+  "run:47987981519",
+  "run:47987981529",
+  "run:47987981575",
+  "run:47987981578",
+  "run:47992529376",
+  "run:47993172881",
+  "pr:connabyss/bite#297",
+  "run:47999189256",
+  "run:47999721656",
+  "run:47999721720",
+  "run:47999721730",
+  "run:47999721812",
+  "run:48001191533",
+  "run:48001444356",
+  "run:48001571580",
+  "run:48001571614",
+  "run:48003122185",
+  "run:48003962347",
+  "run:48013086837",
+  "run:48013610929",
+  "run:48013785387",
+  "run:48015119864",
+  "pr:connabyss/trawl#125",
+  "run:48017430373",
+  "run:48019203543",
+  "run:48021865532",
+  "run:48025222055",
+  "run:48026325428",
+  "pr:connabyss/past-forever#144",
+  "run:48222834549",
+  "run:48228757633",
+  "pr:connabyss/bite#371",
+  "run:48274424205",
+  "run:48360036897",
+  "pr:connabyss/bite#383",
+  "pr:connabyss/bite#382",
+  "run:48558717627",
+  "run:48601096192",
+  "pr:connabyss/trawl#145",
+  "pr:connabyss/past-forever#164",
+  "run:48675759534",
+  "run:48677146962",
+  "run:48677147307",
+  "run:48677147875",
+  "run:48677297720",
+  "run:48677298525",
+  "run:48680078123",
+  "run:48680079086",
+  "run:48715026449",
+  "run:48716581952",
+  "run:48716825319",
+  "run:48717593000",
+  "run:48718548949",
+  "pr:connabyss/trawl#160",
+  "run:48719869477",
+  "run:48720279787",
+  "run:48721827682",
+  "run:48722755558",
+  "run:48723199983",
+  "run:48725433192",
+  "pr:connabyss/trawl#166",
+  "pr:connabyss/bite#413",
+  "pr:connabyss/bite#414",
+  "pr:connabyss/bite#417",
+  "pr:connabyss/bite#416",
+  "run:48840413480",
+  "pr:connabyss/past-forever#189",
+  "run:48882174624",
+  "pr:connabyss/bite#430",
+  "run:48938703367",
+  "run:48939689742",
+  "run:48946955169",
+  "pr:connabyss/bite#455"
+ ],
+ "day": "2026-12-12",
+ "day_fails": 3,
+ "day_mutations": 3,
+ "born": "2026-10-29",
+ "milestones": [
+  {
+   "key": "a13",
+   "label": "Trawl finds a(13) of A343507",
+   "shape": "spiral",
+   "woke": false
+  },
+  {
+   "key": "stars10:connabyss/past-forever",
+   "label": "Past Forever reaches 10 stars",
+   "shape": "ring",
+   "woke": false
+  },
+  {
+   "key": "stars10:connabyss/trawl",
+   "label": "Trawl reaches 10 stars",
+   "shape": "ring",
+   "woke": false
+  },
+  {
+   "key": "stars10:connabyss/bite",
+   "label": "Bite reaches 10 stars",
+   "shape": "ring",
+   "woke": false
+  },
+  {
+   "key": "gifts100",
+   "label": "the 100th merged pull request from someone else",
+   "shape": "knot",
+   "woke": false
+  },
+  {
+   "key": "year1",
+   "label": "the art's first birthday",
+   "shape": "spiral",
+   "woke": false
+  }
+ ]
+}

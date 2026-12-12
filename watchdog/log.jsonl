@@ -98,3 +98,7 @@
 {"at": "2026-12-12T10:24Z", "repo": "connabyss/bite", "workflow": "welcome keeper", "why": "missed the Sat 06:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}
 {"at": "2026-12-12T10:24Z", "repo": "connabyss/trawl", "workflow": "welcome keeper", "why": "missed the Sat 06:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}
 {"at": "2026-12-12T11:33Z", "repo": "connabyss/past-forever", "workflow": "welcome keeper", "why": "missed the Sat 06:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}
+{"at": "2026-12-12T12:43Z", "repo": "connabyss/connabyss", "workflow": "Insights", "why": "missed the Sat 09:29 UTC run", "result": "restarted"}
+{"at": "2026-12-12T12:43Z", "repo": "connabyss/past-forever", "workflow": "scorecard", "why": "missed the Sat 09:23 UTC run", "result": "left to the Robot manager (bite issue 407)"}
+{"at": "2026-12-12T12:43Z", "repo": "connabyss/bite", "workflow": "scorecard", "why": "missed the Sat 09:23 UTC run", "result": "left to the Robot manager (bite issue 407)"}
+{"at": "2026-12-12T12:43Z", "repo": "connabyss/trawl", "workflow": "scorecard", "why": "missed the Sat 09:23 UTC run", "result": "left to the Robot manager (bite issue 407)"}

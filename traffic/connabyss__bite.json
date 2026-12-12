@@ -187,6 +187,28 @@
     "count": 1,
     "uniques": 1
    }
+  ],
+  "2026-12-12": [
+   {
+    "from": "github.com",
+    "count": 159,
+    "uniques": 7
+   },
+   {
+    "from": "ai-testing-platform.anker-launch.com",
+    "count": 3,
+    "uniques": 2
+   },
+   {
+    "from": "connabyss.github.io",
+    "count": 2,
+    "uniques": 1
+   },
+   {
+    "from": "deepwiki.com",
+    "count": 1,
+    "uniques": 1
+   }
   ]
  },
  "paths": {
@@ -375,6 +397,68 @@
     "count": 9,
     "uniques": 1
    }
+  ],
+  "2026-12-12": [
+   {
+    "path": "/connabyss/bite",
+    "title": "Overview",
+    "count": 67,
+    "uniques": 13
+   },
+   {
+    "path": "/connabyss/bite/pulls",
+    "title": "/pulls",
+    "count": 23,
+    "uniques": 3
+   },
+   {
+    "path": "/connabyss/bite/pull/328",
+    "title": "/pull/328",
+    "count": 17,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/bite/issues",
+    "title": "/issues",
+    "count": 16,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/bite/pull/301",
+    "title": "/pull/301",
+    "count": 16,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/bite/pull/288",
+    "title": "/pull/288",
+    "count": 13,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/bite/pull/281",
+    "title": "/pull/281",
+    "count": 10,
+    "uniques": 1
+   },
+   {
+    "path": "/connabyss/bite/commits",
+    "title": "/commits",
+    "count": 9,
+    "uniques": 9
+   },
+   {
+    "path": "/connabyss/bite/pull/302",
+    "title": "/pull/302",
+    "count": 9,
+    "uniques": 2
+   },
+   {
+    "path": "/connabyss/bite/pull/282",
+    "title": "/pull/282",
+    "count": 9,
+    "uniques": 1
+   }
   ]
  },
  "uniques14": {
@@ -387,6 +471,10 @@
    "clones": 679
   },
   "2026-12-11": {
+   "views": 60,
+   "clones": 875
+  },
+  "2026-12-12": {
    "views": 60,
    "clones": 875
   }

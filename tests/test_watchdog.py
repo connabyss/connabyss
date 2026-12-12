@@ -1,4 +1,5 @@
 """Offline tests for .github/scripts/watchdog.py (a fake GitHub stands in for the API)."""
+import json
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -352,3 +353,25 @@ def test_real_watch_file_asks_for_the_welcome_check():
     import json
     watch = json.loads((Path(__file__).resolve().parents[1] / "watchdog" / "watch.json").read_text(encoding="utf-8"))
     assert watch["welcome"]["owner"] == "connabyss"
+
+
+def test_a_repo_the_robot_manager_restarts_is_only_reported_here():
+    # 12-12 restarts in one place: the Robot manager in bite restarts missed runs in bite, trawl and past-forever,
+    # so this watchdog must not start the same run a second time there, and a hand-off is not a problem for a person
+    path = ".github/workflows/hourly.yml"
+    old = {"event": "schedule", "status": "completed", "conclusion": "success", "created_at": iso(NOW - timedelta(hours=7))}
+    files = {("me/a", path): HOURLY, ("me/b", path): HOURLY}
+    gh = FakeGitHub(files, {k: [old] for k in files}, write={"me/a": "t", "me/b": "t"})
+    watch = dict(WATCH, restarted_elsewhere={"note": "why", "me/b": "the Robot manager"})
+    rows, actions = w.check(gh, watch, NOW)
+    log = w.act(gh, actions, NOW)
+    assert gh.started == [("me/a", path)]
+    assert [e["result"] for e in log] == ["restarted", "left to the Robot manager"]
+    assert w.problems(rows, log, []) == []
+
+
+def test_real_watch_file_hands_bite_trawl_and_past_forever_restarts_to_the_robot_manager():
+    watch = json.loads((Path(__file__).resolve().parents[1] / "watchdog" / "watch.json").read_text(encoding="utf-8"))
+    assert sorted(k for k in watch["restarted_elsewhere"] if k != "note") == [
+        "connabyss/bite", "connabyss/past-forever", "connabyss/trawl"]
+    assert "connabyss/connabyss" not in watch["restarted_elsewhere"]  # only this watchdog's token can start runs here

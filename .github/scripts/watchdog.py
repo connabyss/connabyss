@@ -4,7 +4,9 @@ GitHub sometimes skips a scheduled run when it's busy, and nothing tells you. Ev
 this script looks at each repo listed in watchdog/watch.json, finds every workflow with a
 `schedule:` cron, works out when it last should have run, and checks that a scheduled or
 by-hand run started after that. If none did, it starts the workflow by hand
-(workflow_dispatch) and writes one line to watchdog/log.jsonl.
+(workflow_dispatch) and writes one line to watchdog/log.jsonl. In the repos listed under
+"restarted_elsewhere" in watch.json, the Robot manager (connabyss/bite) does the restarting, so
+two robots never both start the same run: there this script only lists the miss.
 
 It also watches "after" rules: a workflow that should run after an event (Past Forever's
 demo recorder after each release).
@@ -221,6 +223,8 @@ def check(gh, watch, now, self_path=".github/workflows/watchdog.yml"):
         try:
             ref = gh.default_branch(repo)
             listed = gh.workflows(repo)
+            # restarts in one place (12-12): where another robot already restarts missed runs, this one only reports
+            elsewhere = watch.get("restarted_elsewhere", {}).get(repo)
         except (urllib.error.URLError, KeyError) as e:
             rows.append({"repo": repo, "workflow": "-", "path": "-", "slot": None, "state": f"couldn't check: {e}"})
             continue
@@ -261,7 +265,7 @@ def check(gh, watch, now, self_path=".github/workflows/watchdog.yml"):
                     row["state"] = "ok (runs often)"
                 else:
                     row["state"] = "silent"
-                    actions.append(dict(row, ref=ref, wf_id=wf["id"],
+                    actions.append(dict(row, ref=ref, wf_id=wf["id"], elsewhere=elsewhere,
                                         why=f"no run at all for {SILENT.total_seconds() / 3600:.0f}+ hours"))
                 failed_last(row, runs, now)
             elif now - slot > TOO_OLD:
@@ -272,7 +276,8 @@ def check(gh, watch, now, self_path=".github/workflows/watchdog.yml"):
                     row["state"] = "ok"
                 else:
                     row["state"] = "missed"
-                    actions.append(dict(row, ref=ref, wf_id=wf["id"], why=f"missed the {slot:%a %H:%M} UTC run"))
+                    actions.append(dict(row, ref=ref, wf_id=wf["id"], elsewhere=elsewhere,
+                                        why=f"missed the {slot:%a %H:%M} UTC run"))
                 failed_last(row, runs, now)
             rows.append(row)
     for rule in watch.get("after_release", []):
@@ -304,7 +309,9 @@ def act(gh, actions, now, dry_run=False):
     for a in actions:
         enable = a.get("kind") == "enable"
         verb = "switch back on" if enable else "restart"
-        if dry_run:
+        if a.get("elsewhere") and not enable:
+            result = f"left to {a['elsewhere']}"
+        elif dry_run:
             result = f"dry run: would {verb}"
         elif not gh.can_start(a["repo"]):
             result = f"can't {verb}: needs WATCHDOG_TOKEN"
@@ -376,7 +383,7 @@ def problems(rows, log, tokens):
         if str(r.get("state", "")).startswith("couldn't check"):
             out.append(f"- **{r['repo']}**: {r['state']}")
     for e in log:
-        if e["result"] not in ("restarted", "switched back on") and not e["result"].startswith("dry run"):
+        if e["result"] not in ("restarted", "switched back on") and not e["result"].startswith(("dry run", "left to")):
             out.append(f"- **{e['repo']} / {e['workflow']}**: {e['why']}, and {e['result']}")
     for t in tokens:
         if "can't reach" in t or "not set" in t:

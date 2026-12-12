@@ -1,5 +1,5 @@
 {
- "note": "Repos the missed-run watchdog checks every hour. Every workflow with a schedule: cron in these repos is watched on its own, so a new machine is covered the day it lands. after_release: workflows that must run after each release. grace_minutes: how long to wait before calling a run missed (default 180, since GitHub often runs late); fan radar gets 45 because the Monday digest reads it 3.5 hours later. ignore: workflows the watchdog leaves alone, with the reason.",
+ "note": "Repos the missed-run watchdog checks every hour. Every workflow with a schedule: cron in these repos is watched on its own, so a new machine is covered the day it lands. after_release: workflows that must run after each release. grace_minutes: how long to wait before calling a run missed (default 180, since GitHub often runs late); fan radar gets 45 because the Monday digest reads it 3.5 hours later. restarted_elsewhere: repos where the Robot manager does the restarting, so this only reports. ignore: workflows the watchdog leaves alone, with the reason.",
  "self": "connabyss/connabyss",
  "repos": [
   "connabyss/connabyss",
@@ -10,6 +10,12 @@
  ],
  "grace_minutes": {
   "connabyss/connabyss/.github/workflows/fan-radar.yml": 45
+ },
+ "restarted_elsewhere": {
+  "note": "Repos where the Robot manager (connabyss/bite, .github/front_desk.py, board: bite issue 407) restarts missed runs with the bots app, so this watchdog only lists their misses. It still switches their schedules back on and runs the after-release rules.",
+  "connabyss/bite": "the Robot manager (bite issue 407)",
+  "connabyss/trawl": "the Robot manager (bite issue 407)",
+  "connabyss/past-forever": "the Robot manager (bite issue 407)"
  },
  "after_release": [
   {

@@ -106,3 +106,7 @@
 {"at": "2026-12-12T13:53Z", "repo": "connabyss/trawl", "workflow": "Fresh Catch", "why": "missed the Sat 10:23 UTC run", "result": "left to the Robot manager (bite issue 407)"}
 {"at": "2026-12-12T16:16Z", "repo": "connabyss/bite", "workflow": "welcome keeper", "why": "missed the Sat 12:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}
 {"at": "2026-12-12T16:16Z", "repo": "connabyss/trawl", "workflow": "welcome keeper", "why": "missed the Sat 12:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}
+{"at": "2026-12-12T17:23Z", "repo": "connabyss/past-forever", "workflow": "readme smoke", "why": "missed the Sat 13:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}
+{"at": "2026-12-12T17:23Z", "repo": "connabyss/bite", "workflow": "readme smoke", "why": "missed the Sat 13:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}
+{"at": "2026-12-12T17:23Z", "repo": "connabyss/bite", "workflow": "Stranger sweep", "why": "missed the Sat 13:17 UTC run", "result": "left to the Robot manager (bite issue 407)"}
+{"at": "2026-12-12T17:23Z", "repo": "connabyss/trawl", "workflow": "readme smoke", "why": "missed the Sat 13:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}

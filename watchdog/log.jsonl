@@ -93,3 +93,5 @@
 {"at": "2026-12-12T04:09Z", "repo": "connabyss/bite", "workflow": "welcome keeper", "why": "missed the Sat 00:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}
 {"at": "2026-12-12T04:09Z", "repo": "connabyss/trawl", "workflow": "welcome keeper", "why": "missed the Sat 00:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}
 {"at": "2026-12-12T05:47Z", "repo": "connabyss/trawl", "workflow": "flaky-hunter", "why": "missed the Sat 02:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}
+{"at": "2026-12-12T09:13Z", "repo": "connabyss/past-forever", "workflow": "siege", "why": "missed the Sat 05:41 UTC run", "result": "left to the Robot manager (bite issue 407)"}
+{"at": "2026-12-12T09:13Z", "repo": "connabyss/past-forever", "workflow": "sign", "why": "missed the Sat 05:07 UTC run", "result": "left to the Robot manager (bite issue 407)"}

@@ -9,7 +9,7 @@
 <!-- /auto:shift-img -->
 
 <!-- auto:art-img -->
-<a href="https://connabyss.github.io/room/"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/art/pen-phone.png?v=2026-12-12T16"><img src="https://raw.githubusercontent.com/connabyss/connabyss/art/pen.png?v=2026-12-12T16" width="100%" alt="A chart of my robots' last 24 hours, one row per project: the line shows how many automated runs started, pink dots are failures and gold diamonds are pull requests other people got merged. Opens the Machine Room, where each run links to its log."></picture></a>
+<a href="https://connabyss.github.io/room/"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/connabyss/connabyss/art/pen-phone.png?v=2026-12-12T17"><img src="https://raw.githubusercontent.com/connabyss/connabyss/art/pen.png?v=2026-12-12T17" width="100%" alt="A chart of my robots' last 24 hours, one row per project: the line shows how many automated runs started, pink dots are failures and gold diamonds are pull requests other people got merged. Opens the Machine Room, where each run links to its log."></picture></a>
 <p><sub>A robot redraws this chart from the last 24 hours of real runs. <a href="https://connabyss.github.io/room/">Every run, with its log →</a></sub></p>
 <!-- /auto:art-img -->
 
